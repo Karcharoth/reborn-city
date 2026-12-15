@@ -82,12 +82,13 @@ class RealContent(unittest.TestCase):
 
     def test_walk(self):
         """Something can happen in every combination, and no reason is always
-        true. weigh() raises if nothing is left in a draw."""
+        true."""
         for trait in self.derived:
             combinations = 0
             always = {c.id for c in trait.clauses}
             for values, draw in walk.draws(self.content, trait):
                 combinations += 1
+                self.assertIsNotNone(draw, (trait.name, values))
                 always &= {f.clause.id for row in draw.rows
                            for f in row.fired}
                 live = [r for r in draw.rows if r.weight > 0]

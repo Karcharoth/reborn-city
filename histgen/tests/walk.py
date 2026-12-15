@@ -3,11 +3,16 @@
 Each combination is built as a small history: city 1 with the facts read
 through 'prev', and city 2 with the rest. Then the real weigh() is asked for
 the odds in city 2, or, to see a first city, with no city 1 at all.
+
+Values that nothing here tells apart are tried once: if a trait's clauses ask
+of the ruler only whether it is the temple, then the king, the elders and the
+merchants all give the same odds, and one of them stands for the three.
 """
+import copy
 import itertools
 
 from histgen.choose import Asking, State, conditions_hold, weigh
-from histgen.model import Record
+from histgen.model import HistoryError, Record
 
 
 def paths_of(conditions):
@@ -37,6 +42,8 @@ def facts_read(content, trait):
             raise ValueError("this walk cannot follow %s" % path.text)
         if path.trait is None:
             continue
+        if path.trait is trait and not before:
+            continue        # another number of a repeated trait
         item = (before, path.kind, path.trait)
         if any(item[:2] == f[:2] and item[2] is f[2] for f in found):
             continue
@@ -47,9 +54,11 @@ def facts_read(content, trait):
 
 
 def _values(trait):
+    """Every value, and None for a fact that may be missing."""
+    missing = [None] if trait.when else []
     if trait.type == "int":
-        return [str(option.low) for option in trait.options]
-    return [option.id for option in trait.options]
+        return [str(option.low) for option in trait.options] + missing
+    return [option.id for option in trait.options] + missing
 
 
 def _key(content, city, kind):
@@ -86,26 +95,131 @@ def _asking(content, city, trait):
                   city)
 
 
-def draws(content, trait):
-    """Every Draw that a derived trait can have, one for each combination."""
+def _add(state, content, fact, value, city):
+    """Give a fact a value in a city, or in the one before it."""
+    past, kind, trait = fact
+    at = city - 1 if past else city
+    own = _key(content, at, kind)
+    if value is not None:
+        state.add(Record(own + "/" + trait.name, at, "fact", trait.name,
+                         "roll", own, value))
+
+
+def _conditions(trait, facts):
+    """(is it asked of the city before, Condition) for all that matters."""
+    for condition in trait.when:
+        yield False, condition
+    for clause in trait.clauses:
+        for condition in clause.conditions:
+            yield False, condition
+    for past, _, fact in facts:
+        for condition in fact.when:
+            yield past, condition
+
+
+def groups(content, trait, facts):
+    """For each fact read, lists of values that nothing here tells apart."""
+    asked = list(_conditions(trait, facts))
+    result = []
+    for fact in facts:
+        def about(past, path):
+            return path is not None and path.trait is fact[2] and (
+                past or path.start == "prev") == fact[0]
+
+        # A value that is compared with another fact, or taken over as it is,
+        # is only like itself.
+        whole = any(about(False, c.path) for c in trait.clauses) or any(
+            c.other and (about(past, c.path) or about(past, c.other))
+            for past, c in asked)
+        alike = {}
+        for value in _values(fact[2]):
+            mark = value
+            if value is not None and not whole:
+                state = _state(content, [1, 2])
+                _add(state, content, fact, value, 2)
+                mark = tuple(
+                    conditions_hold(state, _asking(
+                        content, 1 if past else 2, trait), [c]) is not None
+                    for past, c in asked if about(past, c.path))
+            alike.setdefault(mark, []).append(value)
+        result.append(list(alike.values()))
+    return result
+
+
+def _numbers(state, asking, trait, values, number=1, taken=()):
+    """The draws of one combination: one, or one after another if the trait
+    repeats, after each way the earlier ones may have gone."""
+    if trait.repeats:
+        asking = copy.copy(asking)
+        asking.key = "%s/%s/%d" % (asking.own, trait.name, number)
+        asking.number = number
+    options = [o for o in trait.options if o.id not in taken]
+    try:
+        draw = weigh(state, asking, trait, options)
+    except HistoryError as error:
+        if "nothing is left" not in str(error):
+            raise
+        yield values + taken, None
+        return
+    yield values + taken, draw
+    if number < trait.high:
+        for row in draw.rows:
+            if row.weight > 0:
+                after = _copy(state)
+                after.add(Record(asking.key, asking.city, "fact", trait.name,
+                                 "derived", asking.own, row.option.id))
+                yield from _numbers(after, asking, trait, values, number + 1,
+                                    taken + (row.option.id,))
+
+
+def _copy(state):
+    """A state to add facts to. Nothing adds things to these."""
+    new = copy.copy(state)
+    new.records, new.by_key = list(state.records), dict(state.by_key)
+    return new
+
+
+def draws(content, trait, whole=False):
+    """(values, Draw) for each combination; None if the draw is empty.
+
+    whole: try every value, even those that make no difference. It finds
+    nothing more, and is here for a test to prove that.
+    """
     facts = facts_read(content, trait)
     here = [f for f in facts if not f[0]]
     before = [f for f in facts if f[0]]
     for chosen, city in [(here, 1)] + ([(facts, 2)] if before else []):
-        for values in itertools.product(*[_values(f[2]) for f in chosen]):
-            state = _state(content, range(1, city + 1))
-            for (past, kind, fact), value in zip(chosen, values):
-                at = city - 1 if past else city
-                own = _key(content, at, kind)
-                state.add(Record(own + "/" + fact.name, at, "fact", fact.name,
-                                 "roll", own, value))
-            # A combination in which a fact has a value although its own
-            # 'when' fails cannot happen; nor can one the trait is not in.
-            if not all(conditions_hold(
-                    state, _asking(content, city - 1 if past else city, fact),
-                    fact.when) is not None for past, _, fact in chosen):
+        if whole:
+            tried = [_values(f[2]) for f in chosen]
+        else:
+            tried = [[alike[0] for alike in group]
+                     for group in groups(content, trait, chosen)]
+        empty = _state(content, range(1, city + 1))
+        asking = _asking(content, city, trait)
+        asked = [(value_at, fact[2].when, _asking(
+            content, city - 1 if fact[0] else city, fact[2]))
+            for value_at, fact in enumerate(chosen) if fact[2].when]
+        for values in itertools.product(*tried):
+            state = _copy(empty)
+            for fact, value in zip(chosen, values):
+                _add(state, content, fact, value, city)
+            # A fact is there exactly where its own 'when' holds.
+            if any((conditions_hold(state, its, when) is None)
+                   != (values[at] is None) for at, when, its in asked):
                 continue
-            asking = _asking(content, city, trait)
             if conditions_hold(state, asking, trait.when) is None:
                 continue
-            yield values, weigh(state, asking, trait, trait.options)
+            yield from _numbers(state, asking, trait, values)
+
+
+def made_loud(content, trait):
+    """The trait as it is at worst: every clause against an option that rests
+    on a root of the city counted three times, and none in favour."""
+    trait = copy.copy(trait)
+    trait.clauses = [copy.copy(c) for c in trait.clauses]
+    for clause in trait.clauses:
+        if clause.weight < 0 and any(
+                path.trait and path.trait.root and path.start != "prev"
+                for path in paths_of(clause.conditions)):
+            clause.weight *= 3
+    return trait

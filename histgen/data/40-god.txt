@@ -1,0 +1,62 @@
+# Placeholder: one god for each city, with a charge and nothing else.
+
+thing:god:city
+fixed:yes
+stub:yes
+
+trait:domain:god:sym
+stub:yes
+seen:look:What is carved on the shrine.
+option:ditches:2
+text:Its god had charge of ditches.
+option:grain:2
+text:Its god had charge of grain.
+option:the-dead:1
+text:Its god had charge of the dead.
+option:wind:2
+text:Its god had charge of the wind.
+option:boundaries:2
+text:Its god had charge of boundaries.
+option:roads:2
+text:Its god had charge of roads.
+option:deep-water:2
+text:Its god had charge of whatever lives under water.
+clause:ditch-god:ditches:8
+if:water:=:canal
+text:One blocked sluice could ruin forty families, so they paid someone to pray over the sluices.
+clause:asked-politely:wind:8
+if:water:=:wells
+text:One night's sand could fill a shaft, so they gave the sand's master a name and asked him politely.
+clause:lights-on-reeds:the-dead:5
+if:water:=:marsh
+text:Lights moved over the reeds at night, and everyone thought they knew whose they were.
+clause:landing-stage:deep-water:5
+if:water:=:river
+text:Children were told what had its mouth open under the landing stage, and grew up still stepping over the gap.
+clause:first-loaf:grain:8
+if:livelihood:=:barley
+text:The first loaf was broken at the shrine, since nobody could say what made the seed wake.
+clause:whose-grass:boundaries:7
+if:livelihood:=:herds
+text:Every quarrel was over where one flock's grass stopped, and people needed someone to swear by.
+clause:forty-donkeys:roads:8
+if:livelihood:=:trade
+text:A man with his savings on forty donkeys wants to leave an offering with somebody.
+clause:beer-at-dawn:deep-water:8
+if:livelihood:=:fishing
+text:Each crew poured beer over the bow at dawn, and beer has to be poured to someone.
+clause:fed-first:the-dead:7
+if:death:=:feared
+text:What people feared most, they fed before they fed themselves.
+clause:willing-elders:the-dead:5
+if:death:=:honoured
+text:Families who asked their grandfathers about everything needed someone to keep the grandfathers willing.
+clause:other-witness:boundaries:5
+if:death:=:ignored
+text:Elsewhere an ancestor could be called to witness; here neighbours had to find another kind of judge.
+clause:stretched-rope:boundaries:5
+if:ruler:=:palace
+text:Every tax began with a measuring rope, and the man at each end wanted it blessed.
+clause:salt-and-crossing:roads:4
+if:openness:=:open
+text:Guests ate salt and swore by the nearest crossing before anyone let them sleep indoors.

@@ -1,0 +1,153 @@
+# Placeholder: how long the city stood, and one disaster with one cause.
+# A disaster that nothing in the city favours cannot happen there.
+
+trait:stood:city:int
+stub:yes
+seen:look:How many floors lie one above another.
+option:short:2
+range:40:79
+text:It did not last three generations.
+option:middling:2
+range:80:114
+text:It lasted about as long as most.
+option:long:2
+range:115:150
+text:It outlasted the memory of its founders.
+clause:one-granary:long:6
+if:ruler:=:temple
+text:A granary with one keeper carried it through years when heirs would have fought.
+clause:beside-the-seat:long:5
+if:ruler:=:elders
+text:A boy grew up beside the man whose seat he would take, and had seen how it was done.
+clause:one-throne:short:6
+if:ruler:=:palace
+text:Three sons and one throne make a quarrel that comes round again every thirty years.
+clause:while-it-paid:middling:5
+if:ruler:=:merchants
+text:The great houses stayed for as long as the road paid, and most roads pay for a lifetime or two.
+clause:counted-spears:short:6
+if:arms:=:weak
+text:Any neighbour could count the spears on the wall from the road.
+clause:bandits-only:middling:5
+if:arms:=:middling
+text:It could see off bandits, and for a good while nothing bigger came.
+clause:somebody-else:middling:6
+if:arms:=:strong
+text:Neighbours looked at its spears and went to make trouble for somebody else.
+clause:near-grass:short:6
+if:livelihood:=:herds
+text:The flocks ate the near grass first, and each summer the young men camped further off.
+clause:loaded-on-a-donkey:short:5
+if:livelihood:=:trade
+text:Its people owned little that could not be loaded on a donkey when business was bad.
+clause:ten-year-field:long:5
+if:livelihood:=:barley
+text:A family needs ten years to get a field right, and does not leave it willingly.
+clause:years-of-nets:long:5
+if:livelihood:=:fishing
+text:The nets came up full in years when ploughmen elsewhere were eating their seed.
+clause:not-worth-a-march:long:5
+if:wealth:=:poor
+text:An army has to eat on the march, and nobody there had anything to feed one.
+clause:two-goats:middling:4
+if:wealth:=:middling
+text:People with two goats and a sound roof are slow to move away.
+clause:mended-once-more:middling:4
+if:wealth:=:rich
+text:There was always enough put by to mend the roofs once more.
+clause:untended-graves:long:5
+if:death:=:honoured
+text:Nobody wanted to be the son who left the family graves untended.
+clause:nobody-to-leave:short:5
+if:death:=:ignored
+text:No grave there held anyone whom a family minded leaving behind.
+clause:kept-out:middling:5
+if:death:=:feared
+text:They mended the walls every spring, as much against the dead as against the neighbours.
+
+thing:fall:city
+fixed:yes
+stub:yes
+
+trait:kind:fall:sym
+stub:yes
+seen:look:Silt, ash, salt, arrowheads or hurried graves.
+seen:play:The disaster you arrive in.
+option:flood:2
+text:It drowned.
+option:fire:2
+text:It burned.
+option:famine:2
+text:It starved.
+option:invasion:2
+text:It was sacked.
+option:plague:2
+text:It sickened.
+clause:spring-river:flood:9
+if:water:=:river
+text:Snow melted in hills its people had never seen, and the banks were only as high as last year's.
+clause:hands-breadth:flood:8
+if:water:=:marsh
+text:There was never more than a hand's breadth between the doorsills and the reeds.
+clause:bare-hills:flood:5
+if:water:!=:wells
+if:stood:=:long
+text:Generation after generation had cut the hill trees for firewood, and bare hills hold no rain.
+clause:salt:famine:7
+if:water:=:canal
+text:The canal water left its salt in the fields, and each harvest came up thinner.
+clause:longer-ropes:famine:7
+if:water:=:wells
+text:The ropes had to be longer every year, and in the end the buckets came up with mud.
+clause:nobody-knew-the-way:famine:4
+if:openness:=:closed
+text:No grain-seller knew the way there, so none came when their own jars ran low.
+clause:already-eating-less:famine:4
+if:wealth:=:poor
+text:People who eat once a day have nothing to give up when the rain is late.
+clause:greasy-lofts:fire:5
+if:livelihood:=:herds
+text:Every loft was packed with greasy wool, waiting for the price to rise.
+clause:chaff-and-lamps:fire:4
+if:livelihood:=:barley
+text:Chaff hung in the air of every granary, and the threshing went on by lamplight.
+clause:pitch-and-oil:fire:5
+if:livelihood:=:trade
+text:Pitch, oil and baled cloth were stacked to the rafters in every yard off the market.
+clause:leaning-walls:fire:6
+if:walls:=:timber
+text:House leaned on house down every lane, and each kept a lamp burning by the door.
+clause:supper-beside-it:fire:6
+if:walls:=:reed
+text:By midsummer the bundles were dry as tinder, and every supper was cooked beside them.
+clause:easy-gate:invasion:7
+if:arms:=:weak
+text:There were more gates than men to stand in them.
+clause:pedlars-talk:invasion:5
+if:wealth:=:rich
+text:Pedlars talked in other cities about what they had seen through open doors.
+clause:barking-dogs:invasion:5
+if:guards:=:nobody
+text:The dogs barked at every late cart, so nobody got up when they barked.
+clause:way-to-market:invasion:4
+if:openness:=:open
+text:Men who had been shown the way to market knew the way through the wall.
+clause:seen-drilling:invasion:-5
+if:arms:=:strong
+text:Visitors were always taken to see the spearmen drill, and went home and described it.
+clause:same-cups:plague:5
+if:openness:=:open
+text:Travellers drank from the same cups as everyone, and a sickness needed only one of them.
+clause:mat-away:plague:5
+if:burial:=:floor
+text:The sleeping children were never more than a mat and a hand of earth away from the dead.
+clause:downstream:plague:6
+if:burial:=:water
+text:Below the place where the mourners stood, the women were filling their jars.
+clause:gutting-lanes:plague:6
+if:livelihood:=:fishing
+text:The catch was gutted in the lanes, and the flies went from there to the cradles.
+
+trait:fell:city:int
+stub:yes
+fixed:yes

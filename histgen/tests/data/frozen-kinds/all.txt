@@ -1,0 +1,88 @@
+# Frozen: never edit this file. It covers what the frozen copy of the content
+# does not use: things that may be absent, repeated facts, and references whose
+# candidates come from code.
+
+thing:world:-
+fixed:yes
+thing:city:world
+fixed:yes
+trait:name:city:text
+stub:yes
+chance:yes
+seen:look:Trial.
+option:Somewhere:1
+option:Elsewhere:2
+trait:water:city:sym
+root:yes
+seen:look:Trial.
+option:canal:5
+option:wells:5
+option:river:3
+trait:crafts:city:sym
+repeats:2:2
+seen:look:Trial.
+option:pots:2
+option:nets:1
+option:bricks:0
+clause:clay:pots:6
+if:water:!=:canal
+text:This sentence is only here because a reason needs one.
+clause:silt:bricks:4
+if:water:=:canal
+text:This sentence is also here because a reason needs one.
+clause:fish:nets:5
+if:water:!=:wells
+text:This sentence is here too because a reason needs one.
+clause:fired-after-pots:bricks:7
+if:crafts/1:=:pots
+text:This sentence stands under a repeated fact that reads itself.
+clause:any-left:nets:3
+if:crafts/1:!=:nets
+text:This sentence stands under another that reads the first one.
+
+thing:object:city
+no:5
+clause:for-the-canal:yes:6
+if:water:=:canal
+text:This sentence says why an object exists in such a city.
+clause:for-the-potters:yes:4
+if:crafts/*:=:pots
+text:This sentence says why an object exists among the potters.
+trait:form:object:sym
+seen:look:Trial.
+option:jar:1
+option:peg:1
+clause:potters-jar:jar:5
+if:crafts/*:=:pots
+text:This sentence gives a reason for the form of the jar.
+clause:plain-peg:peg:3
+if:city>water:=:canal
+text:This sentence gives a reason for the form of the peg.
+clause:other-peg:peg:3
+if:city>water:!=:canal
+text:This sentence gives a second reason for the same form.
+
+thing:reuse:city
+single:yes
+no:2
+clause:dug-up:yes:9
+if:water:!=:river
+if:prev>object/*>form:=:jar
+text:This sentence says why something old is used once more.
+trait:item:reuse:ref:object
+seen:look:Trial.
+clause:jars-first:*:8
+if:it>form:=:jar
+text:This sentence speaks for every candidate of the right form.
+clause:same-water:*:3
+if:it>city>water:=:@water
+text:This sentence speaks for candidates from a city like this.
+trait:shape:reuse:sym
+seen:look:Trial.
+option:jar:1
+option:peg:1
+clause:as-it-was:@item>form:6
+text:This sentence takes the option over from the thing named.
+clause:recut:peg:4
+if:item>form:!=:peg
+text:This sentence speaks for changing what was found by digging.

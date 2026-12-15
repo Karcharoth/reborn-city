@@ -7,7 +7,8 @@ import unittest
 
 from histgen import content as content_module
 from histgen import rawfile
-from histgen.generate import generate
+from histgen.content import Outside
+from histgen.generate import Sources, generate
 from histgen.model import CODE, HistoryError, Record
 from histgen.rng import _fnv1a
 from histgen.tests import helpers
@@ -146,6 +147,36 @@ class RawFile(unittest.TestCase):
             "The same seed and content now give other histories, or CODE was "
             "raised. If you meant it, raise CODE in histgen/model.py by one "
             "and set MADE_BY to %r" % ((CODE, made),))
+
+    # The same for tests/data/frozen-kinds, which has what that lacks: things
+    # that may be absent, repeated facts and references.
+    KINDS_MADE_BY = (1, ["638f65459d580105", "b4fffffda19c964c",
+                         "c30876a3c4e6a801"])
+
+    def test_output_of_the_other_kinds_changes_only_with_it(self):
+        content = content_module.load(
+            os.path.join(helpers.DATA, "frozen-kinds"),
+            Outside(listed=(("reuse", "item"),)))
+        sources = Sources(
+            slots={"object": lambda state, parent: [(1, {}), (2, {}),
+                                                    (5, {})]},
+            options={("reuse", "item"): lambda state, asking: [
+                (r.key, 2) for r in state.records
+                if r.trait == "object" and r.city < asking.city]})
+        histories = [generate(seed, content, sources=sources)
+                     for seed in (1, 2, 3)]
+        # All three kinds occur, and a thing that was decided against.
+        keys = [r.key for history in histories for r in history.records]
+        for part in ("crafts/2", "reuse/item", "reuse/shape"):
+            self.assertTrue(any(k.endswith(part) for k in keys), part)
+        objects = [r for history in histories for r in history.records
+                   if r.trait == "object"]
+        self.assertTrue(0 < len(objects) < 3 * 15 * 3)
+        made = ["%016x" % _fnv1a("\n".join(helpers.lines(h)).encode("utf-8"))
+                for h in histories]
+        self.assertTrue((CODE, made) == self.KINDS_MADE_BY,
+                        "As above: raise CODE and set KINDS_MADE_BY to %r"
+                        % ((CODE, made),))
 
     def test_comments_do_not_count(self):
         folder = helpers.Folder(self, copy_of=helpers.REAL)

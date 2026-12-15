@@ -13,7 +13,7 @@ again, and no message about an open record gives the name of a sealed one.
 from dataclasses import dataclass, field
 
 from histgen.choose import State
-from histgen.content import ContentError, Thing
+from histgen.content import Thing
 from histgen.generate import SOURCES, Walk
 from histgen.model import (HIDDEN, HOW, MANY_IN_ONE_CITY, MAX_CITIES, MAX_KEY,
                            MAX_REASON_KEYS, MAX_RECORDS, MAX_VALUE, MAX_WEIGHT,

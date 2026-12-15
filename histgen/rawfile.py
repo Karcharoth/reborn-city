@@ -5,8 +5,8 @@ gives every record and is only for the checker and for sealed code.
 """
 import json
 
-from histgen.model import (HIDDEN, SCHEMA, History, HistoryError, Record,
-                           is_hidden, is_number)
+from histgen.model import (SCHEMA, History, HistoryError, Record, is_hidden,
+                           is_number)
 
 FORMAT = "reborn-city-history"
 VERSION = 1

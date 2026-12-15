@@ -79,7 +79,8 @@ class Walk:
 
     def city(self, number):
         for what, thing, rest in self.content.order:
-            if thing.sealed or self.content.in_city(thing.name) != (number > 0):
+            here = self.content.in_city(thing.name) == (number > 0)
+            if thing.sealed or not here:
                 continue
             if what == "block":
                 for parent in self.parents(thing, number):

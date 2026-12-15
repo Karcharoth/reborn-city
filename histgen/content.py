@@ -606,7 +606,6 @@ class _Loader:
     def step(self, owner, kind, path, step, near, same_parent):
         parts = step.split("/")
         at = 0
-        mine = False    # went to another thing of the owner's own kind
         while at < len(parts):
             if path.trait is not None:
                 self.fail("'%s' goes on after a fact" % step)
@@ -627,9 +626,10 @@ class _Loader:
                     at += 2
                 else:
                     self.fail("'%s' must be followed by '/*'" % name)
-                mine = name == kind and same_parent and number == "*"
-                if near and thing.position >= owner.position and not (
-                        mine and thing.position <= owner.position):
+                # Things of the owner's own kind with lower numbers are done.
+                others = name == kind and number == "*" and same_parent
+                if near and (thing.position > owner.position
+                             or (thing is owner and not others)):
                     self.fail("'%s' is decided later" % name)
                 path.steps.append(Step("thing", name, number))
                 path.kind = name
@@ -649,19 +649,21 @@ class _Loader:
                 number = ""
                 at += 1
             if near:
-                self.check_order(owner, trait, number, mine)
+                others = (same_parent and path.kind == kind
+                          and path.group == len(path.steps) - 1)
+                self.check_order(owner, trait, number, others)
             path.steps.append(Step("fact", name, number))
             path.trait = trait
 
-    def check_order(self, owner, trait, number, mine):
+    def check_order(self, owner, trait, number, others):
         """Refuse a fact of this city that is declared later than its reader.
 
-        Other things of the owner's own kind, which have lower numbers, are
-        finished as far as the block that the owner is in.
+        others: the fact is of another thing of the owner's own kind, with a
+        lower number. Those are finished as far as the owner's own block.
         """
         if trait.position < owner.position:
             return
-        if mine:
+        if others:
             if trait is owner:
                 return
             for item in self.content.order:

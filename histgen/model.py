@@ -1,4 +1,4 @@
-"""What a history is made of: records, their keys, and the list that holds them.
+"""What a history is made of: records, their keys, and the list of them.
 
 A record is a thing (a city, a god, a fall) or a fact (one statement about a
 thing). SCHEMA below is the only description of its fields; the writer, the

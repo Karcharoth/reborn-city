@@ -1,0 +1,198 @@
+"""The command line, why and the chronicle."""
+import contextlib
+import io
+import os
+import unittest
+
+from histgen import content as content_module
+from histgen.__main__ import main
+from histgen.chronicle import chronicle
+from histgen.generate import generate
+from histgen.model import HistoryError
+from histgen.tests import helpers
+from histgen.why import why
+
+
+class Commands(unittest.TestCase):
+    def setUp(self):
+        self.folder = helpers.Folder(self)
+        self.file = self.folder.file("h.json")
+
+    def run_main(self, *args):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                code = main(list(args))
+            except SystemExit as stop:
+                code = stop.code
+        return code, out.getvalue(), err.getvalue()
+
+    def test_good_use(self):
+        self.assertEqual(self.run_main("gen", "7", "--out", self.file),
+                         (0, self.file + "\n", ""))
+        self.assertEqual(self.run_main("check", self.file), (0, "", ""))
+        code, out, err = self.run_main("chronicle", self.file)
+        self.assertEqual((code, err, out.count(", layer ")), (0, "", 15))
+        code, out, err = self.run_main("why", self.file, "city/4/walls",
+                                       "--depth", "1", "--odds")
+        self.assertEqual((code, err), (0, ""))
+        self.assertTrue(out.startswith("city/4/walls = "))
+
+    def test_cities(self):
+        for number in ("1", "15"):
+            self.assertEqual(self.run_main(
+                "gen", "7", "--out", self.file, "--cities", number)[0], 0)
+            out = self.run_main("chronicle", self.file)[1]
+            self.assertIn(", layer %s. " % number, out)
+
+    def test_other_content(self):
+        data = os.path.join(helpers.DATA, "two-cities")
+        # That content covers only its own cities, so ask for one of those.
+        values = []
+        for key, value in helpers.chosen_values("two-cities").items():
+            if key.startswith("city/1/"):
+                values += ["--set", "%s=%s" % (key, value)]
+        self.assertEqual(self.run_main("gen", "7", "--out", self.file,
+                                       "--cities", "1", "--data", data,
+                                       *values)[0], 0)
+        self.assertEqual(self.run_main("check", self.file, "--data", data),
+                         (0, "", ""))
+        code, out, err = self.run_main("check", self.file)
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("other content files", err)
+
+    def test_bad_use(self):
+        self.run_main("gen", "7", "--out", self.file)
+        for args in ([], ["dig"], ["gen"], ["gen", "7"],
+                     ["gen", "-1", "--out", self.file],
+                     ["gen", "x", "--out", self.file],
+                     ["gen", str(1 << 64), "--out", self.file],
+                     ["gen", "7", "--out", self.file, "--cities", "0"],
+                     ["gen", "7", "--out", self.file, "--cities", "16"],
+                     ["gen", "7", "--out", "/nonexistent/h.json"],
+                     ["gen", "7", "--out", self.file, "--set", "city/1/water"],
+                     ["gen", "7", "--out", self.file, "--data",
+                      "/nonexistent"],
+                     ["check"], ["check", "/nonexistent/h.json"],
+                     ["chronicle", "/nonexistent/h.json"],
+                     ["why", self.file], ["why", self.file, "city/99/water"],
+                     ["why", self.file, "city/1/water", "--depth", "-1"]):
+            code, out, err = self.run_main(*args)
+            self.assertEqual((code, out), (2, ""), args)
+            self.assertTrue(err, args)
+
+    def test_faults_give_1(self):
+        self.run_main("gen", "7", "--out", self.file)
+        text = self.folder.read("h.json")
+        self.assertIn('"won":', text)
+        self.folder.write("h.json", text.replace('"won":', '"won":1', 1))
+        code, out, _ = self.run_main("check", self.file)
+        self.assertEqual(code, 1)
+        self.assertTrue(out.startswith("city/1/name: "), out)
+
+    def test_set(self):
+        good = ["--set", "city/1/water=marsh", "--set", "city/1/stood=120"]
+        code, _, err = self.run_main("gen", "7", "--out", self.file, *good)
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn('"set":["city/1/water=marsh","city/1/stood=120"]',
+                      self.folder.read("h.json"))
+        self.assertEqual(self.run_main("check", self.file), (0, "", ""))
+        out = self.run_main("why", self.file, "city/1/water")[1]
+        self.assertEqual(out, "city/1/water = marsh  (chance, 3 in 15) "
+                         "(set by hand)\n")
+        for bad in ("city/1/nonsense=1", "city/16/water=river",
+                    "city/1/founded=-3500", "city/1/water=lake",
+                    "city/1/walls=old-brick", "city/1/god/1=no",
+                    "city/1/water=", "=river"):
+            code, out, err = self.run_main("gen", "7", "--out", self.file,
+                                           "--set", bad)
+            self.assertEqual((code, out), (2, ""), bad)
+            self.assertTrue(err.startswith("error: "), bad)
+        self.assertEqual(self.run_main(
+            "gen", "7", "--out", self.file, "--set", "city/1/water=marsh",
+            "--set", "city/1/water=river")[0], 2)
+
+    def test_changed_sentence_warns(self):
+        self.run_main("gen", "7", "--out", self.file)
+        data = helpers.Folder(self, copy_of=helpers.REAL)
+        data.write("20-roots.txt", data.read("20-roots.txt").replace(
+            "It wrote on clay.", "It wrote upon clay."))
+        for command in (["check", self.file], ["chronicle", self.file],
+                        ["why", self.file, "city/1/water"]):
+            code, _, err = self.run_main(*command, "--data", data.path)
+            self.assertEqual(code, 0)
+            self.assertIn("the sentences have changed", err)
+
+
+class Why(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.content = helpers.two_content()
+        cls.history = helpers.two_cities(cls.content)
+
+    def test_every_record_of_20_seeds(self):
+        content = content_module.load(helpers.REAL)
+        for seed in range(20):
+            history = generate(seed, content)
+            for record in history.records:
+                text = why(history, content, record.key)
+                self.assertTrue(text.startswith(record.key))
+
+    def test_depth(self):
+        def lines(depth):
+            return why(self.history, self.content, "city/4/walls",
+                       depth).splitlines()
+        self.assertEqual(lines(0), ["city/4/walls = old-brick  (9 in 21)"])
+        self.assertEqual(lines(1)[-1], "    city/3/walls = mudbrick, in "
+                         "Eshkalum  (12 in 19)")
+        self.assertEqual(len(lines(1)), 3)
+        self.assertEqual(len(lines(2)), 6)
+
+    def test_above(self):
+        """Water leads to its own ruler, so the second time is short."""
+        text = why(self.history, self.content, "city/3/money")
+        self.assertIn("city/3/ruler = temple  (17 in 30)", text)
+        text = why(self.history, self.content, "city/4/water")
+        self.assertIn(
+            "    city/3/water = canal, in Eshkalum  (chance, 5 in 15)\n"
+            "    city/3/fall/kind = famine, in Eshkalum  (10 in 18)\n", text)
+        self.assertIn("        city/3/water = canal, in Eshkalum  "
+                      "(chance, 5 in 15) (above)\n", text)
+
+    def test_a_thing_lists_its_facts(self):
+        self.assertEqual(why(self.history, self.content, "city/4/fall"),
+                         "city/4/fall  (not a choice)\n  Its facts:\n"
+                         "    city/4/fall/kind\n")
+
+    def test_odds_of_something_fixed(self):
+        self.assertIn("no odds", why(self.history, self.content,
+                                     "city/4/fell", odds=True))
+
+    def test_odds_of_every_choice_add_up(self):
+        for record in self.history.records:
+            if record.how != "fixed":
+                text = why(self.history, self.content, record.key, odds=True)
+                self.assertIn("The odds, out of %d:" % record.total, text)
+
+
+class Chronicle(unittest.TestCase):
+    def test_a_missing_sentence_stops_it(self):
+        folder = helpers.Folder(self, helpers.DATA + "/two-cities")
+        text = folder.read("two-cities.txt")
+        self.assertIn("text:It burned.\n", text)
+        folder.write("two-cities.txt", text.replace("text:It burned.\n", ""))
+        content = folder.load()
+        with self.assertRaisesRegex(HistoryError,
+                                    "no sentence for city/4/fall/kind = fire"):
+            chronicle(helpers.two_cities(content), content)
+
+    def test_uses_no_generator_code(self):
+        path = os.path.join(helpers.ROOT, "histgen", "chronicle.py")
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        for name in ("generate", "choose", "rng"):
+            self.assertNotIn("histgen." + name, text)
+
+
+if __name__ == "__main__":
+    unittest.main()

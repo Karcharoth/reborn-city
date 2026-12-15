@@ -273,8 +273,11 @@ class RealContent(unittest.TestCase):
             ("no-footprints", "summer-camps"),
             ("reed-cutters-boats", "summer-camps"),
             ("other-side-of-a-lid", "summer-camps"),
-            ("day-to-be-seen", "summer-camps"),
-            ("day-to-be-seen", "caravan-funerals"),
+            ("ready-made", "summer-camps"),
+            ("claim-to-a-field", "wet-ground"),
+            ("no-ghost-over-furrow", "wet-ground"),
+            ("empty-gate-boast", "last-years-toll"),
+            ("washed-at-the-gate", "nothing-let-in"),
             ("whole-coffins", "clean-shafts"),
             ("dug-up-silver", "raiders-leavings"),
             ("no-cousins", "known-mothers"),
@@ -284,12 +287,17 @@ class RealContent(unittest.TestCase):
         for seed, history in enumerate(self.histories):
             given = {}
             for r in history.records:
+                if r.trait == "guards" and r.value == "nobody":
+                    # Nobody sits at a gate that nobody keeps.
+                    given.setdefault(r.city, []).append("no-guards")
                 for reason in r.why + r.against:
                     given.setdefault(r.city, []).append(reason.split(" ")[0])
             for clauses in given.values():
                 for first, second in impossible:
                     self.assertFalse(first in clauses and second in clauses,
                                      (seed, first, second))
+                self.assertFalse("no-guards" in clauses
+                                 and "last-years-toll" in clauses, seed)
 
     def test_claims_that_other_reasons_contradict(self):
         """These reasons stand beside others for the same fact, so they must
@@ -305,8 +313,21 @@ class RealContent(unittest.TestCase):
                 ("nothing-let-in", "timber", "hooked-logs"),
                 # a mound with nothing in it, beside sound coffins from it
                 ("raiders-leavings", "little but", "whole-coffins"),
-                # wealth that might leave, in a city with nothing worth taking
-                ("worthless-outside", "wealth", "not-worth-a-march"),
+                # goods kept in, in a city that lives by sending them out
+                ("only-counted", "walk out", "two-month-road"),
+                # a day on which people look, beside those who always do
+                ("ready-made", "one day", "counted-bracelets"),
+                ("ready-made", "neighbour", "let-again"),
+                # no silver, in a city that may pay in it
+                ("fed-from-offerings", "silver", "pair-of-scales"),
+                # the raiders' hills, where the gatekeepers come from
+                ("raiders-songs", "hills", "yearly-contract"),
+                # what was usual, told as done where it was not
+                ("round-the-neck", "hung", "every-seal-known"),
+                ("kings-kitchen", "gave labourers a", "every-seal-known"),
+                ("crooked-path", "went out", "no-footprints"),
+                ("kings-bread", "slept", "empty-gate-boast"),
+                ("new-moon-lots", "gate was", "nobodys-sons"),
                 # work that ends with a horn, beside threshing by lamplight
                 ("temple-horn", "home", "chaff-and-lamps"),
                 ("nothing-let-in", "stone", "block-on-sledge")):

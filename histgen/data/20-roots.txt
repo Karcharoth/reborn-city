@@ -133,9 +133,9 @@ text:The king's officers counted people in at the gate, and counted them out aga
 clause:secret-channels:closed:5
 if:water:=:marsh
 text:Only the boatmen knew the channels, and they did not see why anyone else should.
-clause:raiders-hills:closed:6
+clause:raiders-songs:closed:6
 if:prev>fall/kind:=:invasion
-text:The oldest songs named the hills that the raiders had come down from, and children learned those first.
+text:The oldest songs were about the raiders, and children learned to bar a door before they learned to count.
 
 trait:death:city:sym
 root:yes

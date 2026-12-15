@@ -212,8 +212,11 @@ def draws(content, trait, whole=False):
                        for condition in clause.conditions if any(
                            p.trait is trait for p in paths_of([condition]))]
     here = [f for f in facts if not f[0]]
-    before = [f for f in facts if f[0]]
-    for chosen, city in [(here, 1)] + ([(facts, 2)] if before else []):
+    # A later city is another case even if only 'prev:absent' asks about it.
+    later = any(path.start == "prev" for _, condition in _conditions(
+        trait, facts) for path in paths_of([condition])) or any(
+            c.path and c.path.start == "prev" for c in trait.clauses)
+    for chosen, city in [(here, 1)] + ([(facts, 2)] if later else []):
         if whole:
             tried = [_values(f[2]) for f in chosen]
         else:

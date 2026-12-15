@@ -98,6 +98,18 @@ class ShortCut(unittest.TestCase):
                                  ("wells", "strong")])
         self.assertEqual((full, short), (3 + 2 + 2 + 1, 3 + 2 + 2 + 1))
 
+    def test_a_later_city_is_walked_for_prev_absent(self):
+        """Both reasons hold only in the first city, so the second has none,
+        though no fact of the city before is read."""
+        text = HEAD + clause("a", "brick", 4, "prev:absent") + clause(
+            "b", "stone", 4, "prev:absent")
+        content, trait = self.small(text)
+        for whole in (False, True):
+            found = [outcome(d) for _, d in walk.draws(content, trait, whole)]
+            self.assertEqual(len(found), 2)
+            self.assertIsNotNone(found[0])
+            self.assertIsNone(found[1])
+
     def test_made_loud(self):
         """3 + 4 - 2 leaves brick; 3 + 4 - 6 still does; 3 + 4 - 9 does not."""
         for weight, left in (("-2", True), ("-3", False)):

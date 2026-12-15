@@ -1,0 +1,347 @@
+# Content for the two worked cities of S1-01. Enough for those cities only:
+# it does not cover every combination of facts, as the real content must.
+
+thing:world:-
+fixed:yes
+thing:city:world
+fixed:yes
+
+trait:name:city:text
+stub:yes
+chance:yes
+seen:look:Cut over the gate and stamped on every brick.
+option:Ninuash:1
+option:Ashdubar:1
+option:Eshkalum:1
+option:Tubarra:1
+
+trait:late:city:int
+stub:yes
+chance:yes
+seen:look:How deep the silt lies between this city and the one below.
+option:any:1
+range:0:60
+
+trait:founded:city:int
+stub:yes
+fixed:yes
+
+trait:water:city:sym
+root:yes
+seen:play:Where jars can be filled, and what blocks the streets.
+option:river:5
+text:It drew its water from the river.
+option:canal:5
+text:It drew its water from canals.
+option:wells:3
+text:It drew its water from wells.
+option:marsh:2
+text:It stood among marshes.
+clause:salt-canals:wells:10
+if:prev>water:=:canal
+if:prev>fall/kind:=:famine
+text:The old canals only brought more salt, so the settlers dug.
+
+trait:livelihood:city:sym
+root:yes
+seen:look:What fills the storerooms and stinks in the lanes.
+option:barley:5
+text:It lived on barley.
+option:herds:3
+text:It lived by its flocks.
+option:trade:3
+text:It lived by trade.
+option:fishing:3
+text:It lived on fish.
+clause:salt-bush:herds:8
+if:prev>fall/kind:=:famine
+text:Barley would not come up through the old city's salt, but salt-bush did, and sheep will eat salt-bush.
+
+trait:ruler:city:sym
+root:yes
+seen:look:Whose seal is on the storeroom doors.
+seen:play:Whose officers question a stranger.
+option:temple:5
+text:The temple ruled it.
+option:palace:6
+text:A king ruled it from a palace.
+option:elders:5
+text:The heads of the old families ruled it.
+option:merchants:2
+text:Its merchants ruled it.
+clause:canal-rota:temple:12
+if:water:=:canal
+text:The canals had to be dug out every spring, and the temple kept the list of who owed days.
+clause:well-shares:elders:8
+if:water:=:wells
+text:A well waters so many head and no more, and the old men did the counting.
+
+trait:openness:city:sym
+root:yes
+seen:play:How soon a stranger is stopped and questioned.
+option:closed:4
+text:It did not want strangers.
+option:wary:5
+text:It put up with strangers.
+option:open:3
+text:It welcomed strangers.
+clause:drovers:open:8
+if:livelihood:=:herds
+text:Drovers came from every valley to sell, and a town that turned them away would have been left to eat its own wool.
+
+trait:death:city:sym
+root:yes
+seen:look:What is left at the doors of tombs.
+option:feared:4
+text:Its people feared their dead.
+option:honoured:5
+text:It honoured its dead.
+option:ignored:2
+text:It gave its dead little thought.
+
+trait:writing:city:sym
+root:yes
+seen:play:Tablets to read and take, or none.
+option:clay:5
+text:It wrote on clay.
+option:stone:2
+text:It wrote on stone.
+option:none:3
+text:It wrote nothing down.
+clause:known-ewes:none:6
+if:ruler:=:elders
+text:Old men who knew every ewe by sight had no use for marks on clay.
+
+trait:wealth:city:sym
+root:yes
+seen:play:How much there is to steal.
+option:poor:3
+text:It was poor.
+option:middling:5
+text:It was neither rich nor poor.
+option:rich:2
+text:It was rich.
+
+trait:arms:city:sym
+root:yes
+seen:play:How many guards there are, and what they carry.
+option:weak:3
+text:Its soldiers were few.
+option:middling:4
+text:It had soldiers enough.
+option:strong:3
+text:Its soldiers were many and good.
+clause:sling-boys:strong:6
+if:livelihood:=:herds
+text:Boys who had kept wolves off with a sling could keep off men.
+
+trait:burial:city:sym
+seen:look:Coffins, graves, or bones under the floor.
+option:floor:4
+text:It buried its dead under the floors of their houses.
+option:field:4
+text:It buried its dead out in the fields.
+option:coffin:2
+text:It buried its dead in clay coffins with sealed lids.
+option:river:2
+text:It gave its dead to the water.
+clause:clay-lids:coffin:8
+if:death:=:feared
+text:People thought the dead walked home, and that a lid stamped with the family's own seal would turn them back.
+clause:unploughed-strip:field:6
+if:livelihood:=:barley
+text:The strip along the ditch, where no plough could turn, was the only ground no two families fought over.
+clause:near-hearth:floor:8
+if:death:=:honoured
+text:The dead were consulted about every marriage, and nobody cared to walk far to ask.
+clause:summer-camps:field:6
+if:livelihood:=:herds
+text:Most people died out at the summer camps, and nobody carried a body four days home.
+
+trait:money:city:sym
+seen:play:What the shades of merchants will take.
+option:barley:2
+text:It paid in barley.
+option:silver:2
+text:It paid in weighed silver.
+option:shells:1
+text:It paid in shells.
+option:tokens:1
+text:It paid in stamped lumps of clay.
+option:wool:1
+text:It paid in wool by weight.
+clause:ration-jars:barley:8
+if:ruler:=:temple
+text:The temple paid its people in rations, so every house already owned a measuring jar.
+clause:harvest-debt:barley:6
+if:livelihood:=:barley
+text:Debts fell due at harvest, when a full sack was the one thing every debtor had.
+clause:clerks-lumps:tokens:6
+if:writing:=:clay
+text:Clerks stamped a lump for whatever a man was owed, and people began to pass the lumps on.
+clause:shearing-day:wool:8
+if:livelihood:=:herds
+text:A fleece was the one thing every family had at shearing.
+clause:foreign-scales:silver:6
+if:openness:=:open
+text:Drovers from five valleys agreed on nothing except a pair of scales.
+
+trait:walls:city:sym
+seen:play:What can be dug through, dissolved or burnt.
+option:mudbrick:4
+text:It was built of mudbrick.
+option:stone:1
+text:It was built of stone.
+option:timber:2
+text:It was built of timber.
+option:old-brick:1
+text:It was built from the bricks of dead houses.
+clause:canal-clay:mudbrick:8
+if:water:=:canal
+text:Dredging left a bank of wet clay at every door, free to whoever would mould it.
+clause:pilgrim-stones:stone:6
+if:ruler:=:temple
+text:Anyone who wanted the god's ear brought a block by boat.
+clause:well-spoil:mudbrick:8
+if:water:=:wells
+text:Sinking a shaft threw up more clay than anyone knew what to do with.
+clause:brick-hill:old-brick:8
+if:prev>walls:=:mudbrick
+text:The mound under it was a hill of bricks already made.
+
+trait:guards:city:sym
+seen:play:Who stands at the gate, and how they can be got round.
+option:porters:2
+text:Temple porters kept its gates.
+option:hired:2
+text:Hired hillmen kept its gates.
+option:levy:3
+text:Each household manned the wall in turn.
+clause:porters-keys:porters:8
+if:ruler:=:temple
+text:The priests never let a key out of the house.
+clause:gate-contract:hired:6
+if:arms:=:weak
+text:Few men there had held a spear, so the gate was let out each year to hillmen who had.
+clause:slings-in-turn:levy:8
+if:arms:=:strong
+text:A family that sent no slinger lost its say about the wells.
+clause:younger-sons:hired:5
+if:openness:=:open
+text:Drovers left their younger sons behind, who would stand at a gate for their bread.
+
+trait:archive:city:sym
+when:writing:!=:none
+seen:play:Where the tablets are, and who is near them.
+option:temple-store:2
+text:It kept its tablets in the temple storerooms.
+option:house-jars:2
+text:It kept its tablets at home, in sealed jars.
+option:gate-office:2
+text:It kept its tablets in an office at the gate.
+clause:ration-lists:temple-store:8
+if:ruler:=:temple
+text:The ration lists were made up there, and a list that left the building could be altered.
+clause:debt-jars:house-jars:6
+if:livelihood:=:barley
+text:Lender and debtor both pressed a thumb into the clay stopper, so neither could change the debt before harvest.
+
+thing:god:city
+fixed:yes
+stub:yes
+
+trait:domain:god:sym
+stub:yes
+seen:look:What is carved on the shrine.
+option:ditches:2
+text:Its god had charge of ditches.
+option:grain:2
+text:Its god had charge of grain.
+option:the-dead:2
+text:Its god had charge of the dead.
+option:salt-wind:2
+text:Its god had charge of the salt wind.
+option:boundaries:2
+text:Its god had charge of boundaries.
+clause:fed-first:the-dead:8
+if:death:=:feared
+text:What people feared most, they fed before they fed themselves.
+clause:ditch-god:ditches:8
+if:water:=:canal
+text:One blocked sluice could ruin forty families, so they paid someone to pray over the sluices.
+clause:whose-grass:boundaries:8
+if:livelihood:=:herds
+text:Every quarrel was over where one flock's grass stopped, and people needed someone to swear by.
+clause:willing-elders:the-dead:6
+if:death:=:honoured
+text:Families who asked their grandfathers about everything needed someone to keep the grandfathers willing.
+
+trait:stood:city:int
+stub:yes
+seen:look:How many floors lie one above another.
+option:short:3
+range:40:79
+text:It did not last three generations.
+option:middling:4
+range:80:114
+text:It lasted about as long as most.
+option:long:3
+range:115:150
+text:It outlasted the memory of its founders.
+clause:one-granary:long:6
+if:ruler:=:temple
+text:A granary with one keeper carried it through years when heirs would have fought.
+clause:unmanned-wall:short:6
+if:arms:=:weak
+text:Any neighbour could count the spears on the wall from the road.
+clause:near-grass:short:6
+if:livelihood:=:herds
+text:The flocks ate the near grass first, and each summer the young men camped further off.
+clause:raiders-left:middling:6
+if:arms:=:strong
+text:Neighbours who had lost sheep-thieves to its slings let it be.
+
+thing:fall:city
+fixed:yes
+stub:yes
+
+trait:kind:fall:sym
+seen:play:The disaster you arrive in.
+option:flood:2
+text:It drowned.
+option:fire:2
+text:It burned.
+option:famine:2
+text:It starved.
+option:invasion:2
+text:It was sacked.
+option:plague:2
+text:It sickened.
+clause:spring-river:flood:8
+if:water:=:river
+text:Snow melted in hills its people had never seen, and the banks were only as high as last year's.
+clause:salt:famine:8
+if:water:=:canal
+text:The canal water left its salt in the fields, and each harvest came up thinner.
+clause:easy-gate:invasion:6
+if:arms:=:weak
+text:There were more gates than men to stand in them.
+clause:wool-lofts:fire:8
+if:livelihood:=:herds
+text:Every loft was packed with greasy wool, waiting for the price to rise.
+clause:known-road:invasion:6
+if:openness:=:open
+text:Drovers who knew the way to market knew the way through the wall.
+clause:good-slings:invasion:-4
+if:arms:=:strong
+text:Its slingers could empty a saddle at eighty paces.
+clause:leaning-walls:fire:6
+if:walls:=:timber
+text:House leaned on house down every lane, and each kept a lamp burning by the door.
+clause:shared-steps:plague:6
+if:openness:=:open
+text:Drovers filled their skins at the same steps as everyone, and a sickness needed only one of them.
+
+trait:fell:city:int
+stub:yes
+fixed:yes

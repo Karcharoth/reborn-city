@@ -1,0 +1,241 @@
+# Trial content for S1-03, S1-06 and S1-09: shows that their rules can be
+# written in this format. It is a test of the format, not content to ship.
+#
+# To reproduce later-packages.records: make only cities 4 and 7, force every
+# chosen value to the one recorded and everything not recorded to "no", and bind
+#   city/4/god/1   old = nothing         by = city/4/people/1
+#   city/7/god/1   old = nothing         by = city/7/people/1
+#   city/7/god/2   old = city/4/god/1    by = city/7/people/1
+#   city/7/god/5   old = city/4/god/1    by = city/7/people/2
+# "from/1" is old and "keeper" is by. The candidates for city/7/reuse/1/item are
+# the objects of earlier cities, each with base weight 2.
+
+thing:world:-
+fixed:yes
+thing:city:world
+fixed:yes
+
+trait:water:city:sym
+root:yes
+seen:look:Trial.
+option:canal:5
+option:wells:3
+trait:livelihood:city:sym
+root:yes
+seen:look:Trial.
+option:barley:5
+option:herds:3
+trait:walls:city:sym
+root:yes
+seen:look:Trial.
+option:mudbrick:4
+option:timber:2
+
+thing:people:city
+fixed:yes
+trait:trade:people:sym
+root:yes
+seen:look:Trial.
+option:ploughing:5
+option:herding:3
+
+# S1-06. The code offers each older god to each people: "old" and "by".
+thing:god:city
+no:6
+clause:still-swear:yes:9
+if:old>domain:=:boundaries
+if:by>trade:=:ploughing
+text:Barley plots have edges too, and neighbours still needed a name to swear by.
+clause:passing-flocks:yes:9
+if:old>domain:=:boundaries
+if:by>trade:=:herding
+text:Each spring the herders drove past the fields, singing to him as their grandfathers had.
+clause:seed-corn:yes:9
+if:old:absent
+if:livelihood:=:barley
+text:Somebody had to be thanked for the seed corn, or blamed for it.
+clause:grass-oaths:yes:9
+if:old:absent
+if:livelihood:=:herds
+text:Herders who met on the same grass had to swear to somebody that they would leave it.
+
+trait:from:god:ref:god
+repeats:0:2
+fixed:yes
+trait:keeper:god:ref:people
+fixed:yes
+
+trait:keeps:god:sym
+repeats:3:3
+seen:look:What every hymn to this god names.
+option:beast:2
+option:spell:2
+option:epithet:2
+option:gesture:2
+clause:said-together:@from/1>keeps/#:sure
+text:What the whole camp had said aloud together was the part no one person could forget.
+clause:lead-ram:beast:8
+if:keeper>trade:=:herding
+text:The lead animal wore the god's bell, so children knew it before they knew the name.
+clause:salted-line:spell:8
+if:keeper>trade:=:herding
+text:The priests walked a line of salt around sick ewes, where anybody could watch.
+clause:called-first:epithet:8
+if:keeper>trade:=:herding
+text:Nobody stepped onto another family's grass without calling out the title first.
+clause:plough-ox:beast:8
+if:keeper>trade:=:ploughing
+text:The ox that cut the first furrow was led to the shrine in front of everyone.
+clause:first-sheaf:gesture:8
+if:keeper>trade:=:ploughing
+text:Every reaper held up the first sheaf in the same way, all down the field.
+clause:sower-words:epithet:8
+if:keeper>trade:=:ploughing
+text:The sowers called the title at each turn of the plough.
+
+trait:domain:god:sym
+seen:look:Trial.
+option:boundaries:2
+option:walls:2
+option:grain:2
+clause:whose-grass:boundaries:8
+if:from/1:absent
+if:livelihood:=:herds
+text:Every quarrel was over where one flock's grass stopped, and people needed someone to swear by.
+clause:bread-first:grain:8
+if:from/1:absent
+if:livelihood:=:barley
+text:Rations were weighed out at the shrine door.
+clause:longest-edge:walls:8
+if:from/1>domain:=:boundaries
+if:keeper>trade:=:ploughing
+text:The town wall was the longest boundary anyone there had helped to build.
+clause:same-songs:@from/1>domain:8
+if:keeper>trade:=:herding
+text:The songs still called on him at every gate between one pasture and the next.
+
+trait:beast:god:sym
+seen:look:Trial.
+option:ram:2
+option:bull:2
+option:heron:2
+clause:kept-beast:@from/1>beast:sure
+if:keeps/*:=:beast
+text:Nobody who had seen the old idol would have bowed to a different animal.
+clause:best-animal:ram:8
+if:from/1:absent
+if:livelihood:=:herds
+text:A family gave the god the best of what it had, and then carved what it had given.
+clause:furrow-ox:bull:8
+if:from/1:absent
+if:livelihood:=:barley
+text:Without the ox there was no furrow, and the carvers knew who fed them.
+
+trait:spell:god:sym
+seen:look:Trial.
+option:salt-line:2
+option:green-smoke:2
+clause:kept-spell:@from/1>spell:sure
+if:keeps/*:=:spell
+text:A rite that has once cured a ewe is not a thing people alter.
+clause:lick-stones:salt-line:8
+if:from/1:absent
+if:livelihood:=:herds
+text:Salt was the one thing a flock would cross a valley for, so it was the thing to bind one with.
+clause:wet-straw:green-smoke:8
+if:from/1:absent
+if:livelihood:=:barley
+text:Damp straw lay in every yard, and its smoke kept the weevils down.
+
+trait:epithet:god:sym
+seen:look:Trial.
+option:who-stands-between:2
+option:who-fills-the-jar:2
+clause:kept-title:@from/1>epithet:sure
+if:keeps/*:=:epithet
+text:An oath sworn by the wrong title did not bind, so people took care over it.
+clause:two-flocks:who-stands-between:8
+if:domain:=:boundaries
+text:A witness has to stand where both sides can see him.
+clause:full-jar:who-fills-the-jar:8
+if:domain:=:grain
+text:Every household brought the same jar back each month and looked into it.
+
+trait:gesture:god:sym
+seen:look:Trial.
+option:raised-sheaf:2
+option:open-hand:2
+clause:kept-gesture:@from/1>gesture:sure
+if:keeps/*:=:gesture
+text:Parents moved their children's arms into place before the children could speak.
+clause:sheaf-arm:raised-sheaf:8
+if:keeper>trade:=:ploughing
+text:Anyone who has loaded a cart all day lifts his arms the same way to pray.
+clause:empty-palm:open-hand:8
+if:keeper>trade:=:herding
+text:A herder shows a strange dog, and a strange god, that he is holding no stone.
+
+trait:rank:god:sym
+seen:look:Trial.
+option:great:2
+option:small:2
+option:demon:2
+clause:eats-the-harvest:demon:8
+if:keeper>trade:=:herding
+if:livelihood:=:barley
+text:A flock let through the hedge eats a year's bread in a night.
+clause:own-shrine:great:8
+if:from/1:absent
+text:The oldest shrine had the best ground and the most old women to defend it.
+clause:gate-niche:small:8
+if:keeper>trade:=:ploughing
+text:He had a niche beside the gate and a share of nothing.
+
+# S1-03. "fate" comes after the fall because it is decided after it.
+thing:object:city
+no:6
+clause:oath-stone:yes:9
+if:god/*>domain:=:boundaries
+text:An oath was sworn with a hand on something too heavy to move in the night.
+trait:form:object:sym
+seen:look:Trial.
+option:boundary-stone:2
+option:lamp:2
+clause:sworn-at:boundary-stone:8
+if:god/*>domain:=:boundaries
+text:Two flocks could both see it from their own side.
+
+thing:reuse:city
+no:6
+clause:no-stone-near:yes:9
+if:walls:=:mudbrick
+text:Stone came three weeks by boat, so any already in the ground was worth a day's digging.
+trait:item:reuse:ref:object
+seen:look:Trial.
+clause:struck-by-diggers:*:8
+if:water:=:wells
+if:it>fate:=:buried
+text:Shafts went down through the burnt houses, and a stone stops a pick.
+trait:place:reuse:sym
+seen:look:Trial.
+option:doorsill:2
+option:shrine-step:2
+clause:flat-and-long:doorsill:8
+if:item>form:=:boundary-stone
+text:It was flat, and as long as a man, which is what a doorway wants.
+
+thing:fall:city
+fixed:yes
+trait:kind:fall:sym
+root:yes
+seen:look:Trial.
+option:fire:2
+option:famine:2
+
+trait:fate:object:sym
+seen:look:Trial.
+option:buried:2
+option:carried-off:2
+clause:roof-came-down:buried:8
+if:fall/kind:=:fire
+text:The roof came down on it, and nobody digs through a burnt roof for a stone.

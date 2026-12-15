@@ -1,0 +1,74 @@
+{"key":"world","city":0,"what":"thing","trait":"world","how":"fixed"}
+{"key":"city/4","city":4,"what":"thing","of":"world","trait":"city","how":"fixed"}
+{"key":"city/4/water","city":4,"what":"fact","of":"city/4","trait":"water","value":"wells","how":"roll","won":3,"total":8}
+{"key":"city/4/livelihood","city":4,"what":"fact","of":"city/4","trait":"livelihood","value":"herds","how":"roll","won":3,"total":8}
+{"key":"city/4/walls","city":4,"what":"fact","of":"city/4","trait":"walls","value":"mudbrick","how":"roll","won":4,"total":6}
+{"key":"city/4/people/1","city":4,"what":"thing","of":"city/4","trait":"people","how":"fixed"}
+{"key":"city/4/people/1/trade","city":4,"what":"fact","of":"city/4/people/1","trait":"trade","value":"herding","how":"roll","won":3,"total":8}
+{"key":"city/4/god/1","city":4,"what":"thing","of":"city/4","trait":"god","how":"derived","won":9,"total":15,"why":["grass-oaths city/4 city/4/livelihood"]}
+{"key":"city/4/god/1/keeper","city":4,"what":"fact","of":"city/4/god/1","trait":"keeper","value":"city/4/people/1","how":"fixed"}
+{"key":"city/4/god/1/keeps/1","city":4,"what":"fact","of":"city/4/god/1","trait":"keeps","value":"beast","how":"derived","won":10,"total":30,"why":["lead-ram city/4/people/1/trade"]}
+{"key":"city/4/god/1/keeps/2","city":4,"what":"fact","of":"city/4/god/1","trait":"keeps","value":"spell","how":"derived","won":10,"total":20,"why":["salted-line city/4/people/1/trade"]}
+{"key":"city/4/god/1/keeps/3","city":4,"what":"fact","of":"city/4/god/1","trait":"keeps","value":"epithet","how":"derived","won":10,"total":10,"why":["called-first city/4/people/1/trade"]}
+{"key":"city/4/god/1/domain","city":4,"what":"fact","of":"city/4/god/1","trait":"domain","value":"boundaries","how":"derived","won":10,"total":10,"why":["whose-grass city/4/god/1 city/4/livelihood"]}
+{"key":"city/4/god/1/beast","city":4,"what":"fact","of":"city/4/god/1","trait":"beast","value":"ram","how":"derived","won":10,"total":10,"why":["best-animal city/4/god/1 city/4/livelihood"]}
+{"key":"city/4/god/1/spell","city":4,"what":"fact","of":"city/4/god/1","trait":"spell","value":"salt-line","how":"derived","won":10,"total":10,"why":["lick-stones city/4/god/1 city/4/livelihood"]}
+{"key":"city/4/god/1/epithet","city":4,"what":"fact","of":"city/4/god/1","trait":"epithet","value":"who-stands-between","how":"derived","won":10,"total":10,"why":["two-flocks city/4/god/1/domain"]}
+{"key":"city/4/god/1/gesture","city":4,"what":"fact","of":"city/4/god/1","trait":"gesture","value":"open-hand","how":"derived","won":10,"total":10,"why":["empty-palm city/4/people/1/trade"]}
+{"key":"city/4/god/1/rank","city":4,"what":"fact","of":"city/4/god/1","trait":"rank","value":"great","how":"derived","won":10,"total":10,"why":["own-shrine city/4/god/1"]}
+{"key":"city/4/object/1","city":4,"what":"thing","of":"city/4","trait":"object","how":"derived","won":9,"total":15,"why":["oath-stone city/4/god/1/domain"]}
+{"key":"city/4/object/1/form","city":4,"what":"fact","of":"city/4/object/1","trait":"form","value":"boundary-stone","how":"derived","won":10,"total":10,"why":["sworn-at city/4/god/1/domain"]}
+{"key":"city/4/fall","city":4,"what":"thing","of":"city/4","trait":"fall","how":"fixed"}
+{"key":"city/4/fall/kind","city":4,"what":"fact","of":"city/4/fall","trait":"kind","value":"fire","how":"roll","won":2,"total":4}
+{"key":"city/4/object/1/fate","city":4,"what":"fact","of":"city/4/object/1","trait":"fate","value":"buried","how":"derived","won":10,"total":10,"why":["roof-came-down city/4/fall/kind"]}
+{"key":"city/7","city":7,"what":"thing","of":"world","trait":"city","how":"fixed"}
+{"key":"city/7/water","city":7,"what":"fact","of":"city/7","trait":"water","value":"wells","how":"roll","won":3,"total":8}
+{"key":"city/7/livelihood","city":7,"what":"fact","of":"city/7","trait":"livelihood","value":"barley","how":"roll","won":5,"total":8}
+{"key":"city/7/walls","city":7,"what":"fact","of":"city/7","trait":"walls","value":"mudbrick","how":"roll","won":4,"total":6}
+{"key":"city/7/people/1","city":7,"what":"thing","of":"city/7","trait":"people","how":"fixed"}
+{"key":"city/7/people/1/trade","city":7,"what":"fact","of":"city/7/people/1","trait":"trade","value":"ploughing","how":"roll","won":5,"total":8}
+{"key":"city/7/people/2","city":7,"what":"thing","of":"city/7","trait":"people","how":"fixed"}
+{"key":"city/7/people/2/trade","city":7,"what":"fact","of":"city/7/people/2","trait":"trade","value":"herding","how":"roll","won":3,"total":8}
+{"key":"city/7/god/1","city":7,"what":"thing","of":"city/7","trait":"god","how":"derived","won":9,"total":15,"why":["seed-corn city/7 city/7/livelihood"]}
+{"key":"city/7/god/1/keeper","city":7,"what":"fact","of":"city/7/god/1","trait":"keeper","value":"city/7/people/1","how":"fixed"}
+{"key":"city/7/god/1/keeps/1","city":7,"what":"fact","of":"city/7/god/1","trait":"keeps","value":"beast","how":"derived","won":10,"total":30,"why":["plough-ox city/7/people/1/trade"]}
+{"key":"city/7/god/1/keeps/2","city":7,"what":"fact","of":"city/7/god/1","trait":"keeps","value":"gesture","how":"derived","won":10,"total":20,"why":["first-sheaf city/7/people/1/trade"]}
+{"key":"city/7/god/1/keeps/3","city":7,"what":"fact","of":"city/7/god/1","trait":"keeps","value":"epithet","how":"derived","won":10,"total":10,"why":["sower-words city/7/people/1/trade"]}
+{"key":"city/7/god/1/domain","city":7,"what":"fact","of":"city/7/god/1","trait":"domain","value":"grain","how":"derived","won":10,"total":10,"why":["bread-first city/7/god/1 city/7/livelihood"]}
+{"key":"city/7/god/1/beast","city":7,"what":"fact","of":"city/7/god/1","trait":"beast","value":"bull","how":"derived","won":10,"total":10,"why":["furrow-ox city/7/god/1 city/7/livelihood"]}
+{"key":"city/7/god/1/spell","city":7,"what":"fact","of":"city/7/god/1","trait":"spell","value":"green-smoke","how":"derived","won":10,"total":10,"why":["wet-straw city/7/god/1 city/7/livelihood"]}
+{"key":"city/7/god/1/epithet","city":7,"what":"fact","of":"city/7/god/1","trait":"epithet","value":"who-fills-the-jar","how":"derived","won":10,"total":10,"why":["full-jar city/7/god/1/domain"]}
+{"key":"city/7/god/1/gesture","city":7,"what":"fact","of":"city/7/god/1","trait":"gesture","value":"raised-sheaf","how":"derived","won":10,"total":10,"why":["sheaf-arm city/7/people/1/trade"]}
+{"key":"city/7/god/1/rank","city":7,"what":"fact","of":"city/7/god/1","trait":"rank","value":"great","how":"derived","won":10,"total":20,"why":["own-shrine city/7/god/1"]}
+{"key":"city/7/god/2","city":7,"what":"thing","of":"city/7","trait":"god","how":"derived","won":9,"total":15,"why":["still-swear city/4/god/1/domain city/7/people/1/trade"]}
+{"key":"city/7/god/2/from/1","city":7,"what":"fact","of":"city/7/god/2","trait":"from","value":"city/4/god/1","how":"fixed"}
+{"key":"city/7/god/2/keeper","city":7,"what":"fact","of":"city/7/god/2","trait":"keeper","value":"city/7/people/1","how":"fixed"}
+{"key":"city/7/god/2/keeps/1","city":7,"what":"fact","of":"city/7/god/2","trait":"keeps","value":"beast","how":"derived","won":110,"total":110,"why":["said-together city/4/god/1/keeps/1","plough-ox city/7/people/1/trade"]}
+{"key":"city/7/god/2/keeps/2","city":7,"what":"fact","of":"city/7/god/2","trait":"keeps","value":"spell","how":"derived","won":102,"total":102,"why":["said-together city/4/god/1/keeps/2"]}
+{"key":"city/7/god/2/keeps/3","city":7,"what":"fact","of":"city/7/god/2","trait":"keeps","value":"epithet","how":"derived","won":110,"total":110,"why":["said-together city/4/god/1/keeps/3","sower-words city/7/people/1/trade"]}
+{"key":"city/7/god/2/domain","city":7,"what":"fact","of":"city/7/god/2","trait":"domain","value":"walls","how":"derived","won":10,"total":10,"why":["longest-edge city/4/god/1/domain city/7/people/1/trade"]}
+{"key":"city/7/god/2/beast","city":7,"what":"fact","of":"city/7/god/2","trait":"beast","value":"ram","how":"derived","won":102,"total":102,"why":["kept-beast city/4/god/1/beast city/7/god/2/keeps/1"]}
+{"key":"city/7/god/2/spell","city":7,"what":"fact","of":"city/7/god/2","trait":"spell","value":"salt-line","how":"derived","won":102,"total":102,"why":["kept-spell city/4/god/1/spell city/7/god/2/keeps/2"]}
+{"key":"city/7/god/2/epithet","city":7,"what":"fact","of":"city/7/god/2","trait":"epithet","value":"who-stands-between","how":"derived","won":102,"total":102,"why":["kept-title city/4/god/1/epithet city/7/god/2/keeps/3"]}
+{"key":"city/7/god/2/gesture","city":7,"what":"fact","of":"city/7/god/2","trait":"gesture","value":"raised-sheaf","how":"derived","won":10,"total":10,"why":["sheaf-arm city/7/people/1/trade"]}
+{"key":"city/7/god/2/rank","city":7,"what":"fact","of":"city/7/god/2","trait":"rank","value":"small","how":"derived","won":10,"total":10,"why":["gate-niche city/7/people/1/trade"]}
+{"key":"city/7/god/5","city":7,"what":"thing","of":"city/7","trait":"god","how":"derived","won":9,"total":15,"why":["passing-flocks city/4/god/1/domain city/7/people/2/trade"]}
+{"key":"city/7/god/5/from/1","city":7,"what":"fact","of":"city/7/god/5","trait":"from","value":"city/4/god/1","how":"fixed"}
+{"key":"city/7/god/5/keeper","city":7,"what":"fact","of":"city/7/god/5","trait":"keeper","value":"city/7/people/2","how":"fixed"}
+{"key":"city/7/god/5/keeps/1","city":7,"what":"fact","of":"city/7/god/5","trait":"keeps","value":"beast","how":"derived","won":110,"total":110,"why":["said-together city/4/god/1/keeps/1","lead-ram city/7/people/2/trade"]}
+{"key":"city/7/god/5/keeps/2","city":7,"what":"fact","of":"city/7/god/5","trait":"keeps","value":"spell","how":"derived","won":110,"total":110,"why":["said-together city/4/god/1/keeps/2","salted-line city/7/people/2/trade"]}
+{"key":"city/7/god/5/keeps/3","city":7,"what":"fact","of":"city/7/god/5","trait":"keeps","value":"epithet","how":"derived","won":110,"total":110,"why":["said-together city/4/god/1/keeps/3","called-first city/7/people/2/trade"]}
+{"key":"city/7/god/5/domain","city":7,"what":"fact","of":"city/7/god/5","trait":"domain","value":"boundaries","how":"derived","won":10,"total":10,"why":["same-songs city/4/god/1/domain city/7/people/2/trade"]}
+{"key":"city/7/god/5/beast","city":7,"what":"fact","of":"city/7/god/5","trait":"beast","value":"ram","how":"derived","won":102,"total":102,"why":["kept-beast city/4/god/1/beast city/7/god/5/keeps/1"]}
+{"key":"city/7/god/5/spell","city":7,"what":"fact","of":"city/7/god/5","trait":"spell","value":"salt-line","how":"derived","won":102,"total":102,"why":["kept-spell city/4/god/1/spell city/7/god/5/keeps/2"]}
+{"key":"city/7/god/5/epithet","city":7,"what":"fact","of":"city/7/god/5","trait":"epithet","value":"who-stands-between","how":"derived","won":110,"total":110,"why":["kept-title city/4/god/1/epithet city/7/god/5/keeps/3","two-flocks city/7/god/5/domain"]}
+{"key":"city/7/god/5/gesture","city":7,"what":"fact","of":"city/7/god/5","trait":"gesture","value":"open-hand","how":"derived","won":10,"total":10,"why":["empty-palm city/7/people/2/trade"]}
+{"key":"city/7/god/5/rank","city":7,"what":"fact","of":"city/7/god/5","trait":"rank","value":"demon","how":"derived","won":10,"total":10,"why":["eats-the-harvest city/7/people/2/trade city/7/livelihood"]}
+{"key":"city/7/object/1","city":7,"what":"thing","of":"city/7","trait":"object","how":"derived","won":9,"total":15,"why":["oath-stone city/7/god/5/domain"]}
+{"key":"city/7/object/1/form","city":7,"what":"fact","of":"city/7/object/1","trait":"form","value":"boundary-stone","how":"derived","won":10,"total":10,"why":["sworn-at city/7/god/5/domain"]}
+{"key":"city/7/reuse/1","city":7,"what":"thing","of":"city/7","trait":"reuse","how":"derived","won":9,"total":15,"why":["no-stone-near city/7/walls"]}
+{"key":"city/7/reuse/1/item","city":7,"what":"fact","of":"city/7/reuse/1","trait":"item","value":"city/4/object/1","how":"derived","won":10,"total":10,"why":["struck-by-diggers city/7/water city/4/object/1/fate"]}
+{"key":"city/7/reuse/1/place","city":7,"what":"fact","of":"city/7/reuse/1","trait":"place","value":"doorsill","how":"derived","won":10,"total":10,"why":["flat-and-long city/4/object/1/form"]}
+{"key":"city/7/fall","city":7,"what":"thing","of":"city/7","trait":"fall","how":"fixed"}
+{"key":"city/7/fall/kind","city":7,"what":"fact","of":"city/7/fall","trait":"kind","value":"fire","how":"roll","won":2,"total":4}
+{"key":"city/7/object/1/fate","city":7,"what":"fact","of":"city/7/object/1","trait":"fate","value":"buried","how":"derived","won":10,"total":10,"why":["roof-came-down city/7/fall/kind"]}

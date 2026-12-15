@@ -1,0 +1,383 @@
+"""choose(): the only way anything in a history is decided.
+
+State is the history so far. weigh() adds up the clauses that hold and gives a
+Draw: every option with its weight and what put it there. The generator rolls
+on a Draw, the checker compares one with a file, and why prints one.
+"""
+from dataclasses import dataclass, field
+
+from histgen.content import Option, Thing
+from histgen.model import (MAX_WHY, HistoryError, Record, is_number,
+                           make_reason)
+from histgen.rng import stream
+
+
+class State:
+    """The records so far, and which questions have been answered.
+
+    settled holds (key of a thing, name of a trait or kind) pairs: whether that
+    fact or those things exist is known. It is only ever asked, never listed.
+    """
+
+    def __init__(self, content):
+        self.content = content
+        self.records = []
+        self.by_key = {}
+        self.children = {}      # (key, kind) -> keys of things, in order
+        self.settled = set()
+
+    def add(self, record):
+        self.records.append(record)
+        self.by_key[record.key] = record
+        if record.what == "thing":
+            self.children.setdefault((record.of, record.trait), []).append(
+                record.key)
+
+    def value(self, key):
+        """A fact that has to be there."""
+        if key not in self.by_key:
+            raise HistoryError("%s is needed and is missing" % key)
+        return self.by_key[key].value
+
+    def things(self, parent, kind):
+        return self.children.get((parent, kind), [])
+
+
+@dataclass
+class Asking:
+    """What is being decided, for the paths of its clauses to start from."""
+    key: str
+    own: str                # the thing itself, or the one the fact is about
+    parent: str             # the thing that own belongs to
+    kind: str               # the kind of own
+    name: str               # the trait or kind being decided
+    city: int
+    number: int = 0         # number of the fact, if its trait repeats
+    names: dict = field(default_factory=dict)   # bound names -> key or ""
+
+
+@dataclass
+class Fired:
+    clause: object
+    weight: int
+    keys: list
+
+
+@dataclass
+class Row:
+    option: Option
+    weight: int
+    fired: list
+
+
+@dataclass
+class Draw:
+    rows: list
+    free: bool              # chance alone may decide it
+
+    def row(self, value, trait=None):
+        """The row a value belongs to, or None."""
+        option = trait.option_for(value) if trait and trait.options else None
+        for row in self.rows:
+            if row.option is option or row.option.id == value:
+                return row
+        return None
+
+    def total(self):
+        return sum(row.weight for row in self.rows)
+
+    def outcome(self, row):
+        """The fields won, total, how and why if this row wins."""
+        # sorted() keeps the file order of clauses of equal weight.
+        helped = sorted([f for f in row.fired if f.weight > 0],
+                        key=lambda f: -f.weight)
+        reasons = sum(f.weight for f in helped)
+        derived = not self.free or 2 * reasons >= row.weight
+        return {"won": row.weight, "total": self.total(),
+                "how": "derived" if derived else "roll",
+                "why": [make_reason(f.clause.id, f.keys)
+                        for f in helped[:MAX_WHY]]}
+
+
+class _Missing:
+    """A path that led nowhere: thing is what lacks the next step."""
+
+    def __init__(self, thing):
+        self.thing = thing
+
+
+def _start(state, asking, path, candidate):
+    """The key a path starts from, or "" if that stands for nothing."""
+    if path.start == "own":
+        return asking.own
+    if path.start == "city":
+        return "city/%d" % asking.city
+    if path.start == "prev":
+        key = "city/%d" % (asking.city - 1)
+        return key if key in state.by_key else ""
+    if path.start == "world":
+        return "world"
+    if path.start == "it":
+        return candidate
+    if path.start not in asking.names:
+        raise HistoryError("nothing is bound to '%s' for %s"
+                           % (path.start, asking.key))
+    return asking.names[path.start]
+
+
+def _guard(state, asking, thing, name):
+    """Stop if a fact of this city is read before its turn.
+
+    Otherwise it would only look missing, for ever. Other numbers of what is
+    being decided now are fair to ask about.
+    """
+    if (thing, name) in state.settled:
+        return
+    if asking.number and (thing, name) == (asking.own, asking.name):
+        return
+    if thing == asking.parent and name == asking.kind:
+        return
+    if state.by_key[thing].city == asking.city:
+        raise HistoryError("%s reads %s of %s before it is decided"
+                           % (asking.key, name, thing))
+
+
+def _group(state, asking, path, candidate):
+    """The things that '*' may mean in this path, lowest number first."""
+    at = _start(state, asking, path, candidate)
+    for step in path.steps[:path.group]:
+        if not at:
+            return []
+        at = _move(state, asking, at, step, "")
+        if isinstance(at, _Missing):
+            return []
+        if step.move == "fact":
+            at = state.by_key[at].value
+    if not at:
+        return []
+    kind = path.steps[path.group].name
+    _guard(state, asking, at, kind)
+    found = state.things(at, kind)
+    if at == asking.parent and kind == asking.kind:
+        # Only things with lower numbers than the one being decided about.
+        if asking.own in found:
+            found = found[:found.index(asking.own)]
+    return list(found)
+
+
+def _move(state, asking, at, step, anyone):
+    """Take one step from the thing at. Gives a key or a _Missing."""
+    if step.move == "city":
+        return "city/%d" % state.by_key[at].city
+    if step.number == "*" and step.move == "thing":
+        return anyone
+    _guard(state, asking, at, step.name)
+    key = at + "/" + step.name
+    if step.number == "#":
+        key += "/%d" % asking.number
+    elif step.number:
+        key += "/" + step.number
+    return key if key in state.by_key else _Missing(at)
+
+
+def _follow(state, asking, path, candidate, anyone):
+    """The keys of what a path reaches: several only if it ends in '*'.
+
+    Gives a _Missing if it reaches nothing.
+    """
+    at = _start(state, asking, path, candidate)
+    if not at:
+        return _Missing("city/%d" % asking.city)
+    last = len(path.steps) - 1
+    for i, step in enumerate(path.steps):
+        if path.many and i == last:
+            _guard(state, asking, at, step.name)
+            high = state.content.trait(path.kind, step.name).high
+            keys = ["%s/%s/%d" % (at, step.name, n)
+                    for n in range(1, high + 1)]
+            keys = [k for k in keys if k in state.by_key]
+            return keys or _Missing(at)
+        found = _move(state, asking, at, step, anyone)
+        if isinstance(found, _Missing) or i == last:
+            return found if isinstance(found, _Missing) else [found]
+        at = state.by_key[found].value if step.move == "fact" else found
+    return [at]
+
+
+def _compare(op, trait, left, right):
+    if trait.type == "int":
+        left, right = int(left), int(right)
+        if op == "<=":
+            return left <= right
+        if op == ">=":
+            return left >= right
+    return (left == right) == (op == "=")
+
+
+def _holds(state, asking, condition, candidate, anyone):
+    """The keys that make a condition true, or None if it is false."""
+    path, trait = condition.path, condition.path.trait
+    found = _follow(state, asking, path, candidate, anyone)
+    if condition.op == "absent":
+        return [found.thing] if isinstance(found, _Missing) else None
+    if isinstance(found, _Missing):
+        return None
+    if condition.other:
+        others = _follow(state, asking, condition.other, candidate, anyone)
+        if isinstance(others, _Missing):
+            return None
+        for key in found:
+            for other in others:
+                if _compare(condition.op, trait, state.by_key[key].value,
+                            state.by_key[other].value):
+                    return [key, other]
+        return None
+    band = None
+    if trait.type == "int":
+        band = [o for o in trait.options if o.id == condition.literal]
+    for key in found:
+        value = state.by_key[key].value
+        if band:
+            inside = band[0].low <= int(value) <= band[0].high
+            if inside == (condition.op == "="):
+                return [key]
+        elif _compare(condition.op, trait, value, condition.literal):
+            return [key]
+    return None
+
+
+def conditions_hold(state, asking, conditions, candidate=""):
+    """The keys a list of conditions rests on, or None if any is false.
+
+    The keys are in the order of the lines, without repeats.
+    """
+    anyones = [""]
+    for condition in conditions:
+        for path in (condition.path, condition.other):
+            if path and path.group >= 0:
+                anyones = _group(state, asking, path, candidate)
+                break
+        else:
+            continue
+        break
+    for anyone in anyones:
+        keys = []
+        for condition in conditions:
+            found = _holds(state, asking, condition, candidate, anyone)
+            if found is None:
+                break
+            keys.extend(found)
+        else:
+            return list(dict.fromkeys(keys))
+    return None
+
+
+def _fire(state, asking, trait, clause, options):
+    """The options a clause speaks for here, each with the keys it rests on."""
+    if clause.option == "*":
+        result = []
+        for option in options:
+            keys = conditions_hold(state, asking, clause.conditions, option.id)
+            if keys is not None:
+                result.append((option, keys))
+        return result
+    first = []
+    wanted = clause.option
+    if clause.path:
+        found = _follow(state, asking, clause.path, "", "")
+        if isinstance(found, _Missing):
+            return []
+        first = found
+        wanted = state.by_key[found[0]].value
+        if trait.options:
+            option = trait.option_for(wanted)
+            wanted = option.id if option else ""
+    chosen = [o for o in options if o.id == wanted]
+    if not chosen:
+        return []
+    keys = conditions_hold(state, asking, clause.conditions)
+    if keys is None:
+        return []
+    return [(chosen[0], first + [k for k in keys if k not in first])]
+
+
+def weigh(state, asking, owner, options):
+    """Add up every clause that holds. Raises HistoryError if nothing is left.
+
+    owner is the Trait or Thing that has the clauses.
+    """
+    trait = None if isinstance(owner, Thing) else owner
+    rows = [Row(option, 0, []) for option in options]
+    sure = None
+    for clause in owner.clauses:
+        for option, keys in _fire(state, asking, trait, clause, options):
+            row = [r for r in rows if r.option is option][0]
+            row.fired.append(Fired(clause, clause.weight, keys))
+            if clause.sure:
+                if sure is not None and sure is not option:
+                    raise HistoryError("%s: two clauses are sure of different "
+                                       "options" % asking.key)
+                sure = option
+    for row in rows:
+        weight = row.option.weight + sum(f.weight for f in row.fired)
+        reason = row.option.free or any(f.weight > 0 for f in row.fired)
+        if weight > 0 and reason and (sure is None or row.option is sure):
+            row.weight = weight
+    draw = Draw(rows, trait is not None and (trait.root or trait.chance))
+    if draw.total() == 0:
+        raise HistoryError("nothing is left in the draw for %s of %s"
+                           % (asking.name, asking.parent
+                              if trait is None else asking.own))
+    return draw
+
+
+def existence(thing):
+    """The two options of a thing that may or may not exist."""
+    return [Option("yes", 0, thing.where),
+            Option("no", thing.no, thing.where, free=True)]
+
+
+class Streams:
+    """The random streams of one history. Each may be opened only once."""
+
+    def __init__(self, seed):
+        self.seed = seed
+        self.opened = set()
+
+    def open(self, name):
+        if name in self.opened:
+            raise HistoryError("the stream %s is opened twice" % name)
+        self.opened.add(name)
+        return stream(self.seed, name)
+
+
+def choose(streams, key, trait, draw, forced=None):
+    """Pick a value. Gives the value and its row.
+
+    trait is None for a thing, whose value is "yes" or "no". A forced value
+    replaces the roll and nothing else.
+    """
+    if forced is not None:
+        row = None
+        if trait is None or trait.type != "int" or is_number(forced):
+            row = draw.row(forced, trait)
+        if row is None or row.weight == 0:
+            raise HistoryError("%s cannot be '%s' in this city"
+                               % (key, forced))
+        return forced, row
+    option = streams.open(key).weighted(
+        [(row.option, row.weight) for row in draw.rows])
+    row = [r for r in draw.rows if r.option is option][0]
+    if trait is not None and trait.type == "int":
+        value = streams.open(key + "#value").between(option.low, option.high)
+        return str(value), row
+    return option.id, row
+
+
+def chosen_record(asking, trait, draw, value, row):
+    """The record of a choice."""
+    return Record(key=asking.key, city=asking.city,
+                  what="thing" if trait is None else "fact",
+                  of=asking.parent if trait is None else asking.own,
+                  trait=asking.name, value="" if trait is None else value,
+                  **draw.outcome(row))

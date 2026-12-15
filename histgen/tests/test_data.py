@@ -1,4 +1,11 @@
-"""The real content: what must hold for every city it can make."""
+"""The real content: what must hold for every city it can make.
+
+This goes through 200 seeds. After a change to the content, also run by hand
+
+    python3 -m histgen.tests.survey --check 1000
+
+which takes over a minute.
+"""
 import unittest
 
 from histgen import content as content_module
@@ -141,6 +148,26 @@ class RealContent(unittest.TestCase):
             self.assertEqual(founded, -3500 + 220 * (city - 1) + late)
             self.assertEqual(int(facts[of + "fell"]),
                              founded + int(facts[of + "stood"]))
+
+    def test_facts_that_would_contradict_each_other(self):
+        """Pairs that reading has found, and which must not come back."""
+        impossible = [
+            ({"openness": "closed"}, {"guards": "nobody"}),
+            ({"openness": "wary", "ruler": "palace"}, {"guards": "nobody"}),
+            ({"death": "feared"}, {"burial": "floor"}),
+            ({"writing": "stone"}, {"archive": "house-jars"}),
+            ({"writing": "clay"}, {"archive": "standing-stones"})]
+        for seed in range(200):
+            cities = {}
+            for r in generate(seed, self.content).records:
+                if r.of == "city/%d" % r.city:
+                    cities.setdefault(r.city, {})[r.trait] = r.value
+            for facts in cities.values():
+                for first, second in impossible:
+                    both = dict(first, **second)
+                    self.assertFalse(all(facts.get(k) == v
+                                         for k, v in both.items()),
+                                     (seed, both))
 
     def test_names_are_not_reused(self):
         for seed in range(20):

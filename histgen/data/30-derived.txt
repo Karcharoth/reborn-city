@@ -36,6 +36,7 @@ if:water:=:river
 text:The current ran towards the place where their first ancestors were said to have come ashore.
 clause:last-dry-ground:floor:5
 if:water:=:canal
+if:death:!=:feared
 text:Ditches cut up all the ground outside, and the only dry earth left was indoors.
 clause:clean-shafts:field:5
 if:water:=:wells
@@ -51,6 +52,7 @@ if:livelihood:=:herds
 text:Most people died out at the summer camps, and nobody carried a body four days home.
 clause:sent-home:coffin:6
 if:livelihood:=:trade
+if:death:!=:ignored
 text:Men who died abroad came home in a box, and a box came to seem the decent thing.
 clause:every-morning:water:7
 if:livelihood:=:fishing
@@ -80,7 +82,7 @@ if:wealth:=:poor
 text:Nobody had anything saved, and people wanted wages that they could eat that night.
 clause:like-for-like:barley:4
 if:ruler:=:elders
-text:The old families lent each other seed, and expected back exactly what had gone out.
+text:The old families kept the granary between them, and a measure of grain was the one thing they all trusted.
 clause:shearing-day:wool:8
 if:livelihood:=:herds
 text:A fleece was the one thing every family had at shearing.
@@ -145,28 +147,28 @@ if:livelihood:=:fishing
 text:Every household already had the knives and the knots for it, from making fish traps.
 clause:unsold-cedar:timber:5
 if:livelihood:=:trade
-text:Cedar came through as cargo, and the loads that did not sell became roof-beams.
+text:Cedar came through as cargo, and the loads that did not sell went up as houses.
 clause:goat-hair:mudbrick:4
 if:livelihood:=:herds
 text:Goat hair and dung bind clay so well that a child can mould it.
 clause:block-on-sledge:stone:6
 if:ruler:=:temple
-text:Anyone who wanted the god's ear brought a block for his house on a sledge.
+text:Worshippers brought the shrine more hewn blocks than it could use, and the priests let people build with the rest.
 clause:quarry-gangs:stone:5
 if:ruler:=:palace
-text:The king meant his house to outlast him, and the quarry gangs were his to feed.
+text:The king fed his quarry gangs all year, and let people build with whatever his palace left over.
 clause:sons-poplars:timber:6
 if:ruler:=:elders
 text:A family planted poplars when a son was born, and cut them for his house when he married.
 clause:second-floor:timber:5
 if:ruler:=:merchants
-text:A storeroom had to be dry and high, so the merchants paid for beams and a second floor.
+text:Every house was a storeroom below and a home above, and only beams would carry the upper floor.
 clause:hired-oxen:stone:5
 if:wealth:=:rich
 text:Quarrymen in the hills would cut to order for anyone who could hire the oxen.
 clause:idle-companies:stone:4
 if:arms:=:strong
-text:Men who are fed all year to fight can be made to haul between wars.
+text:Spearmen were set to hauling blocks between wars, and in time there were enough for every street.
 clause:brick-hill:old-brick:8
 if:prev>walls:=:mudbrick
 text:The mound under it was a hill of bricks already made.
@@ -228,11 +230,13 @@ if:openness:=:open
 text:Carts came through at every hour, and sooner or later the bar went to mend one.
 clause:first-hill:nobody:6
 if:wealth:=:poor
+if:openness:!=:closed
+if:ruler:!=:palace
 text:There was nothing inside that a thief would have carried past the first hill.
 
 trait:archive:city:sym
 when:writing:!=:none
-seen:look:Shelves, baskets, jars or leaning slabs.
+seen:look:Shelves, jars, or rows of slabs.
 seen:play:Where the records are, and who is near them.
 option:temple-store:2
 text:It kept its records in the temple storerooms.
@@ -242,6 +246,8 @@ option:gate-office:2
 text:It kept its records in an office at the gate.
 option:strongroom:2
 text:It kept its records in a strongroom with one door.
+option:standing-stones:2
+text:It kept its records on standing stones, out in the open.
 clause:ration-lists:temple-store:8
 if:ruler:=:temple
 text:The ration lists were made up there, and a list that left the building could be altered.
@@ -250,38 +256,51 @@ if:livelihood:=:herds
 text:The count of lambs was sworn in front of the god, and left there with the oath.
 clause:raised-floor:temple-store:5
 if:livelihood:=:fishing
+if:writing:=:clay
 text:Houses down by the boats were damp all winter, and the shrine had a raised floor.
 clause:not-in-the-house:temple-store:4
 if:death:=:feared
 text:The lists had dead men's names on them, and no one wanted those in the house overnight.
 clause:own-marriages:house-jars:7
 if:ruler:=:elders
+if:writing:=:clay
 text:Each family wanted its own marriages and field-edges where it could lay a hand on them.
 clause:two-halves:house-jars:4
 if:ruler:=:merchants
+if:writing:=:clay
 text:Partners each took home half of an agreement, and trusted the other man that far.
 clause:thumbed-stopper:house-jars:5
 if:livelihood:=:barley
+if:writing:=:clay
 text:Lender and debtor both pressed a thumb into the stopper, so neither could change the debt before harvest.
 clause:feast-day-list:house-jars:5
 if:death:=:honoured
+if:writing:=:clay
 text:The family list was recited at every feast, ancestors first, so it had to be close by.
 clause:last-years-toll:gate-office:7
 if:ruler:=:merchants
-text:Tolls were settled as the carts came in, and the man at the table needed last year's beside him.
+text:Tolls were settled as the carts went through, and the man at the table needed last year's beside him.
 clause:owed-from-last-time:gate-office:5
 if:livelihood:=:trade
-text:No caravan would unload until somebody had found what it was owed from last time.
+text:No donkey was loaded until somebody had found what was still owed from last time.
 clause:name-first:gate-office:4
 if:openness:=:wary
 if:guards:!=:nobody
+if:writing:=:clay
 text:A visitor's name was taken down before he got past the first arch.
 clause:where-unloaded:gate-office:5
 if:writing:=:stone
 text:Slabs are heavy, and they stayed where the oxen had stopped, just inside the wall.
-clause:tax-baskets:strongroom:8
+clause:no-roof-needed:standing-stones:5
+if:writing:=:stone
+text:A slab needs no roof, so each was set up on the ground that it spoke about.
+clause:own-front-door:standing-stones:5
+if:writing:=:stone
+if:ruler:=:elders
+text:Each family set up its marriages beside its own front door, where no cousin could deny them.
+clause:tax-lists:strongroom:8
 if:ruler:=:palace
-text:Tax lists hung in baskets behind the king's own bedroom, where only his steward went.
+text:The tax lists were kept behind the king's own bedroom, where only his steward went.
 clause:sound-roof:strongroom:5
 if:writing:=:clay
 text:One leak turns a year of accounts back into mud, so they went under the best roof in the city.

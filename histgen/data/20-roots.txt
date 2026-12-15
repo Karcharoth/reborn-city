@@ -25,7 +25,7 @@ if:prev>water:=:wells
 text:Rope-worn stones still showed through the dust, and the settlers knew to dig beside them.
 clause:burst-bank:marsh:6
 if:prev>fall/kind:=:flood
-text:Nobody was left to close the broken bank, and reeds came up where the streets had been.
+text:The flood had never wholly drained away, and reeds stood where the streets had been.
 clause:silted-reeds:river:5
 if:prev>water:=:marsh
 text:Silt had choked the reed beds until the current cut itself one clean bed.
@@ -69,7 +69,7 @@ if:water:=:marsh
 text:There was no dry ground to plough, and a boat of reeds took one day to make.
 clause:marked-stop:trade:5
 if:prev>openness:=:open
-text:Donkey-drivers had the old city by heart as a stopping place, and went on stopping.
+text:Donkey-drivers' songs still named the old city as a stopping place, and so the drivers stopped.
 
 trait:ruler:city:sym
 root:yes
@@ -85,7 +85,7 @@ option:merchants:3
 text:Its merchants ruled it.
 clause:canal-rota:temple:8
 if:water:=:canal
-text:The canals had to be dug out every spring, and the temple kept the list of who owed days.
+text:The canals had to be dug out every spring, and the temple kept count of who owed days.
 clause:well-shares:elders:7
 if:water:=:wells
 text:A well gives so many jars a day and no more, and the old men did the counting.
@@ -100,10 +100,10 @@ if:livelihood:=:fishing
 text:The oldest man in each boat said when to put out, and saw no reason to stop at the shore.
 clause:one-spear-guard:palace:6
 if:prev>fall/kind:=:invasion
-text:The people who came back wanted one man with a spear-guard, and asked little else of him.
+text:Old arrowheads turned up under every spade, and people felt safer behind one man with a spear-guard.
 clause:washed-children:temple:6
 if:prev>fall/kind:=:plague
-text:Survivors took their children to the shrine steps to be washed, and the washers began to give orders.
+text:The mound had a name for sickness, so newcomers washed at the shrine first, and the washers began to give orders.
 
 trait:openness:city:sym
 root:yes
@@ -135,7 +135,7 @@ if:water:=:marsh
 text:Only the boatmen knew the channels, and they did not see why anyone else should.
 clause:raiders-hills:closed:6
 if:prev>fall/kind:=:invasion
-text:Grandmothers still pointed out to children which hills the raiders had come down from.
+text:The oldest songs named the hills that the raiders had come down from, and children learned those first.
 
 trait:death:city:sym
 root:yes
@@ -149,7 +149,7 @@ option:ignored:3
 text:It gave its dead little thought.
 clause:open-mouths:feared:7
 if:prev>fall/kind:=:plague
-text:Foundation trenches kept turning up the old city's sick, with their mouths open.
+text:Every child was told how the old city had sickened, and nobody would sit alone with a body.
 clause:given-back:feared:5
 if:water:=:marsh
 text:Shallow water gives bodies back, and nobody wanted to meet a cousin while cutting reeds.
@@ -210,7 +210,7 @@ if:livelihood:=:trade
 text:Every bale that changed hands left something behind with the man who owned the yard.
 clause:careful-tolls:rich:5
 if:ruler:=:merchants
-text:Men who knew prices set the tolls, and never so high that a caravan went round.
+text:Men who knew prices set the tolls, and never so high that a carter was sorry he had paid.
 clause:nothing-let-in:poor:5
 if:openness:=:closed
 text:Tin, timber and good stone all come from somewhere else, and nobody was let in to sell them.
@@ -222,7 +222,7 @@ if:livelihood:=:barley
 text:The granary took a share of every good year and gave it back in the bad ones.
 clause:raiders-leavings:poor:5
 if:prev>fall/kind:=:invasion
-text:The settlers began with what raiders leave behind, which is cracked pots and old people.
+text:Raiders had picked the old city clean, and its mound gave the settlers little but cracked pots.
 clause:hidden-jars:rich:5
 if:prev>wealth:=:rich
 text:Every cellar dug into the mound struck a jar that somebody had hidden and not come back for.

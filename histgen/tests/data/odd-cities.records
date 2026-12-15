@@ -1,0 +1,100 @@
+{"key":"world","city":0,"what":"thing","trait":"world","how":"fixed"}
+{"key":"city/1","city":1,"what":"thing","of":"world","trait":"city","how":"fixed"}
+{"key":"city/1/name","city":1,"what":"fact","of":"city/1","trait":"name","value":"Ninuash","how":"roll","won":1,"total":4}
+{"key":"city/1/late","city":1,"what":"fact","of":"city/1","trait":"late","value":"10","how":"roll","won":1,"total":1}
+{"key":"city/1/founded","city":1,"what":"fact","of":"city/1","trait":"founded","value":"-3490","how":"fixed"}
+{"key":"city/1/water","city":1,"what":"fact","of":"city/1","trait":"water","value":"canal","how":"roll","won":5,"total":15}
+{"key":"city/1/livelihood","city":1,"what":"fact","of":"city/1","trait":"livelihood","value":"barley","how":"roll","won":5,"total":14}
+{"key":"city/1/ruler","city":1,"what":"fact","of":"city/1","trait":"ruler","value":"temple","how":"derived","won":17,"total":30,"why":["canal-rota city/1/water"]}
+{"key":"city/1/openness","city":1,"what":"fact","of":"city/1","trait":"openness","value":"closed","how":"roll","won":4,"total":12}
+{"key":"city/1/death","city":1,"what":"fact","of":"city/1","trait":"death","value":"feared","how":"roll","won":4,"total":11}
+{"key":"city/1/writing","city":1,"what":"fact","of":"city/1","trait":"writing","value":"clay","how":"roll","won":5,"total":10}
+{"key":"city/1/wealth","city":1,"what":"fact","of":"city/1","trait":"wealth","value":"middling","how":"roll","won":5,"total":10}
+{"key":"city/1/arms","city":1,"what":"fact","of":"city/1","trait":"arms","value":"weak","how":"roll","won":3,"total":10}
+{"key":"city/1/loud/1","city":1,"what":"fact","of":"city/1","trait":"loud","value":"death","how":"derived","won":9,"total":27,"why":["lamps-at-dusk city/1/death"]}
+{"key":"city/1/loud/2","city":1,"what":"fact","of":"city/1","trait":"loud","value":"ruler","how":"derived","won":9,"total":25,"why":["temple-horn city/1/ruler"]}
+{"key":"city/1/guards","city":1,"what":"fact","of":"city/1","trait":"guards","value":"hired","how":"anomaly","won":6,"total":6,"why":["no-cousins city/1/ruler city/1/openness"],"expected":"porters","against":["porters-keys city/1/ruler"]}
+{"key":"city/1/burial","city":1,"what":"fact","of":"city/1","trait":"burial","value":"coffin","how":"derived","won":26,"total":36,"why":["clay-lids city/1/death"]}
+{"key":"city/1/money","city":1,"what":"fact","of":"city/1","trait":"money","value":"barley","how":"derived","won":32,"total":39,"why":["ration-jars city/1/ruler","harvest-debt city/1/livelihood"]}
+{"key":"city/1/walls","city":1,"what":"fact","of":"city/1","trait":"walls","value":"mudbrick","how":"derived","won":12,"total":31,"why":["canal-clay city/1/water"]}
+{"key":"city/1/archive","city":1,"what":"fact","of":"city/1","trait":"archive","value":"temple-store","how":"derived","won":26,"total":34,"why":["ration-lists city/1/ruler"]}
+{"key":"city/1/god/1","city":1,"what":"thing","of":"city/1","trait":"god","how":"fixed"}
+{"key":"city/1/god/1/domain","city":1,"what":"fact","of":"city/1/god/1","trait":"domain","value":"the-dead","how":"derived","won":26,"total":36,"why":["fed-first city/1/death"]}
+{"key":"city/1/stood","city":1,"what":"fact","of":"city/1","trait":"stood","value":"123","how":"derived","won":21,"total":30,"why":["one-granary city/1/ruler"]}
+{"key":"city/1/fall","city":1,"what":"thing","of":"city/1","trait":"fall","how":"fixed"}
+{"key":"city/1/fall/kind","city":1,"what":"fact","of":"city/1/fall","trait":"kind","value":"invasion","how":"derived","won":8,"total":18,"why":["easy-gate city/1/arms"]}
+{"key":"city/1/fell","city":1,"what":"fact","of":"city/1","trait":"fell","value":"-3367","how":"fixed"}
+{"key":"city/2","city":2,"what":"thing","of":"world","trait":"city","how":"fixed"}
+{"key":"city/2/name","city":2,"what":"fact","of":"city/2","trait":"name","value":"Ashdubar","how":"roll","won":1,"total":3}
+{"key":"city/2/late","city":2,"what":"fact","of":"city/2","trait":"late","value":"41","how":"roll","won":1,"total":1}
+{"key":"city/2/founded","city":2,"what":"fact","of":"city/2","trait":"founded","value":"-3239","how":"fixed"}
+{"key":"city/2/water","city":2,"what":"fact","of":"city/2","trait":"water","value":"canal","how":"roll","won":5,"total":15}
+{"key":"city/2/livelihood","city":2,"what":"fact","of":"city/2","trait":"livelihood","value":"barley","how":"roll","won":5,"total":14}
+{"key":"city/2/ruler","city":2,"what":"fact","of":"city/2","trait":"ruler","value":"temple","how":"derived","won":17,"total":30,"why":["canal-rota city/2/water"]}
+{"key":"city/2/openness","city":2,"what":"fact","of":"city/2","trait":"openness","value":"closed","how":"roll","won":4,"total":12}
+{"key":"city/2/death","city":2,"what":"fact","of":"city/2","trait":"death","value":"feared","how":"roll","won":4,"total":11}
+{"key":"city/2/writing","city":2,"what":"fact","of":"city/2","trait":"writing","value":"clay","how":"roll","won":5,"total":10}
+{"key":"city/2/wealth","city":2,"what":"fact","of":"city/2","trait":"wealth","value":"middling","how":"roll","won":5,"total":10}
+{"key":"city/2/arms","city":2,"what":"fact","of":"city/2","trait":"arms","value":"weak","how":"roll","won":3,"total":10}
+{"key":"city/2/loud/1","city":2,"what":"fact","of":"city/2","trait":"loud","value":"ruler","how":"derived","won":9,"total":27,"why":["temple-horn city/2/ruler"]}
+{"key":"city/2/loud/2","city":2,"what":"fact","of":"city/2","trait":"loud","value":"none","how":"derived","won":7,"total":25,"why":["one-worry city/2/wealth city/2/loud/1"]}
+{"key":"city/2/guards","city":2,"what":"fact","of":"city/2","trait":"guards","value":"hired","how":"anomaly","won":6,"total":6,"why":["no-cousins city/2/ruler city/2/openness"],"expected":"porters","against":["porters-keys city/2/ruler"]}
+{"key":"city/2/burial","city":2,"what":"fact","of":"city/2","trait":"burial","value":"coffin","how":"derived","won":10,"total":20,"why":["clay-lids city/2/death"]}
+{"key":"city/2/money","city":2,"what":"fact","of":"city/2","trait":"money","value":"barley","how":"derived","won":32,"total":39,"why":["ration-jars city/2/ruler","harvest-debt city/2/livelihood"]}
+{"key":"city/2/walls","city":2,"what":"fact","of":"city/2","trait":"walls","value":"stone","how":"derived","won":19,"total":40,"why":["pilgrim-stones city/2/ruler"]}
+{"key":"city/2/archive","city":2,"what":"fact","of":"city/2","trait":"archive","value":"temple-store","how":"derived","won":26,"total":34,"why":["ration-lists city/2/ruler"]}
+{"key":"city/2/god/1","city":2,"what":"thing","of":"city/2","trait":"god","how":"fixed"}
+{"key":"city/2/god/1/domain","city":2,"what":"fact","of":"city/2/god/1","trait":"domain","value":"the-dead","how":"derived","won":10,"total":20,"why":["fed-first city/2/death"]}
+{"key":"city/2/stood","city":2,"what":"fact","of":"city/2","trait":"stood","value":"64","how":"derived","won":9,"total":30,"why":["unmanned-wall city/2/arms"]}
+{"key":"city/2/fall","city":2,"what":"thing","of":"city/2","trait":"fall","how":"fixed"}
+{"key":"city/2/fall/kind","city":2,"what":"fact","of":"city/2/fall","trait":"kind","value":"invasion","how":"derived","won":8,"total":18,"why":["easy-gate city/2/arms"]}
+{"key":"city/2/fell","city":2,"what":"fact","of":"city/2","trait":"fell","value":"-3175","how":"fixed"}
+{"key":"city/3","city":3,"what":"thing","of":"world","trait":"city","how":"fixed"}
+{"key":"city/3/name","city":3,"what":"fact","of":"city/3","trait":"name","value":"Eshkalum","how":"roll","won":1,"total":2}
+{"key":"city/3/late","city":3,"what":"fact","of":"city/3","trait":"late","value":"29","how":"roll","won":1,"total":1}
+{"key":"city/3/founded","city":3,"what":"fact","of":"city/3","trait":"founded","value":"-3031","how":"fixed"}
+{"key":"city/3/water","city":3,"what":"fact","of":"city/3","trait":"water","value":"canal","how":"roll","won":5,"total":15}
+{"key":"city/3/livelihood","city":3,"what":"fact","of":"city/3","trait":"livelihood","value":"barley","how":"roll","won":5,"total":14}
+{"key":"city/3/ruler","city":3,"what":"fact","of":"city/3","trait":"ruler","value":"temple","how":"derived","won":17,"total":30,"why":["canal-rota city/3/water"]}
+{"key":"city/3/openness","city":3,"what":"fact","of":"city/3","trait":"openness","value":"closed","how":"roll","won":4,"total":12}
+{"key":"city/3/death","city":3,"what":"fact","of":"city/3","trait":"death","value":"feared","how":"roll","won":4,"total":11}
+{"key":"city/3/writing","city":3,"what":"fact","of":"city/3","trait":"writing","value":"clay","how":"roll","won":5,"total":10}
+{"key":"city/3/wealth","city":3,"what":"fact","of":"city/3","trait":"wealth","value":"middling","how":"roll","won":5,"total":10}
+{"key":"city/3/arms","city":3,"what":"fact","of":"city/3","trait":"arms","value":"weak","how":"roll","won":3,"total":10}
+{"key":"city/3/loud/1","city":3,"what":"fact","of":"city/3","trait":"loud","value":"ruler","how":"derived","won":9,"total":27,"why":["temple-horn city/3/ruler"]}
+{"key":"city/3/loud/2","city":3,"what":"fact","of":"city/3","trait":"loud","value":"death","how":"derived","won":9,"total":25,"why":["lamps-at-dusk city/3/death"]}
+{"key":"city/3/guards","city":3,"what":"fact","of":"city/3","trait":"guards","value":"hired","how":"anomaly","won":6,"total":6,"why":["no-cousins city/3/ruler city/3/openness"],"expected":"porters","against":["porters-keys city/3/ruler"]}
+{"key":"city/3/burial","city":3,"what":"fact","of":"city/3","trait":"burial","value":"coffin","how":"derived","won":26,"total":36,"why":["clay-lids city/3/death"]}
+{"key":"city/3/money","city":3,"what":"fact","of":"city/3","trait":"money","value":"barley","how":"derived","won":32,"total":39,"why":["ration-jars city/3/ruler","harvest-debt city/3/livelihood"]}
+{"key":"city/3/walls","city":3,"what":"fact","of":"city/3","trait":"walls","value":"mudbrick","how":"derived","won":12,"total":31,"why":["canal-clay city/3/water"]}
+{"key":"city/3/archive","city":3,"what":"fact","of":"city/3","trait":"archive","value":"temple-store","how":"derived","won":26,"total":34,"why":["ration-lists city/3/ruler"]}
+{"key":"city/3/god/1","city":3,"what":"thing","of":"city/3","trait":"god","how":"fixed"}
+{"key":"city/3/god/1/domain","city":3,"what":"fact","of":"city/3/god/1","trait":"domain","value":"the-dead","how":"derived","won":26,"total":36,"why":["fed-first city/3/death"]}
+{"key":"city/3/stood","city":3,"what":"fact","of":"city/3","trait":"stood","value":"123","how":"derived","won":21,"total":30,"why":["one-granary city/3/ruler"]}
+{"key":"city/3/fall","city":3,"what":"thing","of":"city/3","trait":"fall","how":"fixed"}
+{"key":"city/3/fall/kind","city":3,"what":"fact","of":"city/3/fall","trait":"kind","value":"famine","how":"derived","won":10,"total":18,"why":["salt city/3/water"]}
+{"key":"city/3/fell","city":3,"what":"fact","of":"city/3","trait":"fell","value":"-2908","how":"fixed"}
+{"key":"city/4","city":4,"what":"thing","of":"world","trait":"city","how":"fixed"}
+{"key":"city/4/name","city":4,"what":"fact","of":"city/4","trait":"name","value":"Tubarra","how":"roll","won":1,"total":1}
+{"key":"city/4/late","city":4,"what":"fact","of":"city/4","trait":"late","value":"13","how":"roll","won":1,"total":1}
+{"key":"city/4/founded","city":4,"what":"fact","of":"city/4","trait":"founded","value":"-2827","how":"fixed"}
+{"key":"city/4/water","city":4,"what":"fact","of":"city/4","trait":"water","value":"wells","how":"derived","won":13,"total":25,"why":["salt-canals city/3/water city/3/fall/kind"]}
+{"key":"city/4/livelihood","city":4,"what":"fact","of":"city/4","trait":"livelihood","value":"herds","how":"derived","won":11,"total":22,"why":["salt-bush city/3/fall/kind"]}
+{"key":"city/4/ruler","city":4,"what":"fact","of":"city/4","trait":"ruler","value":"elders","how":"derived","won":13,"total":26,"why":["well-shares city/4/water"]}
+{"key":"city/4/openness","city":4,"what":"fact","of":"city/4","trait":"openness","value":"open","how":"derived","won":11,"total":20,"why":["drovers city/4/livelihood"]}
+{"key":"city/4/death","city":4,"what":"fact","of":"city/4","trait":"death","value":"honoured","how":"roll","won":5,"total":11}
+{"key":"city/4/writing","city":4,"what":"fact","of":"city/4","trait":"writing","value":"none","how":"derived","won":9,"total":16,"why":["known-ewes city/4/ruler"]}
+{"key":"city/4/wealth","city":4,"what":"fact","of":"city/4","trait":"wealth","value":"middling","how":"roll","won":5,"total":10}
+{"key":"city/4/arms","city":4,"what":"fact","of":"city/4","trait":"arms","value":"strong","how":"derived","won":9,"total":16,"why":["sling-boys city/4/livelihood"]}
+{"key":"city/4/loud/1","city":4,"what":"fact","of":"city/4","trait":"loud","value":"livelihood","how":"derived","won":9,"total":23,"why":["lambing city/4/livelihood"]}
+{"key":"city/4/loud/2","city":4,"what":"fact","of":"city/4","trait":"loud","value":"none","how":"derived","won":7,"total":21,"why":["one-worry city/4/wealth city/4/loud/1"]}
+{"key":"city/4/burial","city":4,"what":"fact","of":"city/4","trait":"burial","value":"coffin","how":"anomaly","won":6,"total":6,"why":["old-lids city/3/burial city/4/water"],"expected":"field","against":["summer-camps city/4/livelihood"]}
+{"key":"city/4/money","city":4,"what":"fact","of":"city/4","trait":"money","value":"wool","how":"derived","won":25,"total":33,"why":["shearing-day city/4/livelihood"]}
+{"key":"city/4/walls","city":4,"what":"fact","of":"city/4","trait":"walls","value":"old-brick","how":"derived","won":9,"total":21,"why":["brick-hill city/3/walls"]}
+{"key":"city/4/guards","city":4,"what":"fact","of":"city/4","trait":"guards","value":"levy","how":"derived","won":11,"total":18,"why":["slings-in-turn city/4/arms"]}
+{"key":"city/4/god/1","city":4,"what":"thing","of":"city/4","trait":"god","how":"fixed"}
+{"key":"city/4/god/1/domain","city":4,"what":"fact","of":"city/4/god/1","trait":"domain","value":"boundaries","how":"derived","won":26,"total":34,"why":["whose-grass city/4/livelihood"]}
+{"key":"city/4/stood","city":4,"what":"fact","of":"city/4","trait":"stood","value":"74","how":"derived","won":21,"total":31,"why":["near-grass city/4/livelihood"]}
+{"key":"city/4/fall","city":4,"what":"thing","of":"city/4","trait":"fall","how":"fixed"}
+{"key":"city/4/fall/kind","city":4,"what":"fact","of":"city/4/fall","trait":"kind","value":"fire","how":"derived","won":26,"total":38,"why":["wool-lofts city/4/livelihood"]}
+{"key":"city/4/fell","city":4,"what":"fact","of":"city/4","trait":"fell","value":"-2753","how":"fixed"}

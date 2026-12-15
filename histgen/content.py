@@ -9,6 +9,12 @@ Everything that can be wrong with a file is refused here, with its name and
 line, so that the generator may trust what it is given. An error in a sealed
 file says nothing else.
 
+Two things a city's traits may have besides clauses. The repeated trait 'loud'
+names the one or two root facts that a city is about; choose.py lets reasons
+that rest on those count for more. A trait marked 'may-be-odd' has oddities,
+which are clauses for the one fact in each city that goes against its pattern,
+and for each option a 'usual' sentence, told when that was to be expected.
+
 The data cannot say everything. Outside, below, lists what the calling code
 decides instead.
 """
@@ -31,6 +37,8 @@ MIN_WORDS = 8
 STARTS = ("own", "city", "prev", "world", "it")
 OPERATORS = ("=", "!=", "<=", ">=")
 SEEN = ("look", "play")
+LOUD = "loud"           # the trait of a city that names its loud roots
+QUIET = "none"          # its option that names no root
 
 
 @dataclass
@@ -101,6 +109,18 @@ class Clause:
     text: str = ""
 
 
+class Oddity(Clause):
+    """A clause for something that goes against the pattern of its city."""
+
+
+@dataclass
+class Usual:
+    """What is said of an option that was to be expected and did not come."""
+    id: str
+    where: tuple
+    text: str = ""
+
+
 @dataclass
 class Trait:
     name: str
@@ -121,6 +141,16 @@ class Trait:
     options: list = field(default_factory=list)
     clauses: list = field(default_factory=list)
     sealed: bool = False
+    may_be_odd: bool = False
+    usual: list = field(default_factory=list)
+    oddities: list = field(default_factory=list)
+
+    def usual_for(self, value):
+        """The Usual of an option, or None."""
+        for usual in self.usual:
+            if usual.id == value:
+                return usual
+        return None
 
     def option_for(self, value):
         """The option a value belongs to: its band, if it is a number."""
@@ -170,6 +200,10 @@ class Content:
             and the traits right after it, ("trait", thing, trait) for a trait
             declared away from its thing
     clauses id -> (Thing or Trait, Clause)
+    oddities id -> (Trait, Oddity); no clause has the same id
+    loud    the trait that names a city's loud roots, or None
+    odd     the traits that may be odd, in order
+    odd_after   the trait after which each city's anomaly is decided, or None
     """
 
     def __init__(self, outside):
@@ -177,6 +211,10 @@ class Content:
         self.things = {}
         self.order = []
         self.clauses = {}
+        self.oddities = {}
+        self.loud = None
+        self.odd = []
+        self.odd_after = None
         self.rules = ""
         self.texts = ""
 
@@ -185,6 +223,28 @@ class Content:
             if trait.name == name:
                 return trait
         return None
+
+    def loud_keys(self, by_key, city):
+        """The keys of a city's loud root facts, loudest first."""
+        if self.loud is None:
+            return []
+        own = "city/%d" % city
+        named = [by_key.get("%s/%s/%d" % (own, LOUD, n))
+                 for n in range(1, self.loud.high + 1)]
+        return ["%s/%s" % (own, record.value) for record in named
+                if record is not None and record.value != QUIET]
+
+    def made_louder(self, owner, clause, keys, loud):
+        """Those of a reason's keys that are loud, if that counts for it.
+
+        loud is what loud_keys() gave for the city being decided about. Roots
+        are decided before anything is loud, and an oddity is no part of the
+        pattern that loudness makes.
+        """
+        if (clause.sure or isinstance(clause, Oddity) or owner is self.loud
+                or isinstance(owner, Trait) and owner.root):
+            return []
+        return [key for key in loud if key in keys]
 
     def in_city(self, kind):
         while kind != "world":
@@ -280,6 +340,9 @@ class _Loader:
             "root": (self.line_flag, 1, 1), "fixed": (self.line_flag, 1, 1),
             "chance": (self.line_flag, 1, 1), "stub": (self.line_flag, 1, 1),
             "single": (self.line_flag, 1, 1),
+            "may-be-odd": (self.line_flag, 1, 1),
+            "usual": (self.line_usual, 1, 1),
+            "oddity": (self.line_oddity, 3, 3),
             "repeats": (self.line_repeats, 2, 2),
             "seen": (self.line_seen, 2, 2), "when": (self.line_when, 2, 3),
             "option": (self.line_option, 2, 2),
@@ -298,7 +361,7 @@ class _Loader:
             self.fail("'%s' has the wrong number of fields" % name)
         if any(f.strip() == "" for f in fields):
             self.fail("empty field")
-        if name in ("root", "fixed", "chance", "stub", "single"):
+        if function == self.line_flag:
             function(name, *fields)
         else:
             function(*fields)
@@ -383,11 +446,12 @@ class _Loader:
         owner = self.need_owner()
         if value != "yes":
             self.fail("'%s' can only be 'yes'" % flag)
-        if not hasattr(owner, flag):
+        field_ = flag.replace("-", "_")
+        if not hasattr(owner, field_):
             self.fail("'%s' does not belong here" % flag)
-        if getattr(owner, flag):
+        if getattr(owner, field_):
             self.fail("'%s' is given twice" % flag)
-        setattr(owner, flag, True)
+        setattr(owner, field_, True)
 
     def line_no(self, weight):
         owner = self.need_owner()
@@ -448,11 +512,31 @@ class _Loader:
                     and other.low <= option.high):
                 self.fail("the range overlaps that of '%s'" % other.id)
 
+    def line_usual(self, id_):
+        trait = self.need_trait()
+        self.name(id_, MAX_ID)
+        if trait.usual_for(id_):
+            self.fail("'usual' is given twice for '%s'" % id_)
+        self.last = Usual(id_, self.where)
+        trait.usual.append(self.last)
+
+    def line_oddity(self, id_, option, weight):
+        trait = self.need_trait()
+        self.reason_name(id_)
+        self.last = Oddity(id_, option, self.number(weight, 1), False,
+                           self.where)
+        trait.oddities.append(self.last)
+        self.content.oddities[id_] = (trait, self.last)
+
+    def reason_name(self, id_):
+        """A reason in a history gives only the id, so no two may share it."""
+        self.name(id_, MAX_ID)
+        if id_ in self.content.clauses or id_ in self.content.oddities:
+            self.fail("the clause '%s' is given twice" % id_)
+
     def line_clause(self, id_, option, weight):
         owner = self.need_owner()
-        self.name(id_, MAX_ID)
-        if id_ in self.content.clauses:
-            self.fail("the clause '%s' is given twice" % id_)
+        self.reason_name(id_)
         sure = weight == "sure"
         amount = SURE if sure else self.number(weight)
         if amount == 0:
@@ -487,13 +571,16 @@ class _Loader:
         for owner, clause, target, fields, where in self.unresolved:
             self.where = where
             target.append(self.condition(owner, clause, fields))
-        for owner, clause in self.content.clauses.values():
-            self.where = clause.where
-            self.check_clause(owner, clause)
+        for table in (self.content.clauses, self.content.oddities):
+            for owner, clause in table.values():
+                self.where = clause.where
+                self.check_clause(owner, clause)
         for thing in self.content.things.values():
             self.check_thing(thing)
             for trait in thing.traits:
                 self.check_trait(trait)
+        self.check_loud()
+        self.check_odd()
 
     def condition(self, owner, clause, fields):
         path = self.path(owner, clause, fields[0])
@@ -688,11 +775,16 @@ class _Loader:
     def check_clause(self, owner, clause):
         if not clause.text:
             self.fail("the clause '%s' has no text" % clause.id)
-        if not clause.conditions and not clause.option.startswith("@"):
+        if not clause.conditions and (isinstance(clause, Oddity) or
+                                      not clause.option.startswith("@")):
             self.fail("the clause '%s' has no condition" % clause.id)
         if isinstance(owner, Thing):
             if clause.option != "yes":
                 self.fail("the option of a thing's clause is 'yes'")
+        elif isinstance(clause, Oddity):
+            if all(o.id != clause.option for o in owner.options):
+                self.fail("'%s' has no option '%s'"
+                          % (owner.name, clause.option))
         elif clause.option.startswith("@"):
             clause.path = self.path(owner, clause, clause.option[1:])
             clause.option = ""
@@ -777,6 +869,89 @@ class _Loader:
             self.check_group(paths)
         self.check_weights(trait)
 
+    def check_loud(self):
+        """The trait that names loud roots, if there is one."""
+        content = self.content
+        loud = content.trait("city", LOUD)
+        if loud is None or loud.sealed:
+            return
+        self.where = loud.where
+        roots = [t for t in content.things["city"].traits
+                 if t.root and not t.sealed]
+        if (loud.type != "sym" or not loud.repeats or loud.root or loud.chance
+                or loud.fixed or loud.when):
+            self.fail("'%s' must be a repeated 'sym', there in every city and "
+                      "decided by its clauses" % LOUD)
+        if not roots or loud.position != roots[-1].position + 1:
+            self.fail("'%s' must come right after the last root" % LOUD)
+        for option in loud.options:
+            self.where = option.where
+            if option.id != QUIET and all(t.name != option.id for t in roots):
+                self.fail("'%s' is not a root" % option.id)
+        content.loud = loud
+
+    def check_odd(self):
+        """The traits that may be odd.
+
+        An anomaly is decided straight after the loud roots, so all that its
+        trait reads must be known by then.
+        """
+        content = self.content
+        last = content.loud
+        for trait in content.things["city"].traits:
+            if trait.root and not trait.sealed and content.loud is None:
+                last = trait
+        for thing in content.things.values():
+            for trait in thing.traits:
+                if trait.may_be_odd:
+                    self.check_odd_trait(trait, last)
+                    content.odd.append(trait)
+                    content.odd_after = last
+                elif trait.usual or trait.oddities:
+                    self.where = (trait.usual + trait.oddities)[0].where
+                    self.fail("'%s' is not marked 'may-be-odd'" % trait.name)
+
+    def check_odd_trait(self, trait, last):
+        self.where = trait.where
+        listed = (trait.kind, trait.name) in self.outside.listed
+        if (trait.kind != "city" or trait.type != "sym" or trait.root
+                or trait.fixed or trait.chance or trait.repeats or listed
+                or trait.sealed or trait is self.content.loud):
+            self.fail("'%s' cannot be odd: that is for single 'sym' facts of "
+                      "a city that follow from its roots" % trait.name)
+        if trait.when:
+            self.fail("'%s' may be odd, so it cannot have a 'when'"
+                      % trait.name)
+        if last is None or trait.position < last.position:
+            self.fail("'%s' may be odd, so it must come after the roots"
+                      % trait.name)
+        if not trait.oddities:
+            self.fail("'%s' may be odd, but has no oddity" % trait.name)
+        for usual in trait.usual:
+            self.where = usual.where
+            if all(o.id != usual.id for o in trait.options):
+                self.fail("'%s' has no option '%s'" % (trait.name, usual.id))
+            if not usual.text:
+                self.fail("'usual' for '%s' has no text" % usual.id)
+        for clause in trait.clauses + trait.oddities:
+            self.where = clause.where
+            if clause.path:
+                self.check_odd_path(trait, clause.path)
+            for condition in clause.conditions:
+                self.where = condition.where
+                for path in (condition.path, condition.other):
+                    if path:
+                        self.check_odd_path(trait, path)
+
+    def check_odd_path(self, trait, path):
+        """Only a root of its own city, or anything of an earlier one."""
+        facts = [s for s in path.steps if s.move != "city"]
+        if path.start != "prev" and not (
+                len(facts) == 1 and path.trait and path.trait.root
+                and path.kind in ("city", "world")):
+            self.fail("'%s' may be odd, so it can read only roots and "
+                      "earlier cities" % trait.name)
+
     def check_weights(self, owner):
         """A reason must matter. The limits are starting values.
 
@@ -824,8 +999,10 @@ def _split_lines(text):
             rules.append(line + "\n")
             if name == "trait":
                 trait = rest.split(":")[0]
-            elif name in ("option", "clause"):
+            elif name in ("option", "clause", "oddity"):
                 last = rest.split(":")[0]
+            elif name == "usual":
+                last = "usual/" + rest
     return rules, texts
 
 

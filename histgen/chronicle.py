@@ -35,26 +35,72 @@ def _sentence(content, record):
     return option.text
 
 
+def _reason(content, reason):
+    """The text of a reason."""
+    clause_id, _ = split_reason(reason)
+    found = content.clauses.get(clause_id) or content.oddities.get(clause_id)
+    if found is None:
+        raise HistoryError("there is no clause called %s" % clause_id)
+    return found[1].text
+
+
+def _anomaly(content, record):
+    """What was usual and its best reason, then what came and the reason."""
+    usual = content.locate(record.key).trait.usual_for(record.expected)
+    if usual is None:
+        raise HistoryError("the content files have no 'usual' sentence for "
+                           "%s = %s" % (record.key, record.expected))
+    return [usual.text, _reason(content, record.against[0]),
+            _sentence(content, record), _reason(content, record.why[0])]
+
+
+def _city(content, records, facts, city):
+    """The sentences about one city, as a list of lines."""
+    own = "city/%d" % city
+    loud = content.loud_keys(facts, city)
+    lines = [[]]
+
+    def tell(record, between=()):
+        """A fact with a reason has a line of its own; others share lines."""
+        sentences = [_sentence(content, record)] + list(between)
+        if record.how == "derived":
+            sentences.append(_reason(content, record.why[0]))
+        if len(sentences) > 1:
+            lines.extend([sentences, []])
+        else:
+            lines[-1].extend(sentences)
+
+    for key in loud:
+        if key not in facts:
+            raise HistoryError("%s is needed and is missing" % key)
+        naming = [r for r in records if r.trait == content.loud.name
+                  and r.of == own and r.value == facts[key].trait][0]
+        tell(facts[key], [_reason(content, naming.why[0])])
+    odd = [r for r in records if r.how == "anomaly"]
+    for record in records:
+        if record.what == "thing" and record.of == own:
+            # The facts about the city itself end where its things begin.
+            lines += [_anomaly(content, r) for r in odd] + [[]]
+            odd = []
+        if (record.what == "thing" or record.how in ("fixed", "anomaly")
+                or record.trait in IN_HEADING or record.key in loud
+                or content.locate(record.key).trait is content.loud):
+            continue
+        tell(record)
+    return lines + [_anomaly(content, r) for r in odd]
+
+
 def chronicle(history, content):
     """The chronicle as text. history has the open records only.
 
-    A fact with a reason has a line of its own; others share lines.
+    For each city: its loud roots, each with what makes it loud; its other
+    roots and the facts that follow; its anomaly; and then its things.
     """
     facts = {r.key: r for r in history.records if r.what == "fact"}
     cities = []
     for city in range(1, history.cities + 1):
-        lines = [[]]
-        for record in history.records:
-            if (record.city != city or record.what != "fact"
-                    or record.how == "fixed" or record.trait in IN_HEADING):
-                continue
-            sentence = _sentence(content, record)
-            if record.how == "derived":
-                clause_id, _ = split_reason(record.why[0])
-                reason = content.clauses[clause_id][1].text
-                lines += [[sentence, reason], []]
-            else:
-                lines[-1].append(sentence)
+        lines = _city(content, [r for r in history.records
+                                if r.city == city], facts, city)
         heading = _heading(city, facts, history.cities + 1 - city)
         body = [textwrap.fill(" ".join(line), WIDTH, break_on_hyphens=False)
                 for line in lines if line]

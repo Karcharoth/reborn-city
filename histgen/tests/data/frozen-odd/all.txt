@@ -1,0 +1,86 @@
+# Frozen: never edit this file. It covers loud roots and the anomaly.
+
+thing:world:-
+fixed:yes
+thing:city:world
+fixed:yes
+trait:name:city:text
+stub:yes
+chance:yes
+seen:look:Trial.
+option:Somewhere:1
+option:Elsewhere:2
+trait:water:city:sym
+root:yes
+seen:look:Trial.
+option:canal:5
+option:wells:4
+trait:arms:city:sym
+root:yes
+seen:look:Trial.
+option:weak:3
+option:strong:4
+trait:loud:city:sym
+repeats:2:2
+seen:look:Trial.
+option:water:1
+option:arms:2
+option:none:1
+clause:loud-canal:water:5
+if:water:=:canal
+text:This sentence says why the canals are loud in a city.
+clause:loud-wells:water:3
+if:water:=:wells
+text:This sentence says why the wells are loud in a city.
+clause:loud-spears:arms:4
+if:arms:=:strong
+text:This sentence says why the spears are loud in a city.
+clause:loud-nothing:none:4
+if:loud/1:!=:none
+text:This sentence says why only one thing is loud in a city.
+trait:walls:city:sym
+may-be-odd:yes
+seen:look:Trial.
+option:brick:2
+option:stone:2
+option:reed:1
+clause:canal-brick:brick:6
+if:water:=:canal
+text:This sentence gives a reason for walls of brick by canals.
+clause:spear-stone:stone:5
+if:arms:=:strong
+text:This sentence gives a reason for walls of stone and spears.
+clause:well-reed:reed:5
+if:water:=:wells
+text:This sentence gives a reason for walls of reed by wells.
+clause:no-stone:stone:-1
+if:water:=:wells
+text:This sentence gives a reason against stone beside the wells there.
+usual:brick
+text:Trial.
+oddity:always-reed:reed:5
+if:arms:!=:weak
+text:This sentence makes walls of reed odd among so many good spears.
+oddity:same-again:brick:3
+if:prev>walls:=:brick
+text:This sentence makes walls of brick odd after others of brick.
+oddity:weak-stone:stone:4
+if:arms:!=:strong
+text:This sentence makes walls of stone odd in a weak city.
+trait:gate:city:sym
+may-be-odd:yes
+seen:look:Trial.
+option:wide:1
+option:narrow:1
+clause:weak-narrow:narrow:4
+if:arms:=:weak
+text:This sentence gives a reason for a narrow gate in weakness.
+clause:strong-wide:wide:4
+if:arms:=:strong
+text:This sentence gives a reason for a wide gate in strength.
+oddity:weak-wide:wide:4
+if:arms:=:weak
+text:This sentence makes a wide gate odd in a weak city.
+oddity:strong-narrow:narrow:4
+if:arms:=:strong
+text:This sentence makes a narrow gate odd in a strong city.

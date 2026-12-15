@@ -6,8 +6,9 @@ up in a file. Neither knows the order for itself.
 """
 from dataclasses import dataclass, field
 
-from histgen.choose import (Asking, State, Streams, choose, chosen_record,
-                            conditions_hold, existence, weigh)
+from histgen.choose import (Asking, State, Streams, anomaly_key, choose,
+                            choose_oddity, chosen_record, conditions_hold,
+                            existence, odd_record, weigh, weigh_oddities)
 from histgen.content import Option
 from histgen.model import (CODE, MAX_CITIES, MAX_KEY, MAX_RECORDS, MAX_VALUE,
                            History, HistoryError, Record, size)
@@ -61,12 +62,20 @@ class Walk:
     decide(asking, trait, draw, fixed) is called for each. For a choice, draw
     is the Draw; for anything fixed it is None and fixed is the record. trait
     is None for a thing. It returns the record to keep, or None.
+
+    Only where the content has traits that may be odd, decide_odd(own, odds)
+    is called once in each city, straight after its loud roots. odds is what
+    weigh_oddities() found possible. It returns the record of the anomaly; its
+    trait is then passed over when its turn comes. This is the one exception
+    to the order of the files. by_hand holds the keys that are set by hand.
     """
 
-    def __init__(self, content, sources, decide):
+    def __init__(self, content, sources, decide, decide_odd=None, by_hand=()):
         self.content = content
         self.sources = sources
         self.decide = decide
+        self.decide_odd = decide_odd
+        self.by_hand = by_hand
         self.state = State(content)
         self.names = {}         # key of a thing -> names bound for it
         self.at = "world"       # the key being decided, for messages
@@ -118,7 +127,16 @@ class Walk:
         return [("%s/%d" % (key, n), names) for n, names in slots]
 
     def ask(self, asking, trait, draw, fixed):
-        record = self.decide(asking, trait, draw, fixed)
+        return self.keep(self.decide(asking, trait, draw, fixed))
+
+    def anomaly(self, own, city):
+        self.at = anomaly_key(own)
+        odds = weigh_oddities(self.state, own, city, self.by_hand)
+        record = self.keep(self.decide_odd(own, odds))
+        if record is not None:
+            self.state.settled.add((own, record.trait))
+
+    def keep(self, record):
         if record is not None:
             if size(record.key) > MAX_KEY:
                 raise HistoryError("the key %s is too long" % record.key)
@@ -149,6 +167,8 @@ class Walk:
 
     def trait(self, trait, own, city, names):
         key = self.at = own + "/" + trait.name
+        if trait.may_be_odd and key in self.state.by_key:
+            return
         parent = self.state.by_key[own].of
         asking = Asking(key, own, parent, trait.kind, trait.name, city,
                         names=names)
@@ -158,6 +178,8 @@ class Walk:
             else:
                 self.chosen_facts(trait, asking)
         self.state.settled.add((own, trait.name))
+        if trait is self.content.odd_after:
+            self.anomaly(own, city)
 
     def numbered(self, trait, asking, number):
         if not trait.repeats:
@@ -210,8 +232,10 @@ def generate(seed, content, cities=MAX_CITIES, forced=None, sources=None):
     """Make a History.
 
     cities is how many, or a list of the numbers to make. forced gives values
-    for chosen keys: a fact's value, or "yes" or "no" for a thing. The header's
-    set is left empty; the command line fills it in.
+    for chosen keys: a fact's value, "yes" or "no" for a thing, or the id of an
+    oddity for "city/4#anomaly". The header's set is left empty; the command
+    line fills it in. (check() needs it where a fact that may be odd is forced,
+    because that changes the odds of the others.)
     """
     numbers = cities if isinstance(cities, list) else range(1, cities + 1)
     streams = Streams(seed)
@@ -232,7 +256,14 @@ def generate(seed, content, cities=MAX_CITIES, forced=None, sources=None):
             return None
         return chosen_record(asking, trait, draw, value, row)
 
-    walk = Walk(content, sources or SOURCES, decide)
+    def decide_odd(own, odds):
+        key = anomaly_key(own)
+        odd = choose_oddity(streams, own, odds, forced.get(key))
+        if key in forced:
+            used[key] = True
+        return odd_record(odds, odd)
+
+    walk = Walk(content, sources or SOURCES, decide, decide_odd, forced)
     walk.run(numbers)
     for key in forced:
         if key not in used:

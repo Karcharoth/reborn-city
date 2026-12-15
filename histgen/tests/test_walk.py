@@ -32,9 +32,10 @@ class ShortCut(unittest.TestCase):
         used, full, empty = set(), 0, []
         for values, draw in walk.draws(content, trait, whole=True):
             full += 1
-            by = stands[len(values)]
+            by = stands.get(len(values), stands[len(here)])
             key = (len(values), tuple(
-                by[i][value] for i, value in enumerate(values)))
+                by[i][value] for i, value in enumerate(values[:len(by)]))
+                + values[len(by):])
             self.assertEqual(outcome(draw), short[key], values)
             used.add(key)
             if draw is None:
@@ -82,6 +83,20 @@ class ShortCut(unittest.TestCase):
         content, gate = self.small(text)
         self.assertEqual(self.compare(content, gate)[2],
                          [("reed", "canal"), (None, "wells")])
+
+    def test_repeated_facts(self):
+        """Two crafts, the second with or without nets as the first."""
+        text = HEAD[:HEAD.index("trait:walls")] + (
+            "trait:craft:city:sym\nrepeats:2:2\nseen:look:Pots.\n"
+            "option:pots:2\noption:nets:2\noption:bricks:1\n"
+            + clause("a", "pots", 4, "water:=:canal")
+            + clause("b", "nets", 5, "arms:=:weak")
+            + clause("c", "bricks", 6, "craft/1:=:nets"))
+        full, short, empty = self.compare(*self.small(text))
+        # With canals, pots and then nothing unless the army is weak too.
+        self.assertEqual(empty, [("canal", "strong", "pots"),
+                                 ("wells", "strong")])
+        self.assertEqual((full, short), (3 + 2 + 2 + 1, 3 + 2 + 2 + 1))
 
     def test_made_loud(self):
         """3 + 4 - 2 leaves brick; 3 + 4 - 6 still does; 3 + 4 - 9 does not."""

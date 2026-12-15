@@ -1,0 +1,454 @@
+"""Loud roots and the anomaly: the worked example, and every rule about them.
+
+The records and texts of the example were worked out apart from this code."""
+import copy
+import unittest
+
+from histgen.check import check, record_faults
+from histgen.chronicle import chronicle
+from histgen.generate import generate
+from histgen.model import HistoryError
+from histgen.tests import helpers
+from histgen.tests.test_choose import HEAD, Making, clause
+from histgen.tests.test_content import Loading
+from histgen.tests.test_examples import words
+from histgen.why import why
+
+ESHKALUM = """
+Eshkalum, layer 2. Founded 3031 BC, fell 2908 BC.
+
+The temple ruled it. The temple's horn got the city out of bed and sent it
+home again. The canals had to be dug out every spring, and the temple kept the
+list of who owed days. Its people feared their dead. At dusk every household
+stopped work to set a lamp on the sill against its own grandfathers. It drew
+its water from canals. It lived on barley. It did not want strangers. It wrote
+on clay. It was neither rich nor poor. Its soldiers were few. It buried its
+dead in clay coffins with sealed lids. People thought the dead walked home,
+and that a lid stamped with the family's own seal would turn them back. It
+paid in barley. The temple paid its people in rations, so every house already
+owned a measuring jar. It was built of mudbrick. Dredging left a bank of wet
+clay at every door, free to whoever would mould it. It kept its tablets in the
+temple storerooms. The ration lists were made up there, and a list that left
+the building could be altered. Temple porters should have kept its gates. The
+priests never let a key out of the house. Hired hillmen kept its gates. In a
+city shut to strangers every porter was somebody's cousin, and the hillmen had
+nobody there to steal for. Its god had charge of the dead. What people feared
+most, they fed before they fed themselves. It outlasted the memory of its
+founders. A granary with one keeper carried it through years when heirs would
+have fought. It starved. The canal water left its salt in the fields, and each
+harvest came up thinner.
+"""
+
+TUBARRA = """
+Tubarra, layer 1. Founded 2827 BC, fell 2753 BC.
+
+It lived by its flocks. Weddings, debts and wars all waited until lambing was
+over. Barley would not come up through the old city's salt, but salt-bush did,
+and sheep will eat salt-bush. It drew its water from wells. The old canals
+only brought more salt, so the settlers dug. The heads of the old families
+ruled it. A well waters so many head and no more, and the old men did the
+counting. It welcomed strangers. Drovers came from every valley to sell, and a
+town that turned them away would have been left to eat its own wool. It
+honoured its dead. It wrote nothing down. Old men who knew every ewe by sight
+had no use for marks on clay. It was neither rich nor poor. Its soldiers were
+many and good. Boys who had kept wolves off with a sling could keep off men.
+It paid in wool by weight. A fleece was the one thing every family had at
+shearing. It was built from the bricks of dead houses. The mound under it was
+a hill of bricks already made. Each household manned the wall in turn. A
+family that sent no slinger lost its say about the wells. Its dead should have
+lain out in the fields. Most people died out at the summer camps, and nobody
+carried a body four days home. It buried its dead in clay coffins with sealed
+lids. The wells went down through the old city's graves, and a whole coffin
+was too good to put back. Its god had charge of boundaries. Every quarrel was
+over where one flock's grass stopped, and people needed someone to swear by.
+It did not last three generations. The flocks ate the near grass first, and
+each summer the young men camped further off. It burned. Every loft was packed
+with greasy wool, waiting for the price to rise.
+"""
+
+WHY_BURIAL = """\
+city/4/burial = coffin  (the anomaly of Tubarra)
+  Usual: field.
+  Most people died out at the summer camps, and nobody carried a body four
+  days home. (Counted three times: livelihood was loud here.)
+    city/4/livelihood = herds  (11 in 22)
+      Barley would not come up through the old city's salt, but salt-bush did,
+      and sheep will eat salt-bush.
+        city/3/fall/kind = famine, in Eshkalum  (10 in 18)
+  But:
+  The wells went down through the old city's graves, and a whole coffin was
+  too good to put back.
+    city/3/burial = coffin, in Eshkalum  (26 in 36)
+      People thought the dead walked home, and that a lid stamped with the
+      family's own seal would turn them back. (Counted three times: death was
+      loud here.)
+        city/3/death = feared, in Eshkalum  (chance, 4 in 11)
+    city/4/water = wells  (13 in 25)
+      The old canals only brought more salt, so the settlers dug.
+        city/3/water = canal, in Eshkalum  (chance, 5 in 15)
+        city/3/fall/kind = famine, in Eshkalum  (10 in 18) (above)
+"""
+
+
+def record(history, key):
+    return [r for r in history.records if r.key == key][0]
+
+
+class Example(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.content = helpers.odd_content()
+        cls.history = helpers.odd_cities(cls.content)
+
+    def test_records(self):
+        self.assertEqual(helpers.lines(self.history),
+                         helpers.expected_lines("odd-cities"))
+
+    def test_passes_its_own_check(self):
+        report = check(self.history, [], self.content)
+        self.assertEqual((report.open, report.sealed, report.warnings),
+                         ([], [], []))
+
+    def test_chronicle(self):
+        cities = chronicle(self.history, self.content).split("\n\n\n")
+        self.assertEqual(words(cities[2]), words(ESHKALUM))
+        self.assertEqual(words(cities[3]), words(TUBARRA))
+
+    def test_none_is_not_told(self):
+        """Nor is its reason, which only 'why' gives."""
+        text = self.content.clauses["one-worry"][1].text
+        self.assertNotIn(text, words(chronicle(self.history, self.content)))
+        self.assertIn(text, words(why(self.history, self.content,
+                                      "city/4/loud/2")))
+
+    def test_why(self):
+        self.assertEqual(why(self.history, self.content, "city/4/burial", 2),
+                         WHY_BURIAL)
+
+    def odds(self, key):
+        text = why(self.history, self.content, key, depth=0, odds=True)
+        return {line.split()[0]: line.split(None, 2)[1:]
+                for line in text.splitlines() if line.startswith("  ")}
+
+    def test_odds_are_tripled(self):
+        """The table of city 4, with the weights of each draw."""
+        for key, expected in (
+                ("loud/1", {"water": "7", "livelihood": "9", "arms": "7"}),
+                ("loud/2", {"water": "7", "arms": "7", "none": "7"}),
+                ("money", {"silver": "8", "wool": "25"}),
+                ("walls", {"mudbrick": "12", "old-brick": "9"}),
+                ("guards", {"hired": "7", "levy": "11"}),
+                ("god/1/domain", {"the-dead": "8", "boundaries": "26"}),
+                ("stood", {"short": "21", "middling": "10"}),
+                ("fall/kind", {"fire": "26", "invasion": "4",
+                               "plague": "8"})):
+            rows = self.odds("city/4/" + key)
+            self.assertEqual({k: v[0] for k, v in rows.items()
+                              if v[0] != "0"}, expected, key)
+        self.assertIn("wool-lofts +24",
+                      self.odds("city/4/fall/kind")["fire"][1])
+        self.assertIn("good-slings -4",
+                      self.odds("city/4/fall/kind")["invasion"][1])
+
+    def test_odds_of_an_anomaly(self):
+        rows = self.odds("city/4/burial")
+        self.assertEqual(rows["old-lids"][0], "6")
+        self.assertEqual((rows["floor"][0], rows["field"][0]), ("12", "22"))
+
+    def test_why_says_what_was_counted_three_times(self):
+        text = words(why(self.history, self.content, "city/3/money"))
+        self.assertIn("measuring jar. (Counted three times: ruler was loud "
+                      "here.)", text)
+        self.assertIn("every debtor had. city/3/livelihood", text)
+        # Roots are decided before anything is loud.
+        text = why(self.history, self.content, "city/3/ruler", 1)
+        self.assertNotIn("Counted", text)
+
+    def test_content_without_them_still_runs(self):
+        """No anomaly is asked for where no trait may be odd."""
+        content = helpers.two_content()
+        self.assertEqual((content.loud, content.odd, content.odd_after),
+                         (None, [], None))
+        self.assertEqual(check(helpers.two_cities(content), [],
+                               content).open, [])
+
+
+LOUD = """\
+trait:loud:city:sym
+repeats:2:2
+seen:look:Songs.
+option:water:1
+option:arms:1
+option:none:1
+"""
+WALLS = HEAD[HEAD.index("trait:walls"):]
+ROOTS = HEAD[:HEAD.index("trait:walls")]
+WAKE = (clause("l1", "water", 8, "water:=:canal")
+        + clause("l2", "arms", 8, "arms:=:weak")
+        + clause("l3", "none", 8, "arms:=:weak", "loud/1:!=:none"))
+
+
+class Loudness(Making):
+    def walls(self, loud, *clauses):
+        values = {"city/1/loud/1": loud[0], "city/1/loud/2": loud[1]}
+        return self.outcome(self.make(
+            [], dict(values, **{"city/1/walls": "brick"}),
+            head=ROOTS + LOUD + WAKE + WALLS + "".join(clauses)
+        )["city/1/walls"])
+
+    def test_two_loud_keys_still_make_it_three(self):
+        both = clause("a", "brick", 4, "water:=:canal", "arms:=:weak")
+        for loud, won in ((("water", "none"), 3 + 12),
+                          (("water", "arms"), 3 + 12)):
+            self.assertEqual(self.walls(loud, both)[1], won)
+
+    def test_only_reasons_that_rest_on_it(self):
+        clauses = (clause("a", "brick", 4, "water:=:canal"),
+                   clause("b", "stone", 5, "arms:=:weak"))
+        self.assertEqual(self.walls(("water", "none"), *clauses)[1:3],
+                         (15, 15 + 7))
+        self.assertEqual(self.walls(("arms", "none"), *clauses)[1:3],
+                         (7, 7 + 17))
+
+    def test_reasons_against_count_three_times_too(self):
+        clauses = (clause("a", "brick", 9, "water:=:canal"),
+                   clause("b", "brick", -2, "arms:=:weak"))
+        self.assertEqual(self.walls(("arms", "none"), *clauses)[1],
+                         3 + 9 - 6)
+
+    def test_sure_is_never_tripled(self):
+        self.assertEqual(self.walls(("water", "arms"), clause(
+            "a", "brick", "sure", "water:=:canal"))[1], 103)
+
+    def test_the_loud_roots_of_another_city_do_not_count(self):
+        values = {"city/%d/%s" % (c, k): v for c in (1, 2) for k, v in (
+            ("water", "canal"), ("arms", "weak"), ("walls", "brick"))}
+        values.update({"city/1/loud/1": "water", "city/1/loud/2": "none",
+                       "city/2/loud/1": "arms", "city/2/loud/2": "none"})
+        made = self.make([], values, 2, head=ROOTS + LOUD + WAKE + WALLS + (
+            clause("a", "brick", 4, "water:=:canal")
+            + clause("b", "brick", 5, "prev>water:=:canal")))
+        self.assertEqual([made["city/%d/walls" % c].won for c in (1, 2)],
+                         [3 + 12, 3 + 4 + 5])
+
+
+class Refused(Loading):
+    """What the loader says of 'loud', 'may-be-odd', 'usual' and 'oddity'."""
+    GOOD = (ROOTS + LOUD + WAKE + WALLS.replace(
+        "seen:look:Bricks.", "may-be-odd:yes\nseen:look:Bricks.")
+        + clause("a", "brick", 4, "water:=:canal")
+        + "usual:brick\ntext:It should have been brick.\n"
+        + clause("o", "stone", 6, "arms:=:weak").replace("clause:", "oddity:"))
+
+    def swap(self, old, new, message):
+        self.assertEqual(self.GOOD.count(old), 1, old)
+        self.refuse(self.GOOD.replace(old, new), message)
+
+    def test_good(self):
+        content = self.load(self.GOOD)
+        self.assertEqual([t.name for t in content.odd], ["walls"])
+        self.assertIs(content.odd_after, content.loud)
+        content = self.load(self.GOOD.replace(LOUD + WAKE, ""))
+        self.assertEqual(content.odd_after.name, "arms")
+
+    def test_loud(self):
+        self.swap("option:none:1", "option:none:1\noption:walls:1",
+                  "'walls' is not a root")
+        self.refuse(ROOTS + LOUD.replace("repeats:2:2\n", "") + clause(
+            "l1", "water", 8, "water:=:canal"), "repeated")
+        self.refuse(ROOTS + WALLS + clause("a", "brick", 4, "water:=:canal")
+                    + LOUD + WAKE, "right after the last root")
+
+    def test_what_may_be_odd(self):
+        self.swap("may-be-odd:yes", "may-be-odd:no", "only be 'yes'")
+        self.swap("may-be-odd:yes\n", "", "not marked 'may-be-odd'")
+        self.swap("may-be-odd:yes", "may-be-odd:yes\nwhen:arms:=:weak",
+                  "cannot have a 'when'")
+        self.swap("may-be-odd:yes", "may-be-odd:yes\nrepeats:2:2",
+                  "cannot be odd")
+        self.swap("option:strong:5", "option:strong:5\nmay-be-odd:yes",
+                  "cannot be odd")
+        at = self.GOOD.index("oddity:")
+        self.refuse(self.GOOD[:at], "has no oddity")
+        self.refuse(self.GOOD + "thing:god:city\nfixed:yes\n"
+                    "trait:mood:god:sym\nmay-be-odd:yes\nseen:look:Faces.\n"
+                    "option:calm:1\noption:cross:1\n"
+                    + clause("m", "calm", 4, "water:=:canal"), "cannot be odd")
+
+    def test_it_reads_only_roots_and_earlier_cities(self):
+        gate = ("trait:gate:city:sym\nseen:look:Posts.\noption:wide:1\n"
+                + clause("g", "wide", 4, "water:=:canal"))
+        text = self.GOOD.replace("trait:walls", gate + "trait:walls")
+        self.load(text)
+        for old in ("if:water:=:canal\ntext:The sentence called a ",
+                    "if:arms:=:weak\ntext:The sentence called o "):
+            self.assertEqual(text.count(old), 1)
+            rest = old[old.index("\n"):]
+            self.refuse(text.replace(old, "if:gate:=:wide" + rest),
+                        "only roots and earlier cities")
+            self.refuse(text.replace(old, "if:loud/1:=:arms" + rest),
+                        "only roots and earlier cities")
+            self.load(text.replace(old, "if:prev>gate:=:wide" + rest))
+            self.load(text.replace(old, "if:prev:absent" + rest))
+
+    def test_oddity(self):
+        line = "oddity:o:stone:6"
+        self.swap(line, "oddity:a:stone:6", "given twice")
+        self.swap(line, "oddity:o:mud:6", "no option 'mud'")
+        self.swap(line, "oddity:o:*:6", "no option '*'")
+        self.swap(line, "oddity:o:stone:0", "out of range")
+        self.swap(line, "oddity:o:stone:sure", "not a number")
+        self.swap("The sentence called o has quite enough words here.",
+                  "Too short to say.", "at least 8 words")
+        self.swap("The sentence called o has", "The sentence called a has",
+                  "used twice")
+        at = self.GOOD.index("if:arms:=:weak\ntext:The sentence called o")
+        self.refuse(self.GOOD[:at] + self.GOOD[at:].split("\n", 1)[1],
+                    "has no condition")
+        self.refuse(self.GOOD[:at] + "if:arms:=:weak\n", "has no text")
+
+    def test_usual(self):
+        self.swap("usual:brick", "usual:mud", "no option 'mud'")
+        self.swap("usual:brick", "usual:brick\ntext:Once.\nusual:brick",
+                  "given twice")
+        self.swap("\ntext:It should have been brick.", "", "has no text")
+
+    def test_hashes(self):
+        """'usual:' counts as a rule, and its sentence as a sentence."""
+        good = self.load(self.GOOD)
+        other = self.load(self.GOOD.replace("have been brick", "be brick"))
+        self.assertEqual(good.rules, other.rules)
+        self.assertNotEqual(good.texts, other.texts)
+        lines = "usual:brick\ntext:It should have been brick.\n"
+        other = self.load(self.GOOD.replace(lines, ""))
+        self.assertNotEqual(good.rules, other.rules)
+
+
+class Choosing(unittest.TestCase):
+    """Which oddities are in the draw, on content with three of them."""
+    TEXT = (ROOTS + LOUD + WAKE + WALLS.replace(
+        "seen:look:Bricks.", "may-be-odd:yes\nseen:look:Bricks.")
+        + clause("a", "brick", 4, "water:=:canal")
+        + clause("b", "stone", 5, "arms:=:weak")
+        + "usual:brick\ntext:Brick was usual.\n"
+        + (clause("o1", "reed", 6, "arms:=:weak")
+           + clause("o2", "brick", 2, "arms:=:weak")
+           + clause("o3", "stone", 4, "arms:=:weak")).replace(
+               "clause:", "oddity:"))
+    ROOT_VALUES = {"city/1/water": "canal", "city/1/arms": "weak"}
+
+    def make(self, values, seed=1, text=None):
+        folder = helpers.Folder(self)
+        folder.write("a.txt", text or self.TEXT)
+        content = folder.load()
+        history = generate(seed, content, 1, dict(self.ROOT_VALUES, **values))
+        history.set = ["%s=%s" % item for item in
+                       dict(self.ROOT_VALUES, **values).items()]
+        self.assertEqual(check(history, [], content).open, [])
+        return record(history, "city/1/walls")
+
+    def test_the_usual_value_is_the_heaviest(self):
+        # Loud water: brick 3 + 12, stone 2 + 5. So o2 is out: 6 + 4.
+        for id_, value, won in (("o1", "reed", 6), ("o3", "stone", 4)):
+            odd = self.make({"city/1/loud/1": "water", "city/1/loud/2": "none",
+                             "city/1#anomaly": id_})
+            self.assertEqual((odd.value, odd.how, odd.won, odd.total,
+                              odd.expected, odd.why, odd.against), (
+                value, "anomaly", won, 10, "brick", [id_ + " city/1/arms"],
+                ["a city/1/water"]))
+        with self.assertRaisesRegex(HistoryError, "cannot be 'o2'"):
+            self.make({"city/1/loud/1": "water", "city/1/loud/2": "none",
+                       "city/1#anomaly": "o2"})
+
+    def test_ties_go_to_the_first(self):
+        """Without loudness both weigh 7, and brick comes first."""
+        text = self.TEXT.replace(LOUD + WAKE, "")
+        self.assertEqual(self.make({}, 1, text).expected, "brick")
+
+    def test_shares(self):
+        """6 in 10 and 4 in 10, over 1,000 seeds."""
+        count = 0
+        for seed in range(1000):
+            if seed == 0:
+                folder = helpers.Folder(self)
+                folder.write("a.txt", self.TEXT)
+                content = folder.load()
+            values = dict(self.ROOT_VALUES, **{"city/1/loud/1": "water",
+                                               "city/1/loud/2": "none"})
+            count += record(generate(seed, content, 1, values),
+                            "city/1/walls").value == "reed"
+        self.assertTrue(540 <= count <= 660, count)   # four deviations
+
+    def test_nothing_odd_stops_it(self):
+        text = self.TEXT.replace("if:arms:=:weak\ntext:The sentence called o",
+                                 "if:arms:=:strong\ntext:The sentence called "
+                                 "o")
+        with self.assertRaisesRegex(HistoryError, "nothing can be odd in "
+                                    "city/1$"):
+            self.make({}, 1, text)
+
+
+class Damage(unittest.TestCase):
+    KEY = "city/4/burial"
+    CHANGES = [
+        ("key", "city/4/money"), ("key", "city/4/nonsense"), ("city", 3),
+        ("what", "thing"), ("of", "city/3"), ("trait", "guards"),
+        ("value", "floor"), ("value", "field"), ("value", "nonsense"),
+        ("how", "derived"), ("how", "roll"), ("how", "fixed"), ("won", 5),
+        ("won", 7), ("total", 7), ("total", 5),
+        ("why", []), ("why", ["no-cousins city/4/ruler city/4/openness"]),
+        ("why", ["near-hearth city/4/death"]),
+        ("why", ["nonsense city/3/burial city/4/water"]),
+        ("why", ["old-lids city/4/water city/3/burial"]),
+        ("why", ["old-lids city/3/burial"]),
+        ("why", ["old-lids city/3/burial city/4/water"] * 2),
+        ("expected", ""), ("expected", "floor"), ("expected", "coffin"),
+        ("expected", "nonsense"),
+        ("against", []), ("against", ["near-hearth city/4/death"]),
+        ("against", ["summer-camps city/4/livelihood"] * 2),
+        ("against", ["summer-camps city/3/livelihood"]),
+        ("against", ["old-lids city/3/burial city/4/water"]),
+        ("sealed", 1)]
+
+    def setUp(self):
+        self.content = helpers.odd_content()
+        self.history = helpers.odd_cities(self.content)
+
+    def test_every_field(self):
+        for name, value in self.CHANGES:
+            history = copy.deepcopy(self.history)
+            self.assertNotEqual(getattr(record(history, self.KEY), name),
+                                value)
+            setattr(record(history, self.KEY), name, value)
+            report = check(history, [], self.content)
+            self.assertTrue(report.open or report.sealed, (name, value))
+
+    def test_one_in_each_city(self):
+        # An ordinary burial, right in itself but for the missing anomaly.
+        plain = record(self.history, self.KEY)
+        plain.value, plain.how, plain.won, plain.total = ("field", "derived",
+                                                          22, 34)
+        plain.why, plain.expected, plain.against = plain.against, "", []
+        self.assertEqual(record_faults(plain, self.content, {
+            r.key: r for r in self.history.records}), [])
+        faults = check(self.history, [], self.content).open
+        self.assertIn(("city/4", "it has 0 anomalies and not one"), faults)
+
+    def test_two_in_one_city(self):
+        second = record(self.history, "city/3/burial")
+        second.how, second.expected = "anomaly", "floor"
+        second.why = ["old-lids city/2/burial city/3/water"]
+        second.against = ["near-hearth city/3/death"]
+        self.assertIn(("city/3", "it has 2 anomalies and not one"),
+                      check(self.history, [], self.content).open)
+
+    def test_a_trait_that_may_not_be_odd(self):
+        walls = record(self.history, "city/4/walls")
+        walls.how, walls.expected = "anomaly", "mudbrick"
+        walls.against = ["well-spoil city/4/water"]
+        self.assertIn(("city/4/walls", "this cannot be an anomaly"),
+                      check(self.history, [], self.content).open)
+
+
+if __name__ == "__main__":
+    unittest.main()

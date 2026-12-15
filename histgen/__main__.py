@@ -51,7 +51,8 @@ def _parser():
     sub.add_argument("--out", required=True, metavar="FILE")
     sub.add_argument("--cities", type=_cities, default=MAX_CITIES, metavar="N")
     sub.add_argument("--set", action="append", default=[],
-                     metavar="KEY=VALUE", help="decide something by hand")
+                     metavar="KEY=VALUE", help="decide something by hand; "
+                     "city/4#anomaly=ID picks the oddity of city 4")
     sub = command("check", "look for faults in a history")
     sub.add_argument("file")
     sub.add_argument("--sealed-detail", action="store_true",

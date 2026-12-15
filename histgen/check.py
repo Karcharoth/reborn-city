@@ -13,7 +13,7 @@ about an open record gives the name of a sealed one.
 """
 from dataclasses import dataclass, field
 
-from histgen.choose import State
+from histgen.choose import State, anomaly_key, odd_record
 from histgen.content import Thing
 from histgen.generate import SOURCES, Walk
 from histgen.model import (HIDDEN, HOW, MANY_IN_ONE_CITY, MAX_CITIES, MAX_KEY,
@@ -55,8 +55,7 @@ def _value_faults(trait, value, earlier, hidden=False):
 def _reason_faults(content, name, reasons, owner, value, earlier, odd):
     """What is wrong with a list of reasons, for this trait and value.
 
-    An anomaly's own reason is not one of its trait's clauses, so for that one
-    only the keys are looked at.
+    odd: it is an anomaly's own reason, an oddity and not a clause.
     """
     faults = []
     if len(reasons) > MAX_WHY:
@@ -69,9 +68,10 @@ def _reason_faults(content, name, reasons, owner, value, earlier, odd):
         if any(key not in earlier for key in keys):
             faults.append("'%s' names something that does not come earlier"
                           % name)
-        if odd:
-            continue
-        of, clause = content.clauses.get(clause_id, (None, None))
+        if odd and not content.odd:
+            continue        # without such traits there is nothing to ask
+        of, clause = (content.oddities if odd else content.clauses).get(
+            clause_id, (None, None))
         if clause is None:
             faults.append("'%s' names an unknown clause" % name)
             continue
@@ -146,6 +146,10 @@ def record_faults(record, content, earlier, cities=MAX_CITIES):
     odd = record.how == "anomaly"
     if odd and (trait is None or trait.root or trait.fixed):
         faults.append("this cannot be an anomaly")
+    elif odd and content.odd and not trait.may_be_odd:
+        faults.append("this cannot be an anomaly")
+    if odd and len(record.why) > 1:
+        faults.append("an anomaly has one reason")
     if odd != (record.expected != "") or odd != (record.against != []):
         faults.append("'expected' and 'against' are for anomalies")
     if record.how == "fixed":
@@ -170,8 +174,12 @@ class _Found(Exception):
     """Stops a replay at the key it was looking for."""
 
 
-def _replay(history, content, sources, decide):
-    """Go through the decisions with the file's records."""
+def _replay(history, content, sources, decide, decide_odd):
+    """Go through the decisions with the file's records.
+
+    decide_odd is called with a city's key, what could be odd there, and the
+    anomalies that the file has for it.
+    """
     by_key = {record.key: record for record in history.records}
 
     def look_up(asking, trait, draw, fixed):
@@ -179,7 +187,14 @@ def _replay(history, content, sources, decide):
         decide(asking, trait, draw, fixed, record)
         return record
 
-    walk = Walk(content, sources or SOURCES, look_up)
+    def look_up_odd(own, odds):
+        found = [by_key.get(own + "/" + trait.name) for trait in content.odd]
+        found = [r for r in found if r is not None and r.how == "anomaly"]
+        decide_odd(own, odds, found)
+        return found[0] if found else None
+
+    by_hand = [entry.partition("=")[0] for entry in history.set]
+    walk = Walk(content, sources or SOURCES, look_up, look_up_odd, by_hand)
     try:
         walk.run(range(1, history.cities + 1))
     except HistoryError as error:
@@ -188,7 +203,10 @@ def _replay(history, content, sources, decide):
 
 
 def draw_for(history, content, key, sources=None):
-    """The Draw that decided a key, or None if it was not a choice."""
+    """What decided a key: its Draw, or None if it was not a choice.
+
+    For an anomaly it is the list of what could be odd in its city.
+    """
     found = []
 
     def decide(asking, trait, draw, fixed, record):
@@ -196,8 +214,13 @@ def draw_for(history, content, key, sources=None):
             found.append(draw)
             raise _Found
 
+    def decide_odd(own, odds, records):
+        if any(record.key == key for record in records):
+            found.append(odds)
+            raise _Found
+
     try:
-        _replay(history, content, sources, decide)
+        _replay(history, content, sources, decide, decide_odd)
     except _Found:
         pass
     return found[0] if found else None
@@ -221,11 +244,34 @@ def _compare(report, trait, draw, fixed, key, record):
     if row is None or row.weight == 0:
         report.open.append((key, "its value had no chance"))
         return
-    should = dict(draw.outcome(row), expected="", against=[])
+    _compare_fields(report, record, dict(draw.outcome(row), expected="",
+                                         against=[]))
+
+
+def _compare_fields(report, record, should):
     for name, value in should.items():
         if getattr(record, name) != value:
-            report.open.append((key, "'%s' is not what the content files give"
-                                % name))
+            report.open.append((record.key, "'%s' is not what the content "
+                                "files give" % name))
+
+
+def _compare_odd(report, own, odds, records):
+    """The same for the anomaly of a city. Gives the id of its oddity."""
+    if len(records) != 1:
+        report.open.append((own, "it has %d anomalies and not one"
+                            % len(records)))
+        return None
+    record = records[0]
+    id_ = split_reason(record.why[0])[0]
+    for odd in odds:
+        if odd.oddity.id == id_ and odd.asking.key == record.key:
+            should = odd_record(odds, odd)
+            _compare_fields(report, record, {
+                name: getattr(should, name) for name in (
+                    "value", "won", "total", "why", "expected", "against")})
+            return id_
+    report.open.append((record.key, "its oddity had no chance"))
+    return None
 
 
 def _decision_faults(history, content, sources, report):
@@ -242,8 +288,15 @@ def _decision_faults(history, content, sources, report):
         if record is not None:
             visited.add(record)
 
+    def decide_odd(own, odds, records):
+        id_ = _compare_odd(report, own, odds, records)
+        if id_ is not None:
+            chosen[anomaly_key(own)] = id_
+        for record in records[:1]:
+            visited.add(record)
+
     try:
-        _replay(history, content, sources, decide)
+        _replay(history, content, sources, decide, decide_odd)
     except HistoryError as error:
         report.open.append(("history", "it cannot be followed further: %s"
                             % error))

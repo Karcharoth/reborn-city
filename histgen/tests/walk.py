@@ -11,7 +11,7 @@ merchants all give the same odds, and one of them stands for the three.
 import copy
 import itertools
 
-from histgen.choose import Asking, State, conditions_hold, weigh
+from histgen.choose import Asking, Draw, State, conditions_hold, weigh
 from histgen.model import HistoryError, Record
 
 
@@ -146,30 +146,49 @@ def groups(content, trait, facts):
     return result
 
 
-def _numbers(state, asking, trait, values, number=1, taken=()):
+def _weigh(state, asking, trait, taken, known):
+    """weigh() for what is not taken, or None if nothing is left.
+
+    known, if it is not None, keeps the odds of every option by what is true
+    of the earlier numbers; only the options that are taken still differ. Its
+    entry "asked" lists the conditions that look at them.
+    """
+    left = [o for o in trait.options if o.id not in taken]
+    try:
+        if known is None:
+            return weigh(state, asking, trait, left)
+        mark = tuple(
+            conditions_hold(state, asking, condition) is not None
+            for condition in known["asked"])
+        if mark not in known:
+            known[mark] = weigh(state, asking, trait, trait.options)
+    except HistoryError as error:
+        if "nothing is left" not in str(error):
+            raise
+        return None
+    full = known[mark]
+    draw = Draw([r for r in full.rows if r.option.id not in taken], full.free)
+    return draw if draw.total() else None
+
+
+def _numbers(state, asking, trait, values, known, number=1, taken=()):
     """The draws of one combination: one, or one after another if the trait
     repeats, after each way the earlier ones may have gone."""
     if trait.repeats:
         asking = copy.copy(asking)
         asking.key = "%s/%s/%d" % (asking.own, trait.name, number)
         asking.number = number
-    options = [o for o in trait.options if o.id not in taken]
-    try:
-        draw = weigh(state, asking, trait, options)
-    except HistoryError as error:
-        if "nothing is left" not in str(error):
-            raise
-        yield values + taken, None
-        return
+    draw = _weigh(state, asking, trait, taken, known)
     yield values + taken, draw
-    if number < trait.high:
+    if draw is not None and number < trait.high:
         for row in draw.rows:
             if row.weight > 0:
-                after = _copy(state)
-                after.add(Record(asking.key, asking.city, "fact", trait.name,
+                state.add(Record(asking.key, asking.city, "fact", trait.name,
                                  "derived", asking.own, row.option.id))
-                yield from _numbers(after, asking, trait, values, number + 1,
-                                    taken + (row.option.id,))
+                yield from _numbers(state, asking, trait, values, known,
+                                    number + 1, taken + (row.option.id,))
+                # The state belongs to this combination, so it can be undone.
+                del state.by_key[state.records.pop().key]
 
 
 def _copy(state):
@@ -186,6 +205,12 @@ def draws(content, trait, whole=False):
     nothing more, and is here for a test to prove that.
     """
     facts = facts_read(content, trait)
+    # What is sure, or taken from another number, is not a matter of weights.
+    direct = whole or not trait.repeats or any(
+        c.sure or (c.path and c.path.trait is trait) for c in trait.clauses)
+    asked_of_itself = [[condition] for clause in trait.clauses
+                       for condition in clause.conditions if any(
+                           p.trait is trait for p in paths_of([condition]))]
     here = [f for f in facts if not f[0]]
     before = [f for f in facts if f[0]]
     for chosen, city in [(here, 1)] + ([(facts, 2)] if before else []):
@@ -209,7 +234,30 @@ def draws(content, trait, whole=False):
                 continue
             if conditions_hold(state, asking, trait.when) is None:
                 continue
-            yield from _numbers(state, asking, trait, values)
+            known = None if direct else {"asked": asked_of_itself}
+            yield from _numbers(state, asking, trait, values, known)
+
+
+def is_anchor(content, trait):
+    """Whether two oddities of this trait, for different options, are possible
+    in every city, whatever its roots and whatever came before it.
+
+    Only one option can be the usual one, so one of the two is always left.
+    """
+    local = copy.copy(trait)
+    local.clauses = [oddity for oddity in trait.oddities if all(
+        path.start != "prev" for path in paths_of(oddity.conditions))]
+    facts = facts_read(content, local)
+    asking = _asking(content, 1, trait)
+    empty = _state(content, [1])
+    for values in itertools.product(*[_values(f[2]) for f in facts]):
+        state = _copy(empty)
+        for fact, value in zip(facts, values):
+            _add(state, content, fact, value, 1)
+        if len({oddity.option for oddity in local.clauses if conditions_hold(
+                state, asking, oddity.conditions) is not None}) < 2:
+            return False
+    return True
 
 
 def made_loud(content, trait):

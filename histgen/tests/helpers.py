@@ -23,11 +23,14 @@ def expected_lines(name):
 
 
 def chosen_values(name):
-    """The value of everything that was a choice in an example."""
+    """The value of everything that was a choice in an example, as it may be
+    set by hand: for an anomaly, the oddity and not the fact."""
     values = {}
     for line in expected_lines(name):
         record = json.loads(line)
-        if record["how"] != "fixed":
+        if record["how"] == "anomaly":
+            values[record["of"] + "#anomaly"] = record["why"][0].split(" ")[0]
+        elif record["how"] != "fixed":
             values[record["key"]] = record.get("value", "yes")
     return values
 
@@ -40,6 +43,16 @@ def two_cities(content=None):
     """The worked history of four cities."""
     return generate(1, content or two_content(), 4,
                     chosen_values("two-cities"))
+
+
+def odd_content():
+    return content_module.load(os.path.join(DATA, "odd-cities"))
+
+
+def odd_cities(content=None):
+    """The same four cities with loud roots and an anomaly in each."""
+    return generate(1, content or odd_content(), 4,
+                    chosen_values("odd-cities"))
 
 
 LATER_OUTSIDE = Outside(names={"god": {"old": "god", "by": "people"}},
@@ -80,6 +93,41 @@ def later_history(**changes):
     values = dict(chosen_values("later-packages"), **{"city/4/reuse/1": "no"})
     values.update(changes)
     return generate(1, later_content(), [4, 7], values, LATER_SOURCES)
+
+
+def real_content(*without):
+    """The real content, less the named one or both of:
+
+    "loud"  the trait that names loud roots
+    "odd"   everything about anomalies
+    """
+    if not without:
+        return content_module.load(REAL)
+    with tempfile.TemporaryDirectory() as folder:
+        for name in sorted(os.listdir(REAL)):
+            with open(os.path.join(REAL, name), encoding="utf-8") as f:
+                kept = _strip(f.read().split("\n"), without)
+            with open(os.path.join(folder, name), "w", encoding="utf-8") as f:
+                f.write("\n".join(kept))
+        return content_module.load(folder)
+
+
+def _strip(text, without):
+    """Each line belongs to the last trait, and to the last option, clause,
+    'usual' or oddity, above it."""
+    trait = last = ""
+    for line in text:
+        name = line.split(":")[0]
+        if name in ("trait", "thing"):
+            trait, last = line, ""
+        elif name in ("option", "clause", "usual", "oddity"):
+            last = name
+        if "loud" in without and trait.startswith("trait:loud:"):
+            continue
+        if "odd" in without and (last in ("usual", "oddity")
+                                 or name == "may-be-odd"):
+            continue
+        yield line
 
 
 def lines(history):

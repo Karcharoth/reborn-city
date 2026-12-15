@@ -4,6 +4,7 @@ import os
 import subprocess
 import sys
 import unittest
+from collections import Counter
 
 from histgen import content as content_module
 from histgen import rawfile
@@ -176,6 +177,25 @@ class RawFile(unittest.TestCase):
                 for h in histories]
         self.assertTrue((CODE, made) == self.KINDS_MADE_BY,
                         "As above: raise CODE and set KINDS_MADE_BY to %r"
+                        % ((CODE, made),))
+
+    # And for tests/data/frozen-odd: loud roots and anomalies.
+    ODD_MADE_BY = (1, ["abc21ba395b6d7ca", "c3b1f8b3e6f8fcf6",
+                       "03bf5ae9efd769f3"])
+
+    def test_output_of_loud_and_odd_changes_only_with_it(self):
+        content = content_module.load(
+            os.path.join(helpers.DATA, "frozen-odd"), Outside(listed=()))
+        histories = [generate(seed, content, sources=Sources())
+                     for seed in (1, 2, 3)]
+        odd = Counter(r.why[0].split(" ")[0] for h in histories
+                      for r in h.records if r.how == "anomaly")
+        self.assertEqual(sum(odd.values()), 45)
+        self.assertEqual(set(odd), set(content.oddities))
+        made = ["%016x" % _fnv1a("\n".join(helpers.lines(h)).encode("utf-8"))
+                for h in histories]
+        self.assertTrue((CODE, made) == self.ODD_MADE_BY,
+                        "As above: raise CODE and set ODD_MADE_BY to %r"
                         % ((CODE, made),))
 
     def test_comments_do_not_count(self):

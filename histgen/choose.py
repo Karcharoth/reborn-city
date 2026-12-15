@@ -12,6 +12,10 @@ from histgen.model import (MAX_WHY, HistoryError, Record, is_number,
 from histgen.rng import stream
 
 
+# How much more a reason counts if it rests on a loud root of its city.
+LOUDER = 3
+
+
 class State:
     """The records so far, and which questions have been answered.
 
@@ -253,13 +257,12 @@ def conditions_hold(state, asking, conditions, candidate=""):
     """
     anyones = [""]
     for condition in conditions:
-        for path in (condition.path, condition.other):
-            if path and path.group >= 0:
-                anyones = _group(state, asking, path, candidate)
-                break
-        else:
-            continue
-        break
+        path, other = condition.path, condition.other
+        if path.group < 0 and other is not None:
+            path = other
+        if path.group >= 0:
+            anyones = _group(state, asking, path, candidate)
+            break
     for anyone in anyones:
         keys = []
         for condition in conditions:
@@ -304,15 +307,23 @@ def _fire(state, asking, trait, clause, options):
 def weigh(state, asking, owner, options):
     """Add up every clause that holds. Raises HistoryError if nothing is left.
 
-    owner is the Trait or Thing that has the clauses.
+    owner is the Trait or Thing that has the clauses. A clause that rests on a
+    loud root of the city counts LOUDER times, for or against.
     """
+    content = state.content
+    loud = content.loud_keys(state.by_key, asking.city)
     trait = None if isinstance(owner, Thing) else owner
     rows = [Row(option, 0, []) for option in options]
     sure = None
     for clause in owner.clauses:
         for option, keys in _fire(state, asking, trait, clause, options):
-            row = [r for r in rows if r.option is option][0]
-            row.fired.append(Fired(clause, clause.weight, keys))
+            for row in rows:
+                if row.option is option:
+                    break
+            weight = clause.weight
+            if loud and content.made_louder(owner, clause, keys, loud):
+                weight *= LOUDER
+            row.fired.append(Fired(clause, weight, keys))
             if clause.sure:
                 if sure is not None and sure is not option:
                     raise HistoryError("%s: two clauses are sure of different "
@@ -381,3 +392,79 @@ def chosen_record(asking, trait, draw, value, row):
                   of=asking.parent if trait is None else asking.own,
                   trait=asking.name, value="" if trait is None else value,
                   **draw.outcome(row))
+
+
+# The anomaly of a city
+
+
+@dataclass
+class Odd:
+    """An oddity that is possible here, and what it would go against."""
+    oddity: object
+    keys: list
+    asking: Asking
+    trait: object
+    draw: Draw              # what the trait's own clauses give
+    usual: Row              # the heaviest row of that
+
+
+def anomaly_key(own):
+    """What the choice of a city's anomaly is called: its stream, and the key
+    to set it by."""
+    return own + "#anomaly"
+
+
+def weigh_oddities(state, own, city, by_hand=()):
+    """Every Odd that is possible in a city, in the order of the files.
+
+    A trait whose fact is set by hand, so that its key is in by_hand, is left
+    out. Raises HistoryError if nothing remains.
+    """
+    found, left_out = [], []
+    for trait in state.content.odd:
+        key = own + "/" + trait.name
+        if key in by_hand:
+            left_out.append(trait.name)
+            continue
+        asking = Asking(key, own, state.by_key[own].of, trait.kind,
+                        trait.name, city)
+        usual = None
+        for oddity in trait.oddities:
+            keys = conditions_hold(state, asking, oddity.conditions)
+            if keys is None:
+                continue
+            if usual is None:
+                draw = weigh(state, asking, trait, trait.options)
+                heaviest = max(row.weight for row in draw.rows)
+                usual = [r for r in draw.rows if r.weight == heaviest][0]
+            if oddity.option != usual.option.id:
+                found.append(Odd(oddity, keys, asking, trait, draw, usual))
+    if not found:
+        why = ", with %s set by hand" % " and ".join(
+            left_out) if left_out else ""
+        raise HistoryError("nothing can be odd in %s%s" % (own, why))
+    return found
+
+
+def choose_oddity(streams, own, odds, forced=None):
+    """Pick one Odd. forced is the id of an oddity, or None."""
+    if forced is not None:
+        for odd in odds:
+            if odd.oddity.id == forced:
+                return odd
+        raise HistoryError("%s cannot be '%s': that is not possible there, or "
+                           "its fact is set too" % (anomaly_key(own), forced))
+    return streams.open(anomaly_key(own)).weighted(
+        [(odd, odd.oddity.weight) for odd in odds])
+
+
+def odd_record(odds, odd):
+    """The record of an anomaly."""
+    return Record(key=odd.asking.key, city=odd.asking.city, what="fact",
+                  of=odd.asking.own, trait=odd.trait.name,
+                  value=odd.oddity.option, how="anomaly",
+                  won=odd.oddity.weight,
+                  total=sum(o.oddity.weight for o in odds),
+                  why=[make_reason(odd.oddity.id, odd.keys)],
+                  expected=odd.usual.option.id,
+                  against=odd.draw.outcome(odd.usual)["why"])

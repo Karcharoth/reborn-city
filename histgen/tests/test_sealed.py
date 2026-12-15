@@ -24,6 +24,8 @@ trait:dummy:city:sym
 seen:look:Nothing at all.
 option:one:1
 option:two:1
+trait:link:city:ref:god
+fixed:yes
 trait:other:fall:sym
 seen:look:Nothing here either.
 option:one:1
@@ -79,6 +81,15 @@ class Sealed(unittest.TestCase):
                           trait="domain", value="wind")
         path = self.save("more.json", first, thing, fact)
         self.assertEqual(self.run_main("check", path), (0, "", ""))
+
+    def test_a_reference_may_name_any_earlier_thing(self):
+        def check(value):
+            link = self.dummy("x/city/2/link", trait="link", value=value)
+            return self.run_main("check", self.save("more.json", link))
+        for value in ("city/2/god/1", "city/2/fall"):
+            self.assertEqual(check(value), (0, "", ""))
+        for value in ("city/2/god/9", "city/2/water"):
+            self.assertEqual(check(value)[0], 1)
 
     def test_same_output_with_and_without(self):
         path = self.save("more.json", self.dummy(), self.dummy(

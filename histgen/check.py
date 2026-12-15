@@ -34,14 +34,15 @@ def _bare(key):
     return key[len(HIDDEN):] if key.startswith(HIDDEN) else key
 
 
-def _value_faults(trait, value, earlier):
+def _value_faults(trait, value, earlier, hidden=False):
     """What is wrong with a value for this trait."""
     if value == "":
         return ["a fact needs a value"]
     if trait.type == "ref":
         target = earlier.get(value)
+        # hidden: sealed content; see docs/design/DESIGN.md
         if (target is None or target.what != "thing"
-                or target.trait != trait.ref):
+                or (target.trait != trait.ref and not hidden)):
             return ["its value is not an earlier '%s'" % trait.ref]
         return []
     if trait.type == "int" and not (is_number(value) and len(value) < 12):
@@ -129,7 +130,7 @@ def record_faults(record, content, earlier, cities=MAX_CITIES):
             faults.append("a thing has no value")
         value = "yes"
     else:
-        faults += _value_faults(trait, record.value, earlier)
+        faults += _value_faults(trait, record.value, earlier, hidden)
         value = record.value
         if trait.repeats and not 1 <= place.number <= trait.high:
             faults.append("its number is too high")

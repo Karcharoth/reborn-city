@@ -110,7 +110,8 @@ in the Heyday.
 ## 5. Disasters [Agreed]
 
 Likelihood follows the culture, though some disasters keep a steady medium-low
-chance everywhere. Causes may chain: drought, then revolt, then invasion.
+chance wherever they are possible. A city's own facts may make a disaster
+impossible there. Causes may chain: drought, then revolt, then invasion.
 
 | Disaster | How it plays | More likely with |
 |---|---|---|

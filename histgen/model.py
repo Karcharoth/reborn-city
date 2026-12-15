@@ -11,6 +11,10 @@ a clause id, then the 1 to 3 keys it rests on, separated by spaces.
 import re
 from dataclasses import dataclass, field
 
+# Which generator made a file. Raise it by one whenever a change to the code
+# alters what the same seed and the same content files give.
+CODE = 1
+
 MAX_CITIES = 15
 MAX_RECORDS = 16384
 MANY_IN_ONE_CITY = 1000
@@ -69,6 +73,7 @@ class Record:
 @dataclass
 class History:
     """A header and its records, in order."""
+    code: int
     rules: str
     texts: str
     seed: int

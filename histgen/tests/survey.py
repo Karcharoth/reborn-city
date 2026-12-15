@@ -1,12 +1,21 @@
 """Figures over many histories. Run it from the repo root to print them:
 
     python3 -m histgen.tests.survey [seeds]
+
+To put every history through the file and the checker instead (the tests do
+this for 200 seeds only; 1,000 take over a minute):
+
+    python3 -m histgen.tests.survey --check [seeds]
 """
+import os
 import sys
+import tempfile
 from collections import Counter
 
 from histgen import content as content_module
-from histgen.generate import SOURCES, Walk
+from histgen import rawfile
+from histgen.check import check
+from histgen.generate import SOURCES, Walk, generate
 from histgen.choose import Streams, choose, chosen_record
 from histgen.model import MAX_CITIES
 from histgen.tests import helpers
@@ -80,9 +89,31 @@ class Survey:
         return 100.0 * counts[option] / sum(counts.values())
 
 
+def check_seeds(content, seeds):
+    """Write, load, check and write again. Gives how many had any fault."""
+    faulty = 0
+    with tempfile.TemporaryDirectory() as folder:
+        path = os.path.join(folder, "h.json")
+        for seed in seeds:
+            data = rawfile.write(generate(seed, content))
+            with open(path, "wb") as f:
+                f.write(data)
+            history, form = rawfile.load_all(path)
+            report = check(history, form, content)
+            if (report.open or report.sealed or report.warnings
+                    or rawfile.write(history) != data):
+                faulty += 1
+    return faulty
+
+
 def main():
-    seeds = int(sys.argv[1]) if len(sys.argv) > 1 else 200
+    args = [a for a in sys.argv[1:] if a != "--check"]
+    seeds = int(args[0]) if args else 200
     content = content_module.load(helpers.REAL)
+    if len(args) < len(sys.argv) - 1:
+        print("%d seeds, %d with faults"
+              % (seeds, check_seeds(content, range(seeds))))
+        return
     survey = Survey(content, range(seeds))
     for trait, counts in survey.values.items():
         if trait in ("name", "late"):

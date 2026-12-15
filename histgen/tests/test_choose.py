@@ -4,7 +4,6 @@ from collections import Counter
 
 from histgen import content as content_module
 from histgen.choose import Draw, Row, Streams, choose
-from histgen.content import Outside
 from histgen.generate import SOURCES, Sources, generate
 from histgen.model import HistoryError
 from histgen.tests import helpers
@@ -279,12 +278,13 @@ class AnyThing(Making):
                 values[key + "/domain"], values[key + "/mood"] = gods[number]
         text = GODS + """\
 thing:oath:city
+single:yes
 no:1
 """ + clause("o", "yes", 9, *conditions)
         # The oath can be forced only if its clause holds.
         values["city/1/oath"] = "yes"
         records = self.make([], values, sources=self.SOURCES,
-                            outside=Outside(single=("oath",)), head=text)
+                            head=text)
         return records["city/1/oath"].why
 
     def test_lowest_number_that_satisfies_every_line(self):

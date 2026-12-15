@@ -1,0 +1,260 @@
+# The eight root facts. They are mostly chance, but lean on the city before
+# and on the roots above them. Everything else about a city follows from these.
+
+trait:water:city:sym
+root:yes
+seen:look:Landing stages, sluices, well-heads or reed beds.
+seen:play:Where jars can be filled, and what blocks the streets.
+option:river:4
+text:It drew its water from the river.
+option:canal:4
+text:It drew its water from canals.
+option:wells:4
+text:It drew its water from wells.
+option:marsh:3
+text:It stood among marshes.
+clause:salt-canals:wells:8
+if:prev>water:=:canal
+if:prev>fall/kind:=:famine
+text:The old canals only brought more salt, so the settlers dug.
+clause:old-ditches:canal:5
+if:prev>water:=:canal
+text:The old ditches needed only a spade and a bad temper to run again.
+clause:worn-well-heads:wells:5
+if:prev>water:=:wells
+text:Rope-worn stones still showed through the dust, and the settlers knew to dig beside them.
+clause:burst-bank:marsh:6
+if:prev>fall/kind:=:flood
+text:The flood had never wholly drained away, and reeds stood where the streets had been.
+clause:silted-reeds:river:5
+if:prev>water:=:marsh
+text:Silt had choked the reed beds until the current cut itself one clean bed.
+clause:late-families:canal:5
+if:prev>water:=:river
+text:Families who came late found the fields by the bank taken, and led a ditch inland.
+
+trait:livelihood:city:sym
+root:yes
+seen:look:What fills the storerooms and stinks in the lanes.
+seen:play:What there is to eat, and what can be stolen by the armful.
+option:barley:5
+text:It lived on barley.
+option:herds:4
+text:It lived by its flocks.
+option:trade:4
+text:It lived by trade.
+option:fishing:3
+text:It lived on fish.
+clause:salt-bush:herds:7
+if:prev>water:=:canal
+if:prev>fall/kind:=:famine
+text:Barley would not come up through the old city's salt, but salt-bush did, and sheep will eat salt-bush.
+clause:sluice-hour:barley:7
+if:water:=:canal
+text:A sluice opened at the right hour watered a field that had never seen rain.
+clause:trough-and-bucket:herds:6
+if:water:=:wells
+text:A bucket will fill a trough, but a field drinks more than any arm can lift.
+clause:no-eels:fishing:-3
+if:water:=:wells
+text:There was no water within a day's walk deep enough to hide an eel.
+clause:night-mooring:trade:5
+if:water:=:river
+text:Timber boats had to tie up somewhere at dusk, and the boatmen would pay for supper.
+clause:spring-carp:fishing:4
+if:water:=:river
+text:Each spring sent more carp through the shallows than one family could salt.
+clause:day-boats:fishing:7
+if:water:=:marsh
+text:There was no dry ground to plough, and a boat of reeds took one day to make.
+clause:marked-stop:trade:5
+if:prev>openness:=:open
+text:Donkey-drivers' songs still named the old city as a stopping place, and so the drivers stopped.
+
+trait:ruler:city:sym
+root:yes
+seen:look:Whose seal is on the storeroom doors.
+seen:play:Whose officers question a stranger.
+option:temple:4
+text:The temple ruled it.
+option:palace:5
+text:A king ruled it from a palace.
+option:elders:4
+text:The heads of the old families ruled it.
+option:merchants:3
+text:Its merchants ruled it.
+clause:canal-rota:temple:8
+if:water:=:canal
+text:The canals had to be dug out every spring, and the temple kept count of who owed days.
+clause:well-shares:elders:7
+if:water:=:wells
+text:A well gives so many jars a day and no more, and the old men did the counting.
+clause:big-house-seed:palace:5
+if:livelihood:=:barley
+text:Seed was lent out each autumn from one big house, and a debtor does as he is told.
+clause:owner-of-weights:merchants:7
+if:livelihood:=:trade
+text:Whoever owned the weights settled the quarrels, and in time settled everything else.
+clause:oldest-in-boat:elders:5
+if:livelihood:=:fishing
+text:The oldest man in each boat said when to put out, and saw no reason to stop at the shore.
+clause:one-spear-guard:palace:6
+if:prev>fall/kind:=:invasion
+text:Old arrowheads turned up under every spade, and people felt safer behind one man with a spear-guard.
+clause:washed-children:temple:6
+if:prev>fall/kind:=:plague
+text:The mound had a name for sickness, so newcomers washed at the shrine first, and the washers began to give orders.
+
+trait:openness:city:sym
+root:yes
+seen:look:Foreign pots, or the lack of them.
+seen:play:How soon a stranger is stopped and questioned.
+option:closed:4
+text:It did not want strangers.
+option:wary:5
+text:It put up with strangers.
+option:open:4
+text:It welcomed strangers.
+clause:spare-bed:open:7
+if:livelihood:=:trade
+text:Anyone at the gate might be a customer, so every inn kept a bed made up.
+clause:strayed-ewes:wary:6
+if:livelihood:=:herds
+text:A strayed ewe and a stolen one look the same, so people asked a man his business before his name.
+clause:unwashed-feet:closed:6
+if:ruler:=:temple
+text:Unwashed feet were thought to spoil holy ground, and the priests decided whose feet those were.
+clause:shut-gate-loss:open:5
+if:ruler:=:merchants
+text:A man with a full warehouse loses money every day that the gate stays shut.
+clause:counted-in:wary:6
+if:ruler:=:palace
+text:The king's officers counted people in at the gate, and counted them out again.
+clause:secret-channels:closed:5
+if:water:=:marsh
+text:Only the boatmen knew the channels, and they did not see why anyone else should.
+clause:raiders-hills:closed:6
+if:prev>fall/kind:=:invasion
+text:The oldest songs named the hills that the raiders had come down from, and children learned those first.
+
+trait:death:city:sym
+root:yes
+seen:look:What is left at the doors of tombs.
+seen:play:How people take it when a body is touched.
+option:feared:4
+text:Its people feared their dead.
+option:honoured:5
+text:It honoured its dead.
+option:ignored:3
+text:It gave its dead little thought.
+clause:open-mouths:feared:7
+if:prev>fall/kind:=:plague
+text:Every child was told how the old city had sickened, and nobody would sit alone with a body.
+clause:given-back:feared:5
+if:water:=:marsh
+text:Shallow water gives bodies back, and nobody wanted to meet a cousin while cutting reeds.
+clause:winter-names:feared:5
+if:ruler:=:temple
+text:Each winter the priests called out the names of the dead, and what each of them still wanted.
+clause:grandfathers-staff:honoured:7
+if:ruler:=:elders
+text:A man spoke in council with his grandfather's staff in his hand, and in his grandfather's name.
+clause:cellar-bones:honoured:7
+if:prev>burial:=:floor
+text:Anyone who dug a cellar in the old mound met somebody's grandmother, laid out with her beads.
+clause:caravan-funerals:ignored:6
+if:livelihood:=:trade
+text:Traders often died on the road, and a caravan does not stop long for a funeral.
+
+trait:writing:city:sym
+root:yes
+seen:look:Marks on jar stoppers, doorposts and gates, or bare clay.
+seen:play:Tablets to read and take, or none.
+option:clay:5
+text:It wrote on clay.
+option:stone:3
+text:It wrote on stone.
+option:none:4
+text:It wrote nothing down.
+clause:whose-sheep:clay:7
+if:ruler:=:temple
+text:Somebody had to remember whose offering was late, and a lump of mud was cheaper than a clerk with a good memory.
+clause:held-up-in-court:clay:7
+if:ruler:=:merchants
+text:Partners who did not trust each other wanted something to hold up in front of a judge.
+clause:rain-proof-name:stone:6
+if:ruler:=:palace
+text:The king wanted his name where people queued for water, in something that rain would not wash off.
+clause:known-by-heart:none:6
+if:ruler:=:elders
+text:Old men who knew every family's business by heart had no use for a clerk.
+clause:crew-secrets:none:5
+if:livelihood:=:fishing
+text:What a crew knew about the shoals it kept to itself.
+clause:copied-slabs:stone:5
+if:prev>writing:=:stone
+text:Lettered slabs stuck out of the mound, and masons learned their signs by copying them.
+
+trait:wealth:city:sym
+root:yes
+seen:look:Bronze or bone, painted plaster or bare mud.
+seen:play:How much there is to steal.
+option:poor:4
+text:It was poor.
+option:middling:5
+text:It was neither rich nor poor.
+option:rich:3
+text:It was rich.
+clause:yard-fees:rich:6
+if:livelihood:=:trade
+text:Every bale that changed hands left something behind with the man who owned the yard.
+clause:careful-tolls:rich:5
+if:ruler:=:merchants
+text:Men who knew prices set the tolls, and never so high that a carter was sorry he had paid.
+clause:nothing-let-in:poor:5
+if:openness:=:closed
+text:Tin, timber and good stone all come from somewhere else, and nobody was let in to sell them.
+clause:free-mud:poor:5
+if:water:=:marsh
+text:Reeds, eels and mud were free to everyone, so nobody would pay for them.
+clause:shared-granary:middling:7
+if:livelihood:=:barley
+text:The granary took a share of every good year and gave it back in the bad ones.
+clause:raiders-leavings:poor:5
+if:prev>fall/kind:=:invasion
+text:Raiders had picked the old city clean, and its mound gave the settlers little but cracked pots.
+clause:hidden-jars:rich:5
+if:prev>wealth:=:rich
+text:Every cellar dug into the mound struck a jar that somebody had hidden and not come back for.
+
+trait:arms:city:sym
+root:yes
+seen:look:What hangs beside house doors.
+seen:play:How many guards there are, and what they carry.
+option:weak:4
+text:Its soldiers were few.
+option:middling:5
+text:It had soldiers enough.
+option:strong:4
+text:Its soldiers were many and good.
+clause:sling-boys:strong:6
+if:livelihood:=:herds
+text:Boys who had kept wolves off with a sling could keep off men.
+clause:kings-table:strong:6
+if:ruler:=:palace
+text:The king fed his spearmen at his own table, and younger sons fought for a seat there.
+clause:wages-by-day:weak:6
+if:ruler:=:merchants
+text:Merchants paid for protection by the day, and by evening were asking whether they had needed it.
+clause:offering-bearers:weak:5
+if:ruler:=:temple
+text:Boys with strong backs were taken to carry offerings, and nobody taught them anything else.
+clause:spear-by-door:strong:5
+if:wealth:=:rich
+text:Bronze was dear, and here every household could afford to hang some beside the door.
+clause:hooks-first:weak:6
+if:wealth:=:poor
+text:What bronze there was went into knives and needles, and none was left over for spearheads.
+clause:watch-fires:middling:7
+if:openness:=:closed
+text:Every man took his turn beside the watch-fire, and learned at least which end to hold.

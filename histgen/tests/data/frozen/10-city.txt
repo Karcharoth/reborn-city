@@ -1,0 +1,72 @@
+# The world, its cities, and what stands in for names and dates for now.
+#
+# The order of the lines in these files is the order in which a city's facts
+# are decided. histgen/content.py describes the format.
+
+thing:world:-
+fixed:yes
+
+thing:city:world
+fixed:yes
+
+# Placeholder. All invented. A name is used once in a history.
+trait:name:city:text
+stub:yes
+chance:yes
+seen:look:Cut over the gate and stamped on every brick.
+option:Adummar:1
+option:Arrunzi:1
+option:Ashdubar:1
+option:Azzurash:1
+option:Belkisha:1
+option:Bitanash:1
+option:Dilmarat:1
+option:Dumurat:1
+option:Ekurzal:1
+option:Enkidar:1
+option:Eshkalum:1
+option:Girzanu:1
+option:Gutashum:1
+option:Hazzimar:1
+option:Hursamat:1
+option:Ilushtal:1
+option:Irrukan:1
+option:Ishmidur:1
+option:Karabnum:1
+option:Kinzarra:1
+option:Kuthandu:1
+option:Laresh:1
+option:Lugazir:1
+option:Marhazum:1
+option:Merazu:1
+option:Nammurat:1
+option:Nashkur:1
+option:Numhazi:1
+option:Pulugand:1
+option:Qarnabum:1
+option:Rashumma:1
+option:Shadruna:1
+option:Shebittur:1
+option:Sippudar:1
+option:Tellurim:1
+option:Tishkar:1
+option:Tubarra:1
+option:Ubshutar:1
+option:Umbirra:1
+option:Uthalla:1
+option:Wardanu:1
+option:Yamutnar:1
+option:Zarriqat:1
+option:Zubbalak:1
+
+# Placeholder: years between the start of a city's slot and its founding.
+trait:late:city:int
+stub:yes
+chance:yes
+seen:look:How deep the silt lies between this city and the one below.
+option:any:1
+range:0:60
+
+trait:founded:city:int
+stub:yes
+fixed:yes

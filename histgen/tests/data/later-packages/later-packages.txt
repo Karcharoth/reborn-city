@@ -225,6 +225,7 @@ if:item>form:=:boundary-stone
 text:It was flat, and as long as a man, which is what a doorway wants.
 
 thing:fall:city
+single:yes
 fixed:yes
 trait:kind:fall:sym
 root:yes

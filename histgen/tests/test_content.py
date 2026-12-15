@@ -111,8 +111,10 @@ class RefusedLines(Loading):
         self.refuse_after("option:a\tb:1\n", "control character", 1)
 
     def test_long_line(self):
-        self.refuse_after("# " + "x" * 898 + "\n" + "seen:look:"
-                          + "x" * 889 + "\n", "too long", 2)
+        self.refuse_after("seen:look:" + "x" * 889 + "\n", "too long", 1)
+        # The game's reader would take the end of a long comment for a line.
+        self.refuse_after("# " + "x" * 897 + "\n", "too long", 1)
+        self.load(BASE + "# " + "x" * 896 + "\n")
         self.load(BASE + "seen:look:" + "x" * 888 + "\n")
 
     def test_number_of_fields(self):
@@ -213,6 +215,14 @@ class RefusedOrder(Loading):
     def test_reading_itself(self):
         self.refuse_after(derived(clause("walls:=:brick")),
                           "decided later", 6)
+
+    def test_two_ways_to_ask_about_the_other_gods(self):
+        for path in ("city>god/*>domain", "own>city>god/*>domain"):
+            self.load(BASE + self.GOD.replace("if:water:=:canal",
+                                              "if:%s:=:grain" % path))
+        # Its own domain is still too early to ask for.
+        self.refuse_after(self.GOD.replace(
+            "if:water:=:canal", "if:own>domain:=:grain"), "decided later", 8)
 
     def test_the_city_before_may_be_read_anywhere(self):
         self.load(BASE + derived(clause("prev>walls:=:brick")))
@@ -346,6 +356,15 @@ class RefusedTraits(Loading):
         self.refuse_after(derived("repeats:1:2\n", body), "may vary", 1)
         self.refuse_after(derived("repeats:3:3\n", body), "more often", 1)
         self.load(BASE + derived("repeats:2:2\n", body))
+
+    def test_single(self):
+        self.load(BASE + "thing:fall:city\nsingle:yes\nno:3\n")
+        self.refuse_after(derived("single:yes\n"), "does not belong", 5)
+        content = self.load(BASE + "thing:fall:city\nsingle:yes\nno:3\n"
+                            "thing:god:city\nno:3\n")
+        for key, good in (("city/1/fall", True), ("city/1/fall/1", False),
+                          ("city/1/god", False), ("city/1/god/1", True)):
+            self.assertEqual(content.locate(key) is not None, good, key)
 
     def test_things(self):
         self.refuse_after("thing:god:city\n", "'fixed' or 'no'", 1)

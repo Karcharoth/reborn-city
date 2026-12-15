@@ -1,10 +1,12 @@
 """The command line, why and the chronicle."""
 import contextlib
+import copy
 import io
 import os
 import unittest
 
 from histgen import content as content_module
+from histgen import rawfile
 from histgen.__main__ import main
 from histgen.chronicle import chronicle
 from histgen.generate import generate
@@ -111,6 +113,55 @@ class Commands(unittest.TestCase):
         self.assertEqual(self.run_main(
             "gen", "7", "--out", self.file, "--set", "city/1/water=marsh",
             "--set", "city/1/water=river")[0], 2)
+
+    def test_very_long_number(self):
+        for value in ("9" * 5000, "-" + "9" * 5000):
+            code, out, err = self.run_main(
+                "gen", "7", "--out", self.file, "--set",
+                "city/1/stood=" + value)
+            self.assertEqual((code, out), (2, ""))
+            self.assertTrue(err.startswith("error: "))
+
+    def test_damage_that_is_well_formed(self):
+        """Readers say so and point to 'check', which finds it."""
+        self.run_main("gen", "7", "--out", self.file)
+        history = rawfile.load(self.file)
+
+        def a_derived(records):
+            return [r for r in records if r.how == "derived"][0]
+
+        def clause(records):
+            record = a_derived(records)
+            record.why[0] = "nonsense " + record.why[0].split(" ", 1)[1]
+
+        def key(records):
+            record = a_derived(records)
+            record.why[0] = record.why[0].split(" ")[0] + " city/9/nonsense"
+
+        def unknown(records):
+            a_derived(records).key = "city/1/nonsense"
+
+        def no_reason(records):
+            a_derived(records).why = []
+
+        def value(records):
+            a_derived(records).value = "nonsense"
+
+        def cities(records):
+            bad.cities = 10 ** 9
+
+        for damage in (clause, key, unknown, no_reason, value, cities):
+            bad = copy.deepcopy(history)
+            damage(bad.records)
+            with open(self.file, "wb") as f:
+                f.write(rawfile.write(bad))
+            for command in (["chronicle", self.file],
+                            ["why", self.file, "city/1"]):
+                code, out, err = self.run_main(*command)
+                self.assertEqual((code, out), (2, ""), damage.__name__)
+                self.assertIn("'check' says where", err)
+            self.assertEqual(self.run_main("check", self.file)[0], 1,
+                             damage.__name__)
 
     def test_changed_sentence_warns(self):
         self.run_main("gen", "7", "--out", self.file)

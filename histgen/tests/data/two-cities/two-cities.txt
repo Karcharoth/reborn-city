@@ -302,6 +302,7 @@ if:arms:=:strong
 text:Neighbours who had lost sheep-thieves to its slings let it be.
 
 thing:fall:city
+single:yes
 fixed:yes
 stub:yes
 

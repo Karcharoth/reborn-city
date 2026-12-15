@@ -25,6 +25,7 @@ MAX_LINE = 900
 MAX_NAME = 15
 MAX_ID = 23
 MAX_AMOUNT = 1000000
+MAX_DIGITS = 11
 SURE = 100
 MIN_WORDS = 8
 STARTS = ("own", "city", "prev", "world", "it")
@@ -36,13 +37,10 @@ SEEN = ("look", "play")
 class Outside:
     """What code decides, as far as the loader must know it.
 
-    single  kinds of which a parent has only one, so that the key has no
-            number: city/4/fall, not city/4/fall/1
     names   for each kind, the names its clauses may start a path with, and
             the kind of thing each stands for
     listed  (kind, trait) pairs whose options are worked out by code
     """
-    single: tuple = ("fall",)
     names: dict = field(default_factory=dict)
     listed: tuple = (("city", "name"),)
 
@@ -79,6 +77,7 @@ class Path:
     trait: object = None    # the Trait it ends at, or None for a thing
     group: int = -1         # index of the step that means "any thing"
     many: bool = False      # ends at any one of a repeated fact
+    others: bool = False    # has reached others of the owner's own kind
 
 
 @dataclass
@@ -127,7 +126,9 @@ class Trait:
         """The option a value belongs to: its band, if it is a number."""
         for option in self.options:
             if self.type == "int":
-                if option.low <= int(value) <= option.high:
+                # int() itself refuses a number that is thousands of digits.
+                if (len(value) <= MAX_DIGITS
+                        and option.low <= int(value) <= option.high):
                     return option
             elif option.id == value:
                 return option
@@ -142,6 +143,7 @@ class Thing:
     position: int
     fixed: bool = False
     stub: bool = False
+    single: bool = False    # at most one, so its key has no number
     no: int = None
     clauses: list = field(default_factory=list)
     traits: list = field(default_factory=list)      # all, in order
@@ -210,7 +212,7 @@ class Content:
             number = parts[at + 1] if at + 1 < len(parts) else ""
             counted = is_count(number) and len(number) < 6
             if name in self.things[place.kind].children and name != "city":
-                many = name not in self.outside.single
+                many = not self.things[name].single
                 if many and not counted:
                     return None
                 at += 2 if many else 1
@@ -259,10 +261,11 @@ class _Loader:
             lines.pop()
         for i, line in enumerate(lines):
             self.where = (name, i + 1, sealed)
-            if line == "" or line.startswith("#"):
-                continue
+            # Comments too: the game's reader would cut a long one in two.
             if size(line) >= MAX_LINE - 1:
                 self.fail("the line is too long")
+            if line == "" or line.startswith("#"):
+                continue
             if has_control(line):
                 self.fail("the line has a control character")
             if line[0] == " ":
@@ -276,6 +279,7 @@ class _Loader:
             "trait": (self.line_trait, 3, 4),
             "root": (self.line_flag, 1, 1), "fixed": (self.line_flag, 1, 1),
             "chance": (self.line_flag, 1, 1), "stub": (self.line_flag, 1, 1),
+            "single": (self.line_flag, 1, 1),
             "repeats": (self.line_repeats, 2, 2),
             "seen": (self.line_seen, 2, 2), "when": (self.line_when, 2, 3),
             "option": (self.line_option, 2, 2),
@@ -294,7 +298,7 @@ class _Loader:
             self.fail("'%s' has the wrong number of fields" % name)
         if any(f.strip() == "" for f in fields):
             self.fail("empty field")
-        if name in ("root", "fixed", "chance", "stub"):
+        if name in ("root", "fixed", "chance", "stub", "single"):
             function(name, *fields)
         else:
             function(*fields)
@@ -380,7 +384,7 @@ class _Loader:
         if value != "yes":
             self.fail("'%s' can only be 'yes'" % flag)
         if not hasattr(owner, flag):
-            self.fail("a thing cannot have '%s'" % flag)
+            self.fail("'%s' does not belong here" % flag)
         if getattr(owner, flag):
             self.fail("'%s' is given twice" % flag)
         setattr(owner, flag, True)
@@ -570,7 +574,6 @@ class _Loader:
             if at not in content.things:
                 self.fail("unknown thing '%s'" % at)
         path = Path(text, start, [], at)
-        same_parent = start == "city" and self.parent_of(kind) == "city"
         for step in steps:
             if path.trait is not None:
                 if path.trait.type != "ref":
@@ -584,13 +587,16 @@ class _Loader:
                 path.steps.append(Step("city"))
                 path.kind = "city"
                 continue
-            self.step(owner, kind, path, step, near, same_parent)
+            self.step(owner, kind, path, step, near)
         if not path.steps and start in ("own", "city", "world", "it"):
             self.fail("'%s' alone says nothing" % start)
         return path
 
-    def parent_of(self, kind):
-        return self.content.things[kind].parent
+    def own_city(self, kind, path):
+        """Whether a path has gone only to the city that a kind belongs to."""
+        return (self.content.things[kind].parent == "city"
+                and path.start in ("own", "city")
+                and all(step.move == "city" for step in path.steps))
 
     def has(self, kind, name):
         """Whether a kind of thing has such a trait or child.
@@ -603,7 +609,7 @@ class _Loader:
             found = self.content.things[name]
         return found is not None and (self.where[2] or not found.sealed)
 
-    def step(self, owner, kind, path, step, near, same_parent):
+    def step(self, owner, kind, path, step, near):
         parts = step.split("/")
         at = 0
         while at < len(parts):
@@ -616,7 +622,7 @@ class _Loader:
             trait = self.content.trait(path.kind, name)
             if trait is None:
                 thing = self.content.things[name]
-                if name in self.outside.single:
+                if thing.single:
                     at += 1
                     number = ""
                 elif number == "*":
@@ -627,7 +633,9 @@ class _Loader:
                 else:
                     self.fail("'%s' must be followed by '/*'" % name)
                 # Things of the owner's own kind with lower numbers are done.
-                others = name == kind and number == "*" and same_parent
+                others = (name == kind and number == "*"
+                          and self.own_city(kind, path))
+                path.others = others
                 if near and (thing.position > owner.position
                              or (thing is owner and not others)):
                     self.fail("'%s' is decided later" % name)
@@ -649,9 +657,7 @@ class _Loader:
                 number = ""
                 at += 1
             if near:
-                others = (same_parent and path.kind == kind
-                          and path.group == len(path.steps) - 1)
-                self.check_order(owner, trait, number, others)
+                self.check_order(owner, trait, number, path.others)
             path.steps.append(Step("fact", name, number))
             path.trait = trait
 
@@ -798,6 +804,31 @@ class _Loader:
                 self.fail("the clause '%s' hardly matters" % clause.id)
 
 
+def _split_lines(text):
+    """The lines that each of the two hashes covers.
+
+    A sentence is hashed with the id it belongs to, as "id:line", so that it
+    cannot move to another option unnoticed.
+    """
+    rules, texts = [], []
+    trait = last = ""
+    for line in text.split("\n"):
+        if line == "" or line.startswith("#"):
+            continue
+        name, _, rest = line.partition(":")
+        if name == "text":
+            texts.append("%s:%s\n" % (last, line))
+        elif name == "seen":
+            texts.append("%s:%s\n" % (trait, line))
+        else:
+            rules.append(line + "\n")
+            if name == "trait":
+                trait = rest.split(":")[0]
+            elif name in ("option", "clause"):
+                last = rest.split(":")[0]
+    return rules, texts
+
+
 def _hash(lines):
     return "%016x" % (_fnv1a("".join(lines).encode("utf-8")))
 
@@ -846,10 +877,8 @@ def load(directory, outside=None):
     loader.resolve()
     rules, texts = [], []
     for name, text in files:
-        for line in text.split("\n"):
-            if line == "" or line.startswith("#"):
-                continue
-            is_text = line.startswith(("text:", "seen:"))
-            (texts if is_text else rules).append(line + "\n")
+        of_file = _split_lines(text)
+        rules += of_file[0]
+        texts += of_file[1]
     content.rules, content.texts = _hash(rules), _hash(texts)
     return content

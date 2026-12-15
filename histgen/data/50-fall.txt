@@ -66,6 +66,7 @@ if:death:=:feared
 text:They mended the walls every spring, as much against the dead as against the neighbours.
 
 thing:fall:city
+single:yes
 fixed:yes
 stub:yes
 

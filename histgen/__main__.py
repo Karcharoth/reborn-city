@@ -7,7 +7,7 @@ import os
 import sys
 
 from histgen import rawfile
-from histgen.check import check
+from histgen.check import check, require_sound
 from histgen.chronicle import chronicle
 from histgen.content import ContentError, load
 from histgen.generate import generate
@@ -122,6 +122,7 @@ def main(argv=None):
             return _check(args, content)
         history = rawfile.load(args.file)
         _warn(history, content)
+        require_sound(history, content)
         if args.command == "chronicle":
             text = chronicle(history, content)
         else:

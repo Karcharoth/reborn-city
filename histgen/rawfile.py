@@ -5,8 +5,8 @@ gives every record and is only for the checker and for sealed code.
 """
 import json
 
-from histgen.model import (SCHEMA, History, HistoryError, Record, is_hidden,
-                           is_number)
+from histgen.model import (CODE, SCHEMA, History, HistoryError, Record,
+                           is_hidden, is_number)
 
 FORMAT = "reborn-city-history"
 VERSION = 1
@@ -37,9 +37,9 @@ def write_record(record):
 
 def write(history):
     """The whole file as bytes."""
-    head = ('{"format":%s,"version":%d,"rules":%s,"texts":%s,"seed":"%d",'
-            '"set":%s,"cities":%d,"records":[\n'
-            % (_quote(FORMAT), VERSION, _quote(history.rules),
+    head = ('{"format":%s,"version":%d,"code":%d,"rules":%s,"texts":%s,'
+            '"seed":"%d","set":%s,"cities":%d,"records":[\n'
+            % (_quote(FORMAT), VERSION, history.code, _quote(history.rules),
                _quote(history.texts), history.seed, _write_value(history.set),
                history.cities))
     lines = ",\n".join(write_record(r) for r in history.records)
@@ -120,8 +120,8 @@ def load_all(path):
         raise HistoryError("%s is not a history" % path)
     if type(raw.get("version")) is not int or raw["version"] != VERSION:
         raise HistoryError("%s has another version of the format" % path)
-    for name, kind in (("rules", "str"), ("texts", "str"), ("seed", "str"),
-                       ("set", "list"), ("cities", "int"),
+    for name, kind in (("code", "int"), ("rules", "str"), ("texts", "str"),
+                       ("seed", "str"), ("set", "list"), ("cities", "int"),
                        ("records", None)):
         good = (type(raw.get(name)) is list if kind is None
                 else name in raw and _right_type(kind, raw[name]))
@@ -136,8 +136,8 @@ def load_all(path):
         record, wrong = _read_record(item, i + 1)
         records.append(record)
         faults += [(record, message) for message in wrong]
-    history = History(raw["rules"], raw["texts"], int(seed), raw["set"],
-                      raw["cities"], records)
+    history = History(raw["code"], raw["rules"], raw["texts"], int(seed),
+                      raw["set"], raw["cities"], records)
     if not faults and write(history) != data:
         faults.append((None, "the file is not laid out as the writer does it"))
     return history, faults
@@ -153,10 +153,13 @@ def load(path):
 
 
 def compare_content(history, content):
-    """Raises HistoryError if the file was made with other rules.
+    """Raises HistoryError if the file was made with other code or rules.
 
     Gives a warning if only the sentences differ, or "".
     """
+    if history.code != CODE:
+        raise HistoryError("the file was made by another version of the "
+                           "generator")
     if history.rules != content.rules:
         raise HistoryError("the file was made with other content files")
     if history.texts != content.texts:

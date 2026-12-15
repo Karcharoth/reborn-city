@@ -18,8 +18,8 @@ from histgen.content import Thing
 from histgen.generate import SOURCES, Walk
 from histgen.model import (HIDDEN, HOW, MANY_IN_ONE_CITY, MAX_CITIES, MAX_KEY,
                            MAX_REASON_KEYS, MAX_RECORDS, MAX_VALUE, MAX_WEIGHT,
-                           MAX_WHY, WHAT, HistoryError, has_control, is_hidden,
-                           is_number, size, split_reason)
+                           MAX_WHY, WHAT, History, HistoryError, has_control,
+                           is_hidden, is_number, size, split_reason)
 
 
 @dataclass
@@ -230,8 +230,14 @@ def _compare(report, trait, draw, fixed, key, record):
 
 def _decision_faults(history, content, sources, report):
     visited = State(content)
+    chosen = {}     # what each choice came to: a value, or "yes" or "no"
 
     def decide(asking, trait, draw, fixed, record):
+        if draw is not None:
+            if trait is None:
+                chosen[asking.key] = "no" if record is None else "yes"
+            elif record is not None:
+                chosen[asking.key] = record.value
         _compare(report, trait, draw, fixed, asking.key, record)
         if record is not None:
             visited.add(record)
@@ -242,6 +248,7 @@ def _decision_faults(history, content, sources, report):
         report.open.append(("history", "it cannot be followed further: %s"
                             % error))
         return
+    _set_faults(history, chosen, report)
     extra = [r for r in history.records if r.key not in visited.by_key]
     for record in extra:
         report.open.append((record.key, "nothing calls for it in this city"))
@@ -252,22 +259,30 @@ def _decision_faults(history, content, sources, report):
                 break
 
 
-def _header_faults(history, report):
-    if not 1 <= history.cities <= MAX_CITIES:
-        report.open.append(("header", "'cities' is wrong"))
-    by_key = {r.key: r for r in history.records if not is_hidden(r)}
+def _set_faults(history, chosen, report):
+    """Each entry of the header's 'set' must be a choice that came out so."""
     seen = []
     for entry in history.set:
         key, _, value = entry.partition("=")
-        record = by_key.get(key)
-        if record is None:
-            good = value == "no" and not key.startswith(HIDDEN)
-        else:
-            good = value == ("yes" if record.what == "thing"
-                             else record.value)
-        if not good or key in seen:
+        if key not in chosen or chosen[key] != value or key in seen:
             report.open.append(("header", "'set' does not match the records"))
         seen.append(key)
+
+
+def require_sound(history, content):
+    """Raises HistoryError if a record's own form is wrong.
+
+    For programs that only read a history: it costs little, and after it they
+    may trust every key, clause and value that they meet.
+    """
+    earlier = {}
+    good = 1 <= history.cities <= MAX_CITIES
+    for record in history.records:
+        good = (good and record.key not in earlier and not record_faults(
+            record, content, earlier, history.cities))
+        earlier[record.key] = record
+    if not good:
+        raise HistoryError("the file is damaged; 'check' says where")
 
 
 def check(history, form_faults, content, sources=None):
@@ -279,7 +294,8 @@ def check(history, form_faults, content, sources=None):
         else:
             (report.sealed if is_hidden(record)
              else report.open).append((record.key, message))
-    _header_faults(history, report)
+    if not 1 <= history.cities <= MAX_CITIES:
+        report.open.append(("header", "'cities' is wrong"))
     if len(history.records) > MAX_RECORDS:
         report.open.append(("file", "it has more than %d records"
                             % MAX_RECORDS))
@@ -313,7 +329,7 @@ def check(history, form_faults, content, sources=None):
                                 "again, because of the faults found first"))
     else:
         alone = [r for r in history.records if not is_hidden(r)]
-        _decision_faults(type(history)(
-            history.rules, history.texts, history.seed, history.set,
-            history.cities, alone), content, sources, report)
+        _decision_faults(History(
+            history.code, history.rules, history.texts, history.seed,
+            history.set, history.cities, alone), content, sources, report)
     return report

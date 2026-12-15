@@ -8,7 +8,8 @@ import unittest
 from histgen import content as content_module
 from histgen import rawfile
 from histgen.generate import generate
-from histgen.model import HistoryError, Record
+from histgen.model import CODE, HistoryError, Record
+from histgen.rng import _fnv1a
 from histgen.tests import helpers
 
 
@@ -28,9 +29,10 @@ class RawFile(unittest.TestCase):
     def test_form(self):
         lines = self.data.decode("utf-8").split("\n")
         self.assertEqual(lines[0], (
-            '{"format":"reborn-city-history","version":1,"rules":"%s",'
-            '"texts":"%s","seed":"8841","set":[],"cities":15,"records":['
-            % (self.content.rules, self.content.texts)))
+            '{"format":"reborn-city-history","version":1,"code":%d,'
+            '"rules":"%s","texts":"%s","seed":"8841","set":[],'
+            '"cities":15,"records":['
+            % (CODE, self.content.rules, self.content.texts)))
         self.assertRegex(self.content.rules, r"^[0-9a-f]{16}$")
         self.assertEqual(
             lines[1], '{"key":"world","city":0,"what":"thing",'
@@ -94,6 +96,57 @@ class RawFile(unittest.TestCase):
         with self.assertRaisesRegex(HistoryError, "other content"):
             rawfile.compare_content(self.history, folder.load())
 
+    def test_a_sentence_cannot_move_to_another_option(self):
+        folder = helpers.Folder(self, copy_of=helpers.REAL)
+        text = folder.read("30-derived.txt")
+        line = "text:It was built of mudbrick.\n"
+        stone = "option:stone:2\ntext:It was built of stone.\n"
+        self.assertIn(line + stone, text)
+        found = []
+        for new in ("%soption:stone:2\n", "option:stone:2\n%s"):
+            folder.write("30-derived.txt", text.replace(line + stone,
+                                                        new % line))
+            found.append(folder.load())
+        self.assertEqual(found[0].rules, found[1].rules)
+        self.assertNotEqual(found[0].texts, found[1].texts)
+
+    def test_hashes_cover_the_lines_they_should(self):
+        """The whole rule, spelled out on the smallest content there is."""
+        folder = helpers.Folder(self)
+        folder.write("a.txt", "# Not this\n\nthing:world:-\nfixed:yes\n"
+                     "thing:city:world\nfixed:yes\ntrait:water:city:sym\n"
+                     "root:yes\nseen:look:Wells.\noption:wells:1\n"
+                     "text:It had wells.\n")
+        content = folder.load()
+        self.assertEqual(content.rules, "%016x" % _fnv1a(
+            b"thing:world:-\nfixed:yes\nthing:city:world\nfixed:yes\n"
+            b"trait:water:city:sym\nroot:yes\noption:wells:1\n"))
+        self.assertEqual(content.texts, "%016x" % _fnv1a(
+            b"water:seen:look:Wells.\nwells:text:It had wells.\n"))
+
+    def test_another_generator_is_refused(self):
+        other = self.data.replace(b'"code":%d,' % CODE, b'"code":%d,'
+                                  % (CODE + 1))
+        self.assertNotEqual(other, self.data)
+        history = rawfile.load(self.save(other))
+        with self.assertRaisesRegex(HistoryError, "another version"):
+            rawfile.compare_content(history, self.content)
+
+    # What CODE 1 makes of tests/data/frozen, a copy of the content files that
+    # is never edited, so that only a change to the code can alter this.
+    MADE_BY = (1, ["b7fa65c53fe97636", "3209850a8c085989",
+                   "973b8386f1fe897a"])
+
+    def test_output_changes_only_with_the_code_number(self):
+        content = content_module.load(os.path.join(helpers.DATA, "frozen"))
+        made = ["%016x" % _fnv1a("\n".join(helpers.lines(
+            generate(seed, content))).encode("utf-8")) for seed in (1, 2, 3)]
+        self.assertTrue(
+            (CODE, made) == self.MADE_BY,
+            "The same seed and content now give other histories, or CODE was "
+            "raised. If you meant it, raise CODE in histgen/model.py by one "
+            "and set MADE_BY to %r" % ((CODE, made),))
+
     def test_comments_do_not_count(self):
         folder = helpers.Folder(self, copy_of=helpers.REAL)
         folder.write("20-roots.txt",
@@ -104,6 +157,8 @@ class RawFile(unittest.TestCase):
         good = self.data.decode("utf-8")
         for bad in ("", "{", "[]", "{}", good.replace("-history", ""),
                     good.replace('"version":1', '"version":2'),
+                    good.replace('"code":1,', ''),
+                    good.replace('"code":1,', '"code":"1",'),
                     good.replace('"seed":"8841"', '"seed":8841'),
                     good.replace('"seed":"8841"', '"seed":"08841"'),
                     good.replace('"seed":"8841"', '"seed":"%d"' % (1 << 64)),

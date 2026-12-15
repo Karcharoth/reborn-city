@@ -56,7 +56,7 @@ def _key(content, city, kind):
     """The key of the only thing of a kind in a city."""
     if kind == "city":
         return "city/%d" % city
-    single = kind in content.outside.single
+    single = content.things[kind].single
     return "city/%d/%s" % (city, kind if single else kind + "/1")
 
 

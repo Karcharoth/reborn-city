@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from histgen.choose import (Asking, State, Streams, choose, chosen_record,
                             conditions_hold, existence, weigh)
 from histgen.content import Option
-from histgen.model import (MAX_CITIES, MAX_KEY, MAX_RECORDS, MAX_VALUE,
+from histgen.model import (CODE, MAX_CITIES, MAX_KEY, MAX_RECORDS, MAX_VALUE,
                            History, HistoryError, Record, size)
 
 FIRST_YEAR = -3500
@@ -111,7 +111,9 @@ class Walk:
         source = self.sources.slots.get(thing.name)
         slots = source(self.state, parent) if source else [(1, {})]
         key = parent + "/" + thing.name
-        if thing.name in self.content.outside.single:
+        if thing.single:
+            if len(slots) > 1:
+                raise HistoryError("there can be only one %s" % key)
             return [(key, names) for _, names in slots]
         return [("%s/%d" % (key, n), names) for n, names in slots]
 
@@ -236,5 +238,5 @@ def generate(seed, content, cities=MAX_CITIES, forced=None, sources=None):
         if key not in used:
             raise HistoryError("nothing called %s is chosen in this history"
                                % key)
-    return History(content.rules, content.texts, seed, [], max(numbers),
+    return History(CODE, content.rules, content.texts, seed, [], max(numbers),
                    walk.state.records)

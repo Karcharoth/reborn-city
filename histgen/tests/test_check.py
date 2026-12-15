@@ -190,14 +190,39 @@ class EachPromise(Checking):
 
     def test_header(self):
         for name, value in (("cities", 3), ("cities", 5), ("cities", 0),
-                            ("cities", 16), ("set", ["city/3/water=river"]),
-                            ("set", ["city/3/nonsense=1"]),
-                            ("set", ["city/3/water=canal"] * 2)):
+                            ("cities", 16)):
             history = copy.deepcopy(self.history)
             setattr(history, name, value)
             self.assertTrue(self.faults(history), (name, value))
-        self.history.set = ["city/3/water=canal"]
+
+    def test_set(self):
+        """It may name only what was chosen, with what came of it."""
+        for wrong in (["city/3/water=river"], ["city/3/nonsense=1"],
+                      ["city/3/water=canal"] * 2, ["nonsense=no"], ["=no"],
+                      ["city/99/god/7=no"], ["city/3=yes"], ["city/3"], [""],
+                      ["city/3/founded=-3031"], ["city/4/archive=no"],
+                      ["city/3/god/1=yes"], ["city/3/stood=long"]):
+            self.history.set = wrong
+            self.assertEqual(self.faults(), [
+                ("header", "'set' does not match the records")], wrong)
+        self.history.set = ["city/3/water=canal", "city/3/stood=123"]
         self.assertEqual(self.faults(), [])
+
+    def test_set_for_things(self):
+        folder = helpers.Folder(self, helpers.DATA + "/two-cities")
+        folder.write("z.txt", "thing:oath:city\nsingle:yes\nno:3\n"
+                     "clause:oath:yes:9\nif:water:=:canal\ntext:These words "
+                     "are only here to fill the line.\n")
+        content = folder.load()
+        values = helpers.chosen_values("two-cities")
+        values.update({"city/1/oath": "yes", "city/2/oath": "no",
+                       "city/3/oath": "no", "city/4/oath": "no"})
+        history = generate(1, content, 4, values)
+        history.set = ["city/1/oath=yes", "city/4/oath=no"]
+        self.assertEqual(check(history, [], content).open, [])
+        for wrong in ("city/1/oath=no", "city/4/oath=yes", "city/5/oath=no"):
+            history.set = [wrong]
+            self.assertTrue(check(history, [], content).open, wrong)
 
     def test_a_reason_whose_condition_is_not_true(self):
         """The clause and the key both exist, but city 4 has no canals."""
@@ -216,7 +241,7 @@ class EachPromise(Checking):
             self.assertTrue(record_faults(item, content, earlier), wrong)
 
     def test_limits(self):
-        empty = History("", "", 1, [], 1, [])
+        empty = History(1, "", "", 1, [], 1, [])
         empty.records = [Record("world", 0, "thing", "world", "fixed")
                          ] * (MAX_RECORDS + 1)
         report = check(empty, [], self.content)

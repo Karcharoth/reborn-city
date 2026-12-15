@@ -224,7 +224,7 @@ if:livelihood:=:barley
 text:The granary took a share of every good year and gave it back in the bad ones.
 clause:raiders-leavings:poor:5
 if:prev>fall/kind:=:invasion
-text:Raiders had picked the old city clean, and its mound gave the settlers little but cracked pots.
+text:Raiders had picked the old city clean, and nothing in its mound was worth a trader's time.
 clause:hidden-jars:rich:5
 if:prev>wealth:=:rich
 text:Every cellar dug into the mound struck a jar that somebody had hidden and not come back for.

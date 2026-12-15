@@ -2,13 +2,15 @@
 
 This goes through 200 seeds. After a change to the content, also run by hand
 
+    python3 -m histgen.tests.survey 1000
     python3 -m histgen.tests.survey --check 1000
 
-which takes over a minute.
+which take over a minute each.
 """
+import copy
 import unittest
+from collections import Counter
 
-from histgen import content as content_module
 from histgen import rawfile
 from histgen.check import check
 from histgen.chronicle import chronicle
@@ -27,7 +29,9 @@ FALLS = ["flood", "fire", "famine", "invasion", "plague"]
 class RealContent(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.content = content_module.load(helpers.REAL)
+        cls.content = helpers.real_content()
+        cls.survey = Survey(cls.content, range(200), keep=True)
+        cls.histories = cls.survey.kept
         cls.traits = [t for thing in cls.content.things.values()
                       for t in thing.traits]
         cls.derived = [t for t in cls.traits
@@ -41,7 +45,7 @@ class RealContent(unittest.TestCase):
 
     def test_derived_facts(self):
         names = [t.name for t in self.derived if not t.stub]
-        self.assertEqual(names, DERIVED)
+        self.assertEqual(names, ["loud"] + DERIVED)
         for trait in self.derived:
             for option in trait.options:
                 self.assertTrue(any(c.option == option.id and c.weight > 0
@@ -78,7 +82,50 @@ class RealContent(unittest.TestCase):
             if trait.name in ("name", "late"):
                 continue    # these are told in the heading
             for option in trait.options:
-                self.assertTrue(option.text, "%s %s" % (trait.name, option.id))
+                if trait is not self.content.loud:
+                    self.assertTrue(option.text,
+                                    "%s %s" % (trait.name, option.id))
+                if trait.may_be_odd:
+                    self.assertTrue(trait.usual_for(option.id),
+                                    "%s %s" % (trait.name, option.id))
+
+    def test_loud_roots(self):
+        loud = self.content.loud
+        self.assertEqual([o.id for o in loud.options], ROOTS + ["none"])
+        count = Counter(c.option for c in loud.clauses)
+        for name in ROOTS:
+            self.assertGreaterEqual(count[name], 2, name)
+        self.assertGreaterEqual(count["none"], 1)
+        for clause in loud.clauses:
+            read = [c.path.trait.name for c in clause.conditions]
+            if clause.option == "none":
+                self.assertIn("loud", read)
+                self.assertGreater(len(read), 1)
+            else:
+                self.assertIn(clause.option, read)
+
+    def test_oddities(self):
+        self.assertEqual([t.name for t in self.content.odd],
+                         ["burial", "money", "guards"])
+        self.assertGreaterEqual(len(self.content.oddities), 10)
+        before = [o for _, o in self.content.oddities.values() if any(
+            p.start == "prev" for p in walk.paths_of(o.conditions))]
+        self.assertGreaterEqual(len(before), 3)
+
+    def test_an_anchor(self):
+        """One trait has two oddities for different options wherever one looks,
+        so that no city can be without an anomaly."""
+        anchors = [t.name for t in self.content.odd
+                   if walk.is_anchor(self.content, t)]
+        self.assertEqual(anchors, ["money"])
+        # The test must see a gap: take away any one that the anchor needs.
+        trait = self.content.trait("city", "money")
+        for oddity in trait.oddities:
+            if oddity.conditions[0].path.start == "prev":
+                continue
+            less = copy.copy(trait)
+            less.oddities = [o for o in trait.oddities if o is not oddity]
+            self.assertFalse(walk.is_anchor(self.content, less), oddity.id)
 
     def test_walk(self):
         """Something can happen in every combination, and no reason is always
@@ -97,8 +144,27 @@ class RealContent(unittest.TestCase):
             self.assertGreater(combinations, 1, trait.name)
             self.assertEqual(always, set(), trait.name)
 
+    def test_walk_with_every_objection_loud(self):
+        """The same when all that speaks against an option counts three times
+        and nothing that speaks for one does."""
+        walked = []
+        for trait in self.derived:
+            if all(c.weight > 0 for c in trait.clauses):
+                continue    # that is the walk above
+            walked.append(trait.name)
+            for values, draw in walk.draws(self.content,
+                                           walk.made_loud(self.content,
+                                                          trait)):
+                self.assertIsNotNone(draw, (trait.name, values))
+        self.assertEqual(walked, ["kind"])
+
+    def test_the_survey_makes_what_the_generator_makes(self):
+        for seed in (0, 57, 199):
+            self.assertEqual(self.histories[seed],
+                             generate(seed, self.content))
+
     def test_shares_over_200_seeds(self):
-        survey = Survey(self.content, range(200))
+        survey = self.survey
         self.assertEqual(survey.cities, 3000)
         for trait in self.traits:
             if trait.fixed or trait.chance:
@@ -112,30 +178,55 @@ class RealContent(unittest.TestCase):
                     low, high = 5, 45
                 self.assertTrue(low <= share <= high, "%s %s: %.1f%%"
                                 % (trait.name, option.id, share))
+        # Loud roots and anomalies.
+        for name in ROOTS:
+            self.assertGreaterEqual(20 * survey.loud[name], survey.cities,
+                                    name)
+        self.assertLessEqual(100 * max(survey.pairs.values()),
+                             15 * survey.cities)
+        self.assertLess(100 * survey.same_loud, 15 * 14 * 200)
+        self.assertEqual(sum(survey.oddities.values()), survey.cities)
+        self.assertLessEqual(100 * max(survey.oddities.values()),
+                             20 * survey.cities)
+        self.assertLessEqual(100 * max(survey.odd_traits.values()),
+                             50 * survey.cities)
+        self.assertEqual(set(survey.oddities), set(self.content.oddities))
         single = sum(survey.single.values())
         self.assertLess(4 * single, sum(survey.draws.values()))
 
     def test_200_histories_check_and_tell_their_reasons(self):
         placeholders = {t.name for t in self.traits if t.stub or t.root}
-        for seed in range(200):
-            history = generate(seed, self.content)
+        for seed, history in enumerate(self.histories):
             report = check(history, [], self.content)
             self.assertEqual(report.open + report.warnings, [], seed)
             text = chronicle(history, self.content)
             self.assertEqual(text.count(", layer "), 15)
             told = " ".join(text.split())
             stood = 0
+            odd = [r for r in history.records if r.how == "anomaly"]
+            self.assertEqual([r.city for r in odd], list(range(1, 16)))
+            for record in odd:
+                self.assertTrue(record.against)
+                self.assertNotEqual(record.value, record.expected)
+                for reason in record.against[:1] + record.why:
+                    self.assertIn(self.text(reason), told)
             for record in history.records:
                 if record.what == "thing" or record.how == "fixed":
                     continue
                 if record.trait == "stood":
                     stood += 1
                     self.assertTrue(record.why, record.key)
-                if record.trait not in placeholders:
+                if (record.trait not in placeholders
+                        and record.how != "anomaly"):
                     self.assertEqual(record.how, "derived", record.key)
-                    clause = record.why[0].split(" ")[0]
-                    self.assertIn(self.content.clauses[clause][1].text, told)
+                    if record.value != "none":
+                        self.assertIn(self.text(record.why[0]), told)
             self.assertEqual(stood, 15)
+
+    def text(self, reason):
+        id_ = reason.split(" ")[0]
+        return (self.content.clauses.get(id_)
+                or self.content.oddities.get(id_))[1].text
 
     def test_dates(self):
         """City n starts between 0 and 60 years into a slot of 220."""
@@ -158,9 +249,9 @@ class RealContent(unittest.TestCase):
             ({"death": "feared"}, {"burial": "floor"}),
             ({"writing": "stone"}, {"archive": "house-jars"}),
             ({"writing": "clay"}, {"archive": "standing-stones"})]
-        for seed in range(200):
+        for seed, history in enumerate(self.histories):
             cities = {}
-            for r in generate(seed, self.content).records:
+            for r in history.records:
                 if r.of == "city/%d" % r.city:
                     cities.setdefault(r.city, {})[r.trait] = r.value
             for facts in cities.values():
@@ -177,13 +268,23 @@ class RealContent(unittest.TestCase):
                       for through in ("unsold-cedar", "marked-stop",
                                       "careful-tolls", "last-years-toll",
                                       "owed-from-last-time", "pedlars-talk")]
+        # An oddity, and what may not stand under it as usual or elsewhere.
+        impossible += [
+            ("no-footprints", "summer-camps"),
+            ("reed-cutters-boats", "summer-camps"),
+            ("other-side-of-a-lid", "summer-camps"),
+            ("day-to-be-seen", "summer-camps"),
+            ("day-to-be-seen", "caravan-funerals"),
+            ("whole-coffins", "clean-shafts"),
+            ("dug-up-silver", "raiders-leavings"),
+            ("no-cousins", "known-mothers"),
+            ("other-peoples-sons", "sons-at-scales")]
         for first, second in impossible:
-            self.assertIn(first, self.content.clauses)
-            self.assertIn(second, self.content.clauses)
-        for seed in range(200):
+            self.assertTrue(self.text(first) and self.text(second))
+        for seed, history in enumerate(self.histories):
             given = {}
-            for r in generate(seed, self.content).records:
-                for reason in r.why:
+            for r in history.records:
+                for reason in r.why + r.against:
                     given.setdefault(r.city, []).append(reason.split(" ")[0])
             for clauses in given.values():
                 for first, second in impossible:
@@ -202,9 +303,15 @@ class RealContent(unittest.TestCase):
                 ("easy-gate", "gate", "barking-dogs"),
                 # timber and stone from far away, beside plenty of both
                 ("nothing-let-in", "timber", "hooked-logs"),
+                # a mound with nothing in it, beside sound coffins from it
+                ("raiders-leavings", "little but", "whole-coffins"),
+                # wealth that might leave, in a city with nothing worth taking
+                ("worthless-outside", "wealth", "not-worth-a-march"),
+                # work that ends with a horn, beside threshing by lamplight
+                ("temple-horn", "home", "chaff-and-lamps"),
                 ("nothing-let-in", "stone", "block-on-sledge")):
-            self.assertIn(other, self.content.clauses)
-            self.assertNotIn(word, self.content.clauses[clause][1].text)
+            self.assertTrue(self.text(other))
+            self.assertNotIn(word, self.text(clause))
 
     def test_names_are_not_reused(self):
         for seed in range(20):

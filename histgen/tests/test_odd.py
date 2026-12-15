@@ -1,10 +1,15 @@
 """Loud roots and the anomaly: the worked example, and every rule about them.
 
 The records and texts of the example were worked out apart from this code."""
+import contextlib
 import copy
+import io
+import os
 import unittest
 
-from histgen.check import check, record_faults
+from histgen import rawfile
+from histgen.__main__ import main
+from histgen.check import check, draw_for, record_faults
 from histgen.chronicle import chronicle
 from histgen.generate import generate
 from histgen.model import HistoryError
@@ -448,6 +453,135 @@ class Damage(unittest.TestCase):
         walls.against = ["well-spoil city/4/water"]
         self.assertIn(("city/4/walls", "this cannot be an anomaly"),
                       check(self.history, [], self.content).open)
+
+
+class SetByHand(unittest.TestCase):
+    def setUp(self):
+        self.folder = helpers.Folder(self)
+        self.file = self.folder.file("h.json")
+
+    def gen(self, *entries, seed="7", data=None):
+        args = ["gen", seed, "--out", self.file, "--cities", "4"]
+        for entry in entries:
+            args += ["--set", entry]
+        return self.run_main(*args, *(["--data", data] if data else []))
+
+    def run_main(self, *args):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = main(list(args))
+        return code, out.getvalue(), err.getvalue()
+
+    def records(self):
+        return {r.key: r for r in rawfile.load(self.file).records}
+
+    def odd_of(self, city):
+        return [r for r in self.records().values()
+                if r.city == city and r.how == "anomaly"]
+
+    def test_a_trait_that_is_set_is_an_ordinary_fact(self):
+        """Set what was odd to what was usual, over 10 seeds. Where nothing
+        else could be odd that is refused."""
+        content = helpers.real_content()
+        made = 0
+        for seed in range(10):
+            self.assertEqual(self.gen(seed=str(seed))[0], 0)
+            odd = self.odd_of(2)[0]
+            odds = draw_for(rawfile.load(self.file), content, odd.key)
+            others = [o for o in odds if o.trait.name != odd.trait]
+            entry = "%s=%s" % (odd.key, odd.expected)
+            code, _, err = self.gen(entry, seed=str(seed))
+            self.assertEqual(code, 0 if others else 2)
+            if code:
+                self.assertIn("nothing can be odd in city/2, with %s set by "
+                              "hand" % odd.trait, err)
+                continue
+            found = self.records()[odd.key]
+            self.assertEqual((found.value, found.how, found.why),
+                             (odd.expected, "derived", odd.against))
+            self.assertEqual(len(self.odd_of(2)), 1)
+            self.assertEqual(self.run_main("check", self.file), (0, "", ""))
+            made += 1
+        self.assertGreater(made, 3)
+
+    def test_refused_if_nothing_can_be_odd(self):
+        content = helpers.real_content()
+        self.assertEqual(self.gen()[0], 0)
+        # Take for each trait that may be odd what its own clauses favour.
+        entries = []
+        for trait in content.odd:
+            key = "city/2/" + trait.name
+            found = self.records()[key]
+            entries.append("%s=%s" % (key, found.expected or found.value))
+        code, out, err = self.gen(*entries)
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("nothing can be odd in city/2, with %s set by hand"
+                      % " and ".join(t.name for t in content.odd), err)
+
+    def test_forcing_an_oddity(self):
+        """In the example's content only certain cities are possible, so all
+        else is set, as in the example."""
+        data = os.path.join(helpers.DATA, "odd-cities")
+        values = helpers.chosen_values("odd-cities")
+        self.assertEqual(values["city/4#anomaly"], "old-lids")
+        entries = ["%s=%s" % item for item in values.items()]
+        self.assertEqual(self.gen(*entries, data=data)[0], 0)
+        self.assertEqual(self.run_main("check", self.file, "--data", data),
+                         (0, "", ""))
+        self.assertEqual(self.odd_of(4)[0].value, "coffin")
+        text = self.run_main("why", self.file, "city/4/burial", "--data",
+                             data, "--depth", "0")[1]
+        self.assertEqual(text, "city/4/burial = coffin  (the anomaly of "
+                         "Tubarra) (set by hand)\n")
+
+        def refused(message, **changes):
+            changed = dict(values, **{k.replace("_", "/"): v for k, v
+                                      in changes.items()})
+            changed = {k.replace("/anomaly", "#anomaly"): v
+                       for k, v in changed.items()}
+            code, out, err = self.gen(*["%s=%s" % item for item
+                                        in changed.items()], data=data)
+            self.assertEqual((code, out), (2, ""))
+            self.assertIn(message, err)
+        # Not available there.
+        refused("cannot be 'no-cousins'", city_4_anomaly="no-cousins")
+        refused("cannot be 'nonsense'", city_4_anomaly="nonsense")
+
+    def test_an_oddity_whose_trait_is_set_too(self):
+        self.assertEqual(self.gen()[0], 0)
+        odd = self.odd_of(2)[0]
+        id_ = odd.why[0].split(" ")[0]
+        self.assertEqual(self.gen("city/2#anomaly=" + id_)[0], 0)
+        self.assertEqual(self.odd_of(2)[0].value, odd.value)
+        code, _, err = self.gen("city/2#anomaly=" + id_,
+                                "%s=%s" % (odd.key, odd.expected))
+        self.assertEqual(code, 2)
+        self.assertIn("city/2#anomaly cannot be '%s'" % id_, err)
+
+    def test_loud_roots(self):
+        good = ("city/1/water=marsh", "city/1/death=feared",
+                "city/1/loud/1=death", "city/1/loud/2=water")
+        self.assertEqual(self.gen(*good)[0], 0)
+        self.assertEqual(self.run_main("check", self.file), (0, "", ""))
+        found = self.records()
+        self.assertEqual((found["city/1/loud/1"].value,
+                          found["city/1/loud/2"].value), ("death", "water"))
+        for bad in ("city/1/loud/1=none", "city/1/loud/1=walls",
+                    "city/1/loud/2=death", "city/1/loud/3=water"):
+            code, out, err = self.gen(*good[:3], bad) if (
+                "loud/1" not in bad) else self.gen(bad)
+            self.assertEqual((code, out), (2, ""), bad)
+            self.assertTrue(err.startswith("error: "), bad)
+
+    def test_the_header_may_not_claim_another_oddity(self):
+        content = helpers.odd_content()
+        history = helpers.odd_cities(content)
+        history.set = ["city/4#anomaly=old-lids"]
+        self.assertEqual(check(history, [], content).open, [])
+        for wrong in ("city/4#anomaly=no-cousins", "city/4#anomaly=",
+                      "city/5#anomaly=old-lids", "city/4/burial=coffin"):
+            history.set = [wrong]
+            self.assertTrue(check(history, [], content).open, wrong)
 
 
 if __name__ == "__main__":

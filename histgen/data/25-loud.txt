@@ -1,0 +1,100 @@
+# What a city is about: one or two of its root facts are loud. Whatever follows
+# from a loud root counts three times, and the chronicle tells the loud ones
+# first. The trait has to come right after the last root.
+#
+# Where the people get their water, what they live on and who rules them can
+# always be loud; the others only when they are not middling.
+
+trait:loud:city:sym
+repeats:2:2
+seen:look:What its songs, seals and gate carvings keep coming back to.
+seen:play:What people ask a stranger about first, and what they will not joke about.
+option:water:1
+option:livelihood:1
+option:ruler:1
+option:openness:1
+option:death:1
+option:writing:1
+option:wealth:1
+option:arms:1
+option:none:1
+clause:river-steps:water:6
+if:water:=:river
+text:Washing, courting and quarrelling were all done on the river steps, and everyone heard all three.
+clause:sluice-names:water:6
+if:water:=:canal
+text:Every child could name the sluices in order, and people gave directions by them.
+clause:well-head-news:water:6
+if:water:=:wells
+text:News went round at the well-head, and anyone who drew water late heard it last.
+clause:shouting-birds:water:6
+if:water:=:marsh
+text:People told the seasons by which birds were shouting in the reeds, and named their daughters after them.
+clause:grain-home:livelihood:6
+if:livelihood:=:barley
+text:The year was counted from one harvest home to the next, and weddings waited until the grain was in.
+clause:lambing:livelihood:6
+if:livelihood:=:herds
+text:Weddings, debts and wars all waited until lambing was over.
+clause:pebble-market:livelihood:6
+if:livelihood:=:trade
+text:Children played at buying and selling with pebbles, and the loser had to be the customer.
+clause:doorstep-catch:livelihood:6
+if:livelihood:=:fishing
+text:The talk on every doorstep was of what the boats had brought in, and who had lied about it.
+clause:temple-horn:ruler:6
+if:ruler:=:temple
+text:The temple's horn got the city out of bed, and nobody ate until it had sounded again.
+clause:kings-years:ruler:6
+if:ruler:=:palace
+text:People dated their children by the king's years, and lowered their voices when his steward passed.
+clause:ask-an-uncle:ruler:6
+if:ruler:=:elders
+text:Nobody married, moved house or sold a goat before an uncle had been asked.
+clause:price-of-a-seat:ruler:6
+if:ruler:=:merchants
+text:Everything had its price by the day, and people haggled even over a seat at a wedding.
+clause:gatekeeper-game:openness:8
+if:openness:=:closed
+text:Children played at gatekeeper, and nobody wanted to be the traveller.
+clause:rolled-mat:openness:8
+if:openness:=:open
+text:Every house had a mat kept rolled for guests, and children could be rude in four languages.
+clause:lamps-at-dusk:death:8
+if:death:=:feared
+text:At dusk every household stopped work to set a lamp on the sill against its own grandfathers.
+clause:empty-place:death:8
+if:death:=:honoured
+text:A place was laid at every supper for the grandfathers, and nobody sat in it.
+clause:let-again:death:6
+if:death:=:ignored
+text:When a man died his house was let again within the week, and the neighbours asked only about the rent.
+clause:lovers-tablets:writing:6
+if:writing:=:clay
+text:Nobody believed a promise until it was on a tablet, and lovers asked each other for one.
+clause:masons-at-weddings:writing:8
+if:writing:=:stone
+text:Masons were asked to weddings before cousins were, since only they could cut the two names.
+clause:three-times-over:writing:6
+if:writing:=:none
+text:Children were made to repeat each errand three times over, since no one could be sent a note.
+clause:mended-twice:wealth:8
+if:wealth:=:poor
+text:Nothing was thrown away, and a cracked pot was mended twice before it became a lamp.
+clause:counted-bracelets:wealth:8
+if:wealth:=:rich
+text:Neighbours counted each other's bracelets, and a plain wedding was talked about for years.
+clause:what-they-could-hit:arms:8
+if:arms:=:strong
+text:Boys were ranked by what they could hit, and old men by what they said they once had.
+clause:songs-of-escape:arms:8
+if:arms:=:weak
+text:The songs that people liked best were about clever men who had run away in time.
+clause:one-worry:none:6
+if:wealth:=:middling
+if:loud/1:!=:none
+text:Nobody had enough to be envied, so there was only the one thing to talk about.
+clause:same-subject:none:5
+if:arms:=:middling
+if:loud/1:!=:none
+text:There was no champion to boast of and no coward to laugh at, so talk came back to the same subject.

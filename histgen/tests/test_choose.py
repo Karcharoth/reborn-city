@@ -342,7 +342,18 @@ class StreamsAndForcing(unittest.TestCase):
             free = generate(seed, self.content)
             chosen = {r.key: r.value for r in free.records
                       if r.how != "fixed"}
+            odd = [r for r in free.records if r.how == "anomaly"]
+            self.assertEqual(len(odd), 15)
+            for r in odd:
+                del chosen[r.key]
+                chosen[r.of + "#anomaly"] = r.why[0].split(" ")[0]
             again = generate(seed + 1000, self.content, forced=chosen)
+            # A fact set by hand is not among what could have been odd, so
+            # the total there is all that may differ.
+            for r in odd:
+                found = [a for a in again.records if a.key == r.key][0]
+                self.assertTrue(found.won <= found.total <= r.total)
+                found.total = r.total
             self.assertEqual(helpers.lines(again), helpers.lines(free))
 
     def test_refused(self):

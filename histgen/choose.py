@@ -295,13 +295,13 @@ def _fire(state, asking, trait, clause, options):
         if trait.options:
             option = trait.option_for(wanted)
             wanted = option.id if option else ""
-    chosen = [o for o in options if o.id == wanted]
-    if not chosen:
-        return []
-    keys = conditions_hold(state, asking, clause.conditions)
-    if keys is None:
-        return []
-    return [(chosen[0], first + [k for k in keys if k not in first])]
+    for option in options:
+        if option.id == wanted:
+            keys = conditions_hold(state, asking, clause.conditions)
+            if keys is not None:
+                return [(option, first + [k for k in keys if k not in first])]
+            break
+    return []
 
 
 def weigh(state, asking, owner, options):

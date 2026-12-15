@@ -1,7 +1,12 @@
 # Facts that follow from the roots. An option that no clause speaks for cannot
 # happen, so each combination of roots should give at least two a reason.
+#
+# One fact in each city goes against its pattern: an oddity in place of what a
+# clause made usual. The clause is then told as well, under 'usual', so in a
+# trait that may be odd no clause may say that the usual thing was done.
 
 trait:burial:city:sym
+may-be-odd:yes
 seen:look:Coffins, graves, or bones under the floor.
 seen:play:Where digging turns up the dead, and what was left with them.
 option:floor:2
@@ -24,10 +29,10 @@ text:Every marriage was talked over with the ancestors, and nobody cared to walk
 clause:painted-box:coffin:5
 if:death:=:honoured
 if:wealth:=:rich
-text:Neighbours judged a son by who had painted his father's box.
+text:A son was judged by what he spent on his father, and nothing shows spending like a painted box.
 clause:paid-by-hole:field:6
 if:death:=:ignored
-text:The gravediggers were paid by the hole, and a field has no floor to lift first.
+text:A gravedigger is paid by the hole, and a field has no floor to lift first.
 clause:spoiled-pit:floor:5
 if:death:=:ignored
 text:An old storage pit under the kitchen would do, once the grain in it had spoiled.
@@ -40,10 +45,10 @@ if:death:!=:feared
 text:Ditches cut up all the ground outside, and the only dry earth left was indoors.
 clause:clean-shafts:field:5
 if:water:=:wells
-text:Nobody would draw a bucket from ground with a body in it, so the graves were a long walk off.
+text:Nobody would draw a bucket from ground with a body in it, so the further off a grave was, the better.
 clause:wet-ground:coffin:6
 if:water:=:marsh
-text:Wet ground lifts a body in a season, so each one went down inside something heavy.
+text:Wet ground lifts a body in a season, unless it goes down inside something heavy.
 clause:unploughed-strip:field:5
 if:livelihood:=:barley
 text:The strip where no ox could turn was the only ground that no two families fought over.
@@ -57,8 +62,56 @@ text:Men who died abroad came home in a box, and a box came to seem the decent t
 clause:every-morning:water:7
 if:livelihood:=:fishing
 text:Boatmen asked to go out at the end the way they had gone out every morning.
+usual:floor
+text:Its dead should have lain under the floors of their houses.
+usual:field
+text:Its dead should have lain out in the fields.
+usual:coffin
+text:Its dead should have had clay coffins with sealed lids.
+usual:water
+text:Its dead should have been given to the water.
+oddity:whole-coffins:coffin:8
+if:prev>burial:=:coffin
+if:death:!=:feared
+if:water:!=:wells
+text:Diggers in the mound kept lifting out the old city's coffins whole, and a good coffin seemed too good to put back.
+oddity:other-side-of-a-lid:coffin:8
+if:prev>fall/kind:=:plague
+if:death:!=:feared
+if:livelihood:!=:herds
+text:Every child knew that the old city had sickened, and a body seemed safest on the other side of a lid.
+oddity:priests-box:coffin:8
+if:ruler:=:temple
+if:death:=:honoured
+if:livelihood:!=:herds
+text:The priests would bless a body only in a box that they had sealed themselves, and they charged for the seal.
+oddity:reed-cutters-boats:water:8
+if:water:=:marsh
+if:death:=:ignored
+if:livelihood:!=:herds
+text:The reed-cutters' boats went out empty every morning, and a body was no trouble to take along.
+oddity:no-footprints:water:8
+if:water:=:canal
+if:death:=:feared
+if:livelihood:!=:herds
+text:Water keeps no footprints, so a body that left by the canal could never find its way back.
+oddity:claim-to-a-field:field:8
+if:death:=:honoured
+if:livelihood:=:barley
+if:water:!=:canal
+text:The surest claim to a field was a grandfather lying in it, and every family had a neighbour to convince.
+oddity:no-ghost-over-furrow:field:8
+if:death:=:feared
+if:livelihood:=:barley
+text:Old women said that no ghost could cross a ploughed furrow, and the city had furrows on every side.
+oddity:day-to-be-seen:coffin:8
+if:death:=:ignored
+if:wealth:=:rich
+if:livelihood:=:barley
+text:A funeral was the one day on which everyone looked at what a family had, and a box shows more than a hole.
 
 trait:money:city:sym
+may-be-odd:yes
 seen:look:What lies in purses, jars and offering bowls.
 seen:play:What the shades of merchants will take.
 option:barley:2
@@ -73,7 +126,7 @@ option:tokens:2
 text:It paid in stamped lumps of clay.
 clause:ration-jars:barley:7
 if:ruler:=:temple
-text:The temple paid its people in rations, so every house already owned a measuring jar.
+text:The temple counted everything in rations, and every house already owned a measuring jar.
 clause:harvest-debt:barley:6
 if:livelihood:=:barley
 text:Debts fell due at harvest, when a full sack was the one thing every debtor had.
@@ -106,13 +159,48 @@ if:writing:=:none
 text:A debt hung on a string round the neck, where both sides could count it.
 clause:clerks-lumps:tokens:6
 if:writing:=:clay
-text:Clerks stamped a lump for whatever a man was owed, and people began to pass the lumps on.
+text:Clerks stamped a lump for whatever a man was owed, and a lump is easier to pass on than a goat.
 clause:kings-kitchen:tokens:6
 if:ruler:=:palace
 text:The king's steward gave labourers a stamped pledge, and the king's kitchen gave them supper for it.
 clause:trusted-seal:tokens:5
 if:ruler:=:merchants
 text:The seal of a trusted house was as good as the goods, and a great deal easier to carry.
+usual:barley
+text:It should have paid in barley.
+usual:silver
+text:It should have paid in weighed silver.
+usual:wool
+text:It should have paid in wool by weight.
+usual:shells
+text:It should have paid in shells.
+usual:tokens
+text:It should have paid in stamped lumps of clay.
+# In every city at least two of the six that follow are possible, and they are
+# for different options, so that one is always left. A test makes sure of it.
+oddity:worthless-outside:shells:2
+if:openness:=:closed
+text:The city did not like to see what it had walk out of the gate, and shells buy nothing anywhere else.
+oddity:every-seal-known:tokens:2
+if:openness:=:closed
+text:Everyone inside knew every seal, so a stamped lump was as good as a witness.
+oddity:damp-grain:silver:2
+if:openness:=:wary
+text:A stranger's grain might be damp and his wool full of sand, but silver could be weighed at the door.
+oddity:hard-to-hide:wool:2
+if:openness:=:wary
+text:A fleece is hard to hide under a cloak, and people liked to see what a stranger was carrying.
+oddity:too-many-purities:barley:2
+if:openness:=:open
+text:Foreign silver came in so many purities that people would sooner be paid in something they could eat.
+oddity:spent-before-leaving:tokens:2
+if:openness:=:open
+text:A stranger could be paid with a lump that only local houses would honour, so he spent it before he left.
+oddity:dug-up-silver:silver:8
+if:prev>money:=:silver
+if:prev>fall/kind:!=:invasion
+if:wealth:!=:poor
+text:Spades kept turning up the old city's cut silver, and people spent what they found.
 
 trait:walls:city:sym
 seen:look:What the houses are made of, and what they leave when they fall.
@@ -180,6 +268,7 @@ if:prev>walls:=:stone
 text:The old footings had only to be levered up and dragged to one side.
 
 trait:guards:city:sym
+may-be-odd:yes
 seen:look:Who stands at the gate, and in whose colours.
 seen:play:Who has to be got past, and how they can be got round.
 option:porters:2
@@ -200,13 +289,13 @@ if:ruler:=:palace
 text:The king slept better when the men at the gate ate his own bread.
 clause:new-moon-lots:levy:5
 if:ruler:=:elders
-text:The old families drew lots at each new moon, and sent a son or paid a fine.
+text:The old families settled every shared duty by lot at the new moon, and the gate was only one more.
 clause:sons-at-scales:hired:5
 if:ruler:=:merchants
 text:Merchants set a guard's wages against their own sons' time, and kept their sons at the scales.
 clause:yearly-contract:hired:5
 if:arms:=:weak
-text:Few men there had held a spear, so the gate was let out each year to some who had.
+text:Few men there had held a spear, and in the hills there were always some who had and wanted bread.
 clause:own-spear:levy:5
 if:arms:=:strong
 text:Every grown man had a spear of his own, and wanted to be seen holding it.
@@ -221,7 +310,7 @@ if:openness:=:wary
 text:An outsider had no cousins inside to open up for, and that was thought worth paying for.
 clause:watched-in-pairs:levy:4
 if:openness:=:wary
-text:Two neighbours always stood together, so that each could tell tales of the other.
+text:Two neighbours standing watch together could each be trusted to tell tales of the other.
 clause:work-for-bread:hired:4
 if:openness:=:open
 text:Young men turned up every season who would stand anywhere for their bread.
@@ -233,6 +322,58 @@ if:wealth:=:poor
 if:openness:!=:closed
 if:ruler:!=:palace
 text:No house there held anything that a thief would have carried past the first hill.
+usual:porters
+text:Temple porters should have kept its gates.
+usual:spearmen
+text:The king's own spearmen should have kept its gates.
+usual:hired
+text:Hired hillmen should have kept its gates.
+usual:levy
+text:Its own households should have kept its gates.
+usual:nobody
+text:Its gates should have stood unguarded.
+oddity:no-cousins:hired:8
+if:ruler:=:temple
+if:openness:=:closed
+if:arms:!=:strong
+text:In a city shut to strangers every porter was somebody's cousin, and the hillmen had nobody there to steal for.
+oddity:gate-of-the-dead:hired:8
+if:ruler:=:temple
+if:death:=:feared
+if:openness:!=:closed
+text:The dead left by the same gate, and nobody but a hillman would stand there after dark.
+oddity:other-peoples-sons:levy:8
+if:prev>guards:=:hired
+if:prev>fall/kind:=:invasion
+if:ruler:!=:merchants
+text:The old city had paid other people's sons to stand at its gate, and songs still told how that ended.
+oddity:washed-at-the-gate:porters:8
+if:prev>fall/kind:=:plague
+if:ruler:!=:temple
+text:Newcomers had to be washed against the old city's sickness, and only the shrine's people would touch them.
+oddity:own-servants:levy:8
+if:ruler:=:merchants
+if:wealth:=:rich
+text:Any thief could pay a hired man more than the city did, so the great houses sent their own servants.
+oddity:fed-from-offerings:porters:8
+if:ruler:=:elders
+if:wealth:=:poor
+text:The shrine fed its doorkeepers from the offerings, so they cost nothing to a city with no silver to spare.
+oddity:empty-gate-boast:nobody:8
+if:arms:=:strong
+if:openness:=:open
+text:Its spearmen were known three valleys off, and a gate with nobody at it was meant as a boast.
+oddity:no-claim-to-the-seat:hired:8
+if:ruler:=:palace
+if:openness:!=:closed
+text:The king trusted nobody who had a claim to his seat, and a hillman had none.
+oddity:nobodys-sons:hired:8
+if:ruler:=:elders
+if:openness:!=:closed
+text:No family would let a rival's sons hold the keys, so the keys went to men who belonged to nobody.
+oddity:sworn-doorkeepers:porters:8
+if:ruler:=:merchants
+text:The shrine's doorkeepers were the only men in the city who had sworn never to take a gift.
 
 trait:archive:city:sym
 when:writing:!=:none

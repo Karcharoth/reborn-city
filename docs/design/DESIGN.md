@@ -415,6 +415,10 @@ One choice replaces race and house.
 
 ## 11. Text [Agreed]
 
+This section is about text in the game, not the chronicle (section 13). Writing found
+in a city is what its people would actually have written down. It follows from the
+history's facts but rarely quotes the chronicle.
+
 - Choose whole sentences by condition rather than filling in blanks.
 - Never repeat a sentence within a run.
 - Most sentences should carry a usable fact.
@@ -433,7 +437,8 @@ crowned during evil omens, everyone obeys you, and the timer is your execution.
 ## 13. First build step: the history generator [Agreed]
 
 Build it as plain text with no game attached, and read about 50 histories before going
-further. If they aren't interesting to read, the dungeon won't fix it.
+further. The test is whether each seems likely to make a fun run for a player. The
+prose may be formulaic, and most of its sentences never appear in the game.
 
 It has two outputs:
 

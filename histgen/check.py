@@ -8,7 +8,8 @@ weights come from choose.py, as the generator's do, this finds damage and
 drift, not mistakes in choose.py.
 
 Faults in sealed records are kept apart. Their weights are not worked out
-again, and no message about an open record gives the name of a sealed one.
+again, nor are the conditions behind their reasons tested, and no message
+about an open record gives the name of a sealed one.
 """
 from dataclasses import dataclass, field
 
@@ -135,7 +136,7 @@ def record_faults(record, content, earlier, cities=MAX_CITIES):
     if faults:
         return faults
 
-    # A sealed record may stand in for an open one and be fixed instead.
+    # For sealed records 'how' is not compared with the content files.
     free = trait is not None and (trait.root or trait.chance)
     if not hidden and (record.how == "fixed") != owner.fixed:
         faults.append("'how' does not suit this trait")

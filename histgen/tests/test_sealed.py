@@ -24,6 +24,10 @@ trait:dummy:city:sym
 seen:look:Nothing at all.
 option:one:1
 option:two:1
+trait:other:fall:sym
+seen:look:Nothing here either.
+option:one:1
+option:two:1
 """
 
 
@@ -67,19 +71,18 @@ class Sealed(unittest.TestCase):
                          (0, "", ""))
 
     def test_one_may_belong_to_another(self):
-        shadow = self.dummy("x/city/2/fall/kind", of="city/2/fall",
-                            trait="kind", value="fire")
+        first = self.dummy("x/city/2/fall/other", of="city/2/fall",
+                           trait="other")
         thing = Record(key="x/city/2/god/2", city=2, what="thing", of="city/2",
                        trait="god", how="fixed", sealed=1)
         fact = self.dummy("x/city/2/god/2/domain", of="x/city/2/god/2",
                           trait="domain", value="wind")
-        path = self.save("more.json", shadow, thing, fact)
+        path = self.save("more.json", first, thing, fact)
         self.assertEqual(self.run_main("check", path), (0, "", ""))
 
     def test_same_output_with_and_without(self):
         path = self.save("more.json", self.dummy(), self.dummy(
-            "x/city/2/fall/kind", of="city/2/fall", trait="kind",
-            value="fire"))
+            "x/city/2/fall/other", of="city/2/fall", trait="other"))
         with_, without = rawfile.load(path), rawfile.load(self.plain)
         self.assertTrue(with_ == without)
         self.assertEqual(chronicle(with_, self.content),

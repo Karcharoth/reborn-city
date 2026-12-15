@@ -19,6 +19,7 @@
 .settings
 .vs/
 /*.vcxproj*
+__pycache__/
 aclocal.m4
 angband
 angband.3dsx

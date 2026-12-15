@@ -1,4 +1,4 @@
-# Trial content for S1-03, S1-06 and S1-09: shows that their rules can be
+# Trial content for lasting things, god lineages and clues: shows that their rules can be
 # written in this format. It is a test of the format, not content to ship.
 #
 # To reproduce later-packages.records: make only cities 4 and 7, force every
@@ -39,7 +39,7 @@ seen:look:Trial.
 option:ploughing:5
 option:herding:3
 
-# S1-06. The code offers each older god to each people: "old" and "by".
+# Lineages. The code offers each older god to each people: "old" and "by".
 thing:god:city
 no:6
 clause:still-swear:yes:9
@@ -191,7 +191,7 @@ clause:gate-niche:small:8
 if:keeper>trade:=:ploughing
 text:He had a niche beside the gate and a share of nothing.
 
-# S1-03. "fate" comes after the fall because it is decided after it.
+# Lasting things. "fate" comes after the fall because it is decided after it.
 thing:object:city
 no:6
 clause:oath-stone:yes:9

@@ -1,4 +1,4 @@
-# Content for the two worked cities of S1-01. Enough for those cities only:
+# Content for the two worked cities. Enough for those cities only:
 # it does not cover every combination of facts, as the real content must.
 
 thing:world:-

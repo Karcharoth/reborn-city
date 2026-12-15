@@ -166,6 +166,16 @@ class Streams(unittest.TestCase):
                 stream(1, name)
 
 
+    def test_bad_generator_seeds(self):
+        for error, values in ((ValueError, (-1, MAX64 + 1)),
+                              (TypeError, (1.0, "1", None, True))):
+            for value in values:
+                for args in ((value, 0), (0, value)):
+                    with self.subTest(args=args):
+                        with self.assertRaises(error):
+                            Rng(*args)
+
+
 class Independence(unittest.TestCase):
     """A quick check that similar names and neighbouring seeds are unrelated.
 
@@ -259,7 +269,8 @@ class Numbers(CountingCase):
         rng, untouched = stream(1, "bad"), stream(1, "bad")
         bad_values = [(rng.below, (n,)) for n in (0, -1, TWO32 + 1)]
         bad_values += [(rng.between, args) for args in (
-            (2, 1), (0, TWO32), (-(1 << 63) - 1, 0), (1 << 63, 1 << 63))]
+            (2, 1), (0, TWO32), (-(1 << 63) - 1, -(1 << 63)),
+            ((1 << 63) - 1, 1 << 63))]
         bad_values += [(rng.chance, args) for args in (
             (1, 0), (-1, 2), (3, 2), (1, -2), (1, TWO32 + 1))]
         wrong_types = [(rng.below, (n,)) for n in (2.0, "2", None, True)]
@@ -324,6 +335,16 @@ class Sequences(CountingCase):
                 with self.subTest(call=call.__name__, bad=bad):
                     with self.assertRaises(TypeError):
                         call(bad)
+
+    def test_unordered_pair_is_refused(self):
+        rng, untouched = stream(1, "pair"), stream(1, "pair")
+        for bad in ({5, 3}, frozenset([5, 3]), {3: 1, 4: 2}, iter([5, 3])):
+            # Also after a good pair, so that every pair must be checked.
+            for pairs in ([bad], [("a", 1), bad]):
+                with self.subTest(pairs=pairs):
+                    with self.assertRaises(TypeError):
+                        rng.weighted(pairs)
+        self.assertEqual(rng.draw(), untouched.draw())
 
     def test_bad_values(self):
         rng = stream(1, "bad")

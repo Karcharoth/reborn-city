@@ -14,6 +14,9 @@ u64 values, state and inc. One draw returns a u32:
     rot   = old >> 59
     draw  = x rotated right by rot bits                      (u32)
 
+rot can be 0. In C, shifting a u32 left by 32 is undefined, so write the
+rotation as (x >> rot) | (x << ((32 - rot) & 31)).
+
 Seeding from two u64 values, initstate and initseq:
 
     state = 0
@@ -56,12 +59,14 @@ below(n)         1 <= n <= 2^32. One draw, plus one for each rejected draw.
                  nothing is ever rejected.
 between(a, b)    a <= b, both fitting in an i64, at most 2^32 values.
                  a + below(b - a + 1). Draws as below().
+                 In C, b - a can overflow an i64. Take span = (u64)b - (u64)a,
+                 check that span < 2^32, and use below(span + 1).
 chance(num, den) 0 <= num <= den, 1 <= den <= 2^32.
                  below(den) < num. Draws as below(), even when the answer is
                  certain.
 pick(seq)        seq[below(length)]. Draws as below().
-weighted(pairs)  pairs of (value, weight) in a fixed order; weights >= 0 with a
-                 total from 1 to 2^32.
+weighted(pairs)  pairs of (value, weight) in a fixed order, each pair a list or
+                 tuple too; weights >= 0 with a total from 1 to 2^32.
                      r = below(total)
                      for each pair in order:
                          if r < weight, the result is its value
@@ -76,7 +81,8 @@ shuffle(seq)     On a copy of seq:
 A call that raises an error uses no draws. A wrong type raises TypeError: a
 number that is not an int (True and False included), a name that is not text,
 or a sequence that is not a list or tuple, since a set or dict has no order
-that C could repeat. The right type with a bad value raises ValueError.
+that C could repeat. The right type with a bad value raises ValueError. In C, a
+bad call is a programming error: assert on it, and do not return a substitute.
 """
 
 _MASK32 = (1 << 32) - 1
@@ -175,7 +181,9 @@ class Rng:
         """One value from a list or tuple of (value, weight) pairs."""
         _check_sequence(pairs)
         total = 0
-        for _, weight in pairs:
+        for pair in pairs:
+            _check_sequence(pair)
+            _, weight = pair
             _check_int("weight", weight, 0, 1 << 32)
             total += weight
         _check_int("total weight", total, 1, 1 << 32)

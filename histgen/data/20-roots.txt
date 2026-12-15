@@ -213,7 +213,9 @@ if:ruler:=:merchants
 text:Men who knew prices set the tolls, and never so high that a carter was sorry he had paid.
 clause:nothing-let-in:poor:5
 if:openness:=:closed
-text:Tin, timber and good stone all come from somewhere else, and nobody was let in to sell them.
+if:livelihood:!=:trade
+if:ruler:!=:merchants
+text:Tin, copper and dyes all come from somewhere else, and nobody was let in to sell them.
 clause:free-mud:poor:5
 if:water:=:marsh
 text:Reeds, eels and mud were free to everyone, so nobody would pay for them.

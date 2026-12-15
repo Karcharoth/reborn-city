@@ -48,7 +48,7 @@ if:livelihood:=:fishing
 text:The nets came up full in years when ploughmen elsewhere were eating their seed.
 clause:not-worth-a-march:long:5
 if:wealth:=:poor
-text:Raiders passed it by for generations, since there was nothing in it to feed them.
+text:Raiders passed it by for generations, since nothing in it was worth the trouble of carrying home.
 clause:two-goats:middling:4
 if:wealth:=:middling
 text:People with two goats and a sound roof are slow to move away.
@@ -104,6 +104,7 @@ text:The ropes had to be longer every year, and in the end the buckets came up w
 clause:nobody-knew-the-way:famine:4
 if:openness:=:closed
 if:livelihood:!=:trade
+if:ruler:!=:merchants
 text:No grain-seller knew the way there, so none came when their own jars ran low.
 clause:already-eating-less:famine:4
 if:wealth:=:poor
@@ -125,7 +126,7 @@ if:walls:=:reed
 text:By midsummer the bundles were dry as tinder, and every supper was cooked beside them.
 clause:easy-gate:invasion:7
 if:arms:=:weak
-text:Raiders had only to come at two gates at once, for there were never spears enough for both.
+text:Once raiders were over the wall, there were never spears enough to hold two streets at once.
 clause:pedlars-talk:invasion:5
 if:wealth:=:rich
 if:openness:!=:closed

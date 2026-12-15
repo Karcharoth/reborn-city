@@ -27,7 +27,7 @@ if:wealth:=:rich
 text:Neighbours judged a son by who had painted his father's box.
 clause:paid-by-hole:field:6
 if:death:=:ignored
-text:The gravediggers were paid by the hole, and stopped at the first soft ground.
+text:The gravediggers were paid by the hole, and a field has no floor to lift first.
 clause:spoiled-pit:floor:5
 if:death:=:ignored
 text:An old storage pit under the kitchen would do, once the grain in it had spoiled.
@@ -232,7 +232,7 @@ clause:first-hill:nobody:6
 if:wealth:=:poor
 if:openness:!=:closed
 if:ruler:!=:palace
-text:There was nothing inside that a thief would have carried past the first hill.
+text:No house there held anything that a thief would have carried past the first hill.
 
 trait:archive:city:sym
 when:writing:!=:none

@@ -169,6 +169,42 @@ class RealContent(unittest.TestCase):
                                          for k, v in both.items()),
                                      (seed, both))
 
+    def test_reasons_that_would_contradict_each_other(self):
+        """The same for pairs of reasons: no city may give both."""
+        impossible = [(shut, through)
+                      for shut in ("nothing-let-in", "nobody-knew-the-way")
+                      for through in ("unsold-cedar", "marked-stop",
+                                      "careful-tolls", "last-years-toll",
+                                      "owed-from-last-time", "pedlars-talk")]
+        for first, second in impossible:
+            self.assertIn(first, self.content.clauses)
+            self.assertIn(second, self.content.clauses)
+        for seed in range(200):
+            given = {}
+            for r in generate(seed, self.content).records:
+                for reason in r.why:
+                    given.setdefault(r.city, []).append(reason.split(" ")[0])
+            for clauses in given.values():
+                for first, second in impossible:
+                    self.assertFalse(first in clauses and second in clauses,
+                                     (seed, first, second))
+
+    def test_claims_that_other_reasons_contradict(self):
+        """These reasons stand beside others for the same fact, so they must
+        not say again what the others deny."""
+        for clause, word, other in (
+                # no food, beside nets that came up full or a full granary
+                ("not-worth-a-march", "feed", "years-of-nets"),
+                # the nearest ground, beside graves a long walk off
+                ("paid-by-hole", "first soft ground", "clean-shafts"),
+                # guarded gates, beside gates that nobody kept
+                ("easy-gate", "gate", "barking-dogs"),
+                # timber and stone from far away, beside plenty of both
+                ("nothing-let-in", "timber", "hooked-logs"),
+                ("nothing-let-in", "stone", "block-on-sledge")):
+            self.assertIn(other, self.content.clauses)
+            self.assertNotIn(word, self.content.clauses[clause][1].text)
+
     def test_names_are_not_reused(self):
         for seed in range(20):
             names = [r.value for r in generate(seed, self.content).records

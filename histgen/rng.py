@@ -25,13 +25,22 @@ Seeding from two u64 values, initstate and initseq:
 NAMED STREAMS. stream(seed, name) takes a u64 seed and a text name, used as
 its UTF-8 bytes with no terminator, length or Unicode normalisation:
 
-    initstate = fnv(the seed's 8 bytes, lowest first, then the name's bytes)
-    initseq   = fnv(the name's bytes)
+    initstate = mix(fnv(the seed's 8 bytes, lowest first, then the name's))
+    initseq   = mix(fnv(the name's bytes))
 
 fnv is 64-bit FNV-1a:
 
     h = 14695981039346656037
     for each byte b:  h = (h ^ b) * 1099511628211           (u64, wraps)
+
+mix is the finaliser of SplitMix64, on a u64 z. The constants are hexadecimal:
+
+    z = (z ^ (z >> 30)) * BF58476D1CE4E5B9                  (u64, wraps)
+    z = (z ^ (z >> 27)) * 94D049BB133111EB                  (u64, wraps)
+    result = z ^ (z >> 31)
+
+It is needed because fnv hardly mixes its last bytes: without it, streams such
+as "god/4" and "god/5" give related results.
 
 A stream depends on nothing else. Calling stream() twice with the same
 arguments gives two generators that both start from the beginning.
@@ -64,10 +73,10 @@ shuffle(seq)     On a copy of seq:
                  One below() per step, so length - 1 of them; none for a
                  length of 0 or 1.
 
-A call that raises an error uses no draws. Numbers that are out of range or
-not whole raise ValueError. Sequences that are not a list or tuple, and names
-that are not text, raise TypeError: a set or dict has no order that C could
-repeat.
+A call that raises an error uses no draws. A wrong type raises TypeError: a
+number that is not an int (True and False included), a name that is not text,
+or a sequence that is not a list or tuple, since a set or dict has no order
+that C could repeat. The right type with a bad value raises ValueError.
 """
 
 _MASK32 = (1 << 32) - 1
@@ -78,12 +87,17 @@ _I64_MAX = (1 << 63) - 1
 _PCG_MULTIPLIER = 6364136223846793005
 _FNV_OFFSET = 14695981039346656037
 _FNV_PRIME = 1099511628211
+_MIX_1 = 0xBF58476D1CE4E5B9
+_MIX_2 = 0x94D049BB133111EB
 
 
 def _check_int(what, value, low, high):
     # type() rather than isinstance(), so that True and False are refused.
-    if type(value) is not int or not low <= value <= high:
-        raise ValueError("%s must be a whole number from %d to %d, not %r"
+    if type(value) is not int:
+        raise TypeError("%s must be an int, not %s"
+                        % (what, type(value).__name__))
+    if not low <= value <= high:
+        raise ValueError("%s must be from %d to %d, not %d"
                          % (what, low, high, value))
 
 
@@ -97,6 +111,12 @@ def _fnv1a(data):
     for byte in data:
         h = ((h ^ byte) * _FNV_PRIME) & _MASK64
     return h
+
+
+def _mix(z):
+    z = ((z ^ (z >> 30)) * _MIX_1) & _MASK64
+    z = ((z ^ (z >> 27)) * _MIX_2) & _MASK64
+    return z ^ (z >> 31)
 
 
 class Rng:
@@ -183,4 +203,5 @@ def stream(seed, name):
         raise TypeError("a stream name must be text, not %s"
                         % type(name).__name__)
     data = name.encode("utf-8")
-    return Rng(_fnv1a(seed.to_bytes(8, "little") + data), _fnv1a(data))
+    return Rng(_mix(_fnv1a(seed.to_bytes(8, "little") + data)),
+               _mix(_fnv1a(data)))

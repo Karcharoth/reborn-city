@@ -2,7 +2,7 @@
 
 Counting tests use fixed seeds, so they cannot fail by bad luck. Each allows
 five standard errors, checked in whole numbers: (count - expected)^2 is at most
-25 times the variance.
+25 times the variance. The independence tests use a chi-squared test instead.
 """
 import itertools
 import os
@@ -12,7 +12,7 @@ import tempfile
 import unittest
 from collections import Counter
 
-from histgen.rng import Rng, stream
+from histgen.rng import Rng, _mix, stream
 
 TWO32 = 1 << 32
 MAX64 = (1 << 64) - 1
@@ -52,6 +52,15 @@ class PublishedValues(unittest.TestCase):
         self.assertEqual(rolls, [int(x) for x in self.ROLLS.split()])
         deck = [number + suit for number in "A23456789TJQK" for suit in "hcds"]
         self.assertEqual(rng.shuffle(deck), self.CARDS.split())
+
+
+    def test_splitmix64_finaliser(self):
+        # SplitMix64 started from 0 adds this constant before each output;
+        # these are its well-known first three outputs.
+        gamma = 0x9E3779B97F4A7C15
+        self.assertEqual([_mix(gamma * i & MAX64) for i in (1, 2, 3)],
+                         [0xE220A8397B1DCDAF, 0x6E789E6AA1B965F4,
+                          0x06C45D188009454F])
 
 
 class AgainstC(unittest.TestCase):
@@ -146,12 +155,52 @@ class Streams(unittest.TestCase):
         self.assertEqual(len(starts), len(SEEDS) * len(NAMES))
 
     def test_bad_arguments(self):
-        for seed in (-1, MAX64 + 1, 1.0, "1", None, True):
+        for seed in (-1, MAX64 + 1):
             with self.subTest(seed=seed), self.assertRaises(ValueError):
+                stream(seed, "a")
+        for seed in (1.0, "1", None, True):
+            with self.subTest(seed=seed), self.assertRaises(TypeError):
                 stream(seed, "a")
         for name in (b"a", 1, None):
             with self.subTest(name=name), self.assertRaises(TypeError):
                 stream(1, name)
+
+
+class Independence(unittest.TestCase):
+    """A quick check that similar names and neighbouring seeds are unrelated.
+
+    It is large enough to fail clearly if the finaliser is left out."""
+
+    SEEDS = 5000
+    # The chi-squared value exceeded with probability 0.001, for (n - 1)^2
+    # degrees of freedom.
+    CRITICAL = {4: 27.88, 6: 52.62, 8: 85.35, 12: 174.82, 16: 296.29}
+
+    def first_draws(self, name, first_seed=0):
+        return {n: [stream(seed, name).below(n) for seed in
+                    range(first_seed, first_seed + self.SEEDS)]
+                for n in self.CRITICAL}
+
+    def assert_independent(self, first, second):
+        for n, critical in self.CRITICAL.items():
+            joint = Counter(zip(first[n], second[n]))
+            rows, columns = Counter(first[n]), Counter(second[n])
+            chi2 = 0
+            for a, b in itertools.product(range(n), repeat=2):
+                expected = rows[a] * columns[b] / self.SEEDS
+                chi2 += (joint[a, b] - expected) ** 2 / expected
+            with self.subTest(n=n):
+                self.assertLess(chi2, critical)
+
+    def test_similar_names(self):
+        base = self.first_draws("city/3/god/4")
+        for other in ("city/3/god/5", "city/4/god/4", "city/3/god/4/name"):
+            with self.subTest(other=other):
+                self.assert_independent(base, self.first_draws(other))
+
+    def test_neighbouring_seeds(self):
+        self.assert_independent(self.first_draws("city/3/god/4"),
+                                self.first_draws("city/3/god/4", 1))
 
 
 class Numbers(CountingCase):
@@ -208,17 +257,22 @@ class Numbers(CountingCase):
 
     def test_bad_arguments_use_no_draws(self):
         rng, untouched = stream(1, "bad"), stream(1, "bad")
-        calls = [(rng.below, (n,))
-                 for n in (0, -1, TWO32 + 1, 2.0, "2", None, True)]
-        calls += [(rng.between, args) for args in (
-            (2, 1), (0, TWO32), (0.0, 1), (0, 1.0), (-(1 << 63) - 1, 0),
-            (1 << 63, 1 << 63))]
-        calls += [(rng.chance, args) for args in (
-            (1, 0), (-1, 2), (3, 2), (1, -2), (0.5, 1), (1, TWO32 + 1))]
-        for call, args in calls:
-            with self.subTest(call=call.__name__, args=args):
-                with self.assertRaises(ValueError):
-                    call(*args)
+        bad_values = [(rng.below, (n,)) for n in (0, -1, TWO32 + 1)]
+        bad_values += [(rng.between, args) for args in (
+            (2, 1), (0, TWO32), (-(1 << 63) - 1, 0), (1 << 63, 1 << 63))]
+        bad_values += [(rng.chance, args) for args in (
+            (1, 0), (-1, 2), (3, 2), (1, -2), (1, TWO32 + 1))]
+        wrong_types = [(rng.below, (n,)) for n in (2.0, "2", None, True)]
+        wrong_types += [(rng.between, args) for args in ((0.0, 1), (0, 1.0))]
+        wrong_types += [(rng.chance, args) for args in ((0.5, 1), (1, 2.0))]
+        wrong_types += [(rng.weighted, ([("a", weight)],))
+                        for weight in (1.0, "1", None, True)]
+        for error, calls in ((ValueError, bad_values),
+                             (TypeError, wrong_types)):
+            for call, args in calls:
+                with self.subTest(call=call.__name__, args=args):
+                    with self.assertRaises(error):
+                        call(*args)
         self.assertEqual(rng.draw(), untouched.draw())
 
 
@@ -276,7 +330,7 @@ class Sequences(CountingCase):
         with self.assertRaises(ValueError):
             rng.pick([])
         for pairs in ([], [("a", 0), ("b", 0)], [("a", 2), ("b", -1)],
-                      [("a", 1.0)], [("a", TWO32), ("b", 1)]):
+                      [("a", TWO32), ("b", 1)]):
             with self.subTest(pairs=pairs), self.assertRaises(ValueError):
                 rng.weighted(pairs)
 

@@ -54,6 +54,13 @@ static uint64_t fnv(uint64_t h, const unsigned char *bytes, size_t len)
 	return h;
 }
 
+static uint64_t mix(uint64_t z)
+{
+	z = (z ^ (z >> 30)) * UINT64_C(0xBF58476D1CE4E5B9);
+	z = (z ^ (z >> 27)) * UINT64_C(0x94D049BB133111EB);
+	return z ^ (z >> 31);
+}
+
 static struct rng stream(uint64_t seed, const unsigned char *name, size_t len)
 {
 	const uint64_t basis = UINT64_C(14695981039346656037);
@@ -62,8 +69,8 @@ static struct rng stream(uint64_t seed, const unsigned char *name, size_t len)
 
 	for (i = 0; i < 8; i++)
 		low_first[i] = (unsigned char)(seed >> (8 * i));
-	return seeded(fnv(fnv(basis, low_first, 8), name, len),
-		fnv(basis, name, len));
+	return seeded(mix(fnv(fnv(basis, low_first, 8), name, len)),
+		mix(fnv(basis, name, len)));
 }
 
 static uint64_t below(struct rng *r, uint64_t n)

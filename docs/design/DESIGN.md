@@ -186,7 +186,7 @@ The most important system in the game.
 
 - **Domains**, usually linked by theme and not overlapping within a pantheon.
 - **Relationships** with the rest of its pantheon, good and bad.
-- **Jealousy:** magnitude, frequency and types.
+- **Jealousy:** magnitude and types.
 - **Appearance**, assembled from parts.
 - **Skill tree** of 2 to 10 abilities.
 - **Taboos** and **approved offerings**, a few of each.
@@ -213,6 +213,8 @@ The most important system in the game.
 > attacks hit another enemy in range; stun any enemy you move towards; activated:
 > attempt to reduce morale of every enemy in sight, roll based on invested devotion,
 > 40 turn cooldown. (His lines are chastisement and loud noises.)
+
+These examples rate jealousy as magnitude/frequency. Frequency has since been dropped (7.6).
 
 ### 7.3 Character of gods
 
@@ -255,11 +257,10 @@ You may declare any two gods to be one. The generator has already fixed the trut
 - Devotion sums. Depth and every devotion-based roll use the total, for abilities
   from either tree.
 - New abilities can come from either tree.
-- At 5 pooled devotion, one extra ability appears, generated from both gods' domains.
 - The fused god counts as **one god for prices**, with all abilities from both counted.
   Fusing 3 + 3 makes the next ability the seventh, at 3,500 XP. This is intended: the
   earlier ones were bought cheaply and now roll with 6 devotion.
-- It takes the worse of each jealousy rating and inherits both sets of enemies.
+- It takes the worse of the two jealousy magnitudes and inherits both sets of enemies.
 
 **If false:** heavy jealousy from both gods. Within a single pantheon the anger is
 milder.
@@ -278,8 +279,8 @@ Fairness rules:
 
 ### 7.6 Jealousy, omens and wrath
 
-Jealousy is triggered, never random. Frequency is how easily the god takes offence;
-magnitude is how hard it hits. Triggers:
+Jealousy is triggered, never random. Magnitude is how hard it hits. There is no separate
+rating for how easily a god takes offence: its taboos and rivals decide that. Triggers:
 
 - investing in a rival or enemy;
 - investing in a god with **matching domains**, even if not a rival. A second storm god
@@ -315,8 +316,10 @@ Anger climbs through three stages:
 ### 7.8 Apostasy
 
 - You lose that god's abilities at once, and the XP spent on them is gone for good.
-- The god becomes a permanent enemy.
 - Its devotion points return **one per layer** survived.
+- The god is your enemy until the last of those points has returned, and no longer.
+- Its wrath always lasts at least one full layer. The layer on which you abandon it
+  doesn't count, so you can't escape a 1-point god by taking the next stair.
 
 ### 7.9 Building skill trees
 
@@ -399,6 +402,11 @@ One choice replaces race and house.
 | Caravan Agent | Trade | Better prices, appraisal, foreign contacts |
 | Steppe Hunter | Archery | Fast and perceptive; uneasy indoors, illiterate |
 
+How an origin works [Agreed direction, Proposed details]: much like a secret technique (8.5).
+Each origin loses access to one particular ability and starts with a special one in its
+place. Some of these are mixed or purely bad: the Foreign Soldier might simply have good
+stats and affinities, and a "technique" that only draws more suspicion.
+
 ## 10. Creatures and items [Agreed]
 
 - **Creatures:** about 40 fixed behavioral roles with generated bodies and descriptions.
@@ -454,8 +462,31 @@ a chronicle as oddly incomplete, answer only "working as intended" or "fixed".
 Check for: cities that feel alike, facts without causes, gods without a rule-bender, and
 true god pairs without enough clues.
 
-## 14. Still open
+## 14. Opening and tutorial [Agreed direction, Proposed details]
 
+**Opening quote.** Sil opens with "The world was young, the mountains green". This game
+opens with a quote from Mesopotamian literature: the greatness of Uruk in the Epic of
+Gilgamesh, or something broader such as the Enuma Elish on the nature of the world. It is
+the one exception to the rule against real myth. The candidate so far, from Gilgamesh, in a
+translation still to be chosen:
+
+> Examine its foundation, inspect its brickwork thoroughly.
+> Is not (even the core of) the brick structure made of kiln-fired brick,
+> and did not the Seven Sages themselves lay out its plans?
+
+**Tutorial.** Besides the standard lessons on weapons and combat, it covers:
+
+- starting in an empty area;
+- worshipping a god;
+- reading scripts;
+- going to another layer, with a disaster;
+- finding a god there to syncretize with the god of the first layer.
+
+## 15. Still open
+
+- The color and symbol palette: what each color and letter means, the overall tone, and how
+  the tone changes by layer. To be settled before the first playable layer.
+- What each origin loses and gains.
 - Details of the Will tree.
 - Full ability lists for every skill and the secret techniques.
 - Speed of the disaster's stages.

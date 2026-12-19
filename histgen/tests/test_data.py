@@ -315,6 +315,8 @@ class RealContent(unittest.TestCase):
                 ("raiders-leavings", "little but", "whole-coffins"),
                 # goods kept in, in a city that lives by sending them out
                 ("only-counted", "walk out", "two-month-road"),
+                # a fear of false scales, beside a weight that anyone could use
+                ("only-counted", "scales", "weight-by-gate"),
                 # a day on which people look, beside those who always do
                 ("ready-made", "one day", "counted-bracelets"),
                 ("ready-made", "neighbour", "let-again"),
@@ -325,6 +327,7 @@ class RealContent(unittest.TestCase):
                 # what was usual, told as done where it was not
                 ("round-the-neck", "hung", "every-seal-known"),
                 ("kings-kitchen", "gave labourers a", "every-seal-known"),
+                ("clerks-lumps", "owed", "only-counted"),
                 ("crooked-path", "went out", "no-footprints"),
                 ("kings-bread", "slept", "empty-gate-boast"),
                 ("new-moon-lots", "gate was", "nobodys-sons"),

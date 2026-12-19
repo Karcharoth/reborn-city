@@ -161,7 +161,7 @@ if:writing:=:none
 text:A debt is hard to deny when it hangs on a string round the neck, where both sides can count it.
 clause:clerks-lumps:tokens:6
 if:writing:=:clay
-text:Clerks stamped a lump for whatever a man was owed, and a lump is easier to pass on than a goat.
+text:Every clerk had wet clay and a seal to hand, and a stamped lump is easier to pass on than a goat.
 clause:kings-kitchen:tokens:6
 if:ruler:=:palace
 text:The king's kitchen gave labourers their supper, and a stamped pledge is easy to check at a kitchen door.
@@ -182,7 +182,7 @@ text:It should have paid in stamped lumps of clay.
 # for different options, so that one is always left. A test makes sure of it.
 oddity:only-counted:shells:2
 if:openness:=:closed
-text:Shells need only be counted, and nobody there would put his goods on a stranger's scales.
+text:Shells need only be counted, and a man was paid in front of people who had known him all his life and could count along.
 oddity:every-seal-known:tokens:2
 if:openness:=:closed
 text:Everyone inside knew every seal, so a stamped lump was as good as a witness.

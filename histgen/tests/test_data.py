@@ -19,7 +19,7 @@ from histgen.generate import generate
 from histgen.model import is_number
 from histgen.tests import helpers, walk
 from histgen.tests.survey import (
-    Survey, by_city, facts_of, line_up, one_heart)
+    Survey, by_city, facts_of, line_up, one_heart, told)
 
 ROOTS = ["water", "livelihood", "ruler", "openness", "death", "writing",
          "wealth", "arms"]
@@ -247,9 +247,18 @@ class RealContent(unittest.TestCase):
         cities = [by_city(history) for history in self.histories[:40]]
         won, tried = line_up(self.content, [cities[0]] * 3)
         self.assertEqual(tried, 3 * 6)
-        self.assertAlmostEqual(won, 6)
+        self.assertEqual(won, 6 * 6)        # counted in sixths
         won, tried = line_up(self.content, cities)
-        self.assertGreater(2 * won, tried)
+        self.assertGreater(2 * won, 6 * tried)
+
+    def test_reasons_told(self):
+        """The survey counts those that the chronicle tells."""
+        for history in self.histories[:20]:
+            text = " ".join(chronicle(history, self.content).split())
+            count = Counter(told(history.records))
+            for id_ in list(self.content.clauses) + list(
+                    self.content.oddities):
+                self.assertEqual(text.count(self.text(id_)), count[id_], id_)
 
     def test_one_heart(self):
         cities = [[{"heart": h} for h in hearts] for hearts in (

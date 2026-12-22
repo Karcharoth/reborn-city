@@ -1,6 +1,6 @@
 """Figures over many histories. Run it from the repo root to print them:
 
-    python3 -m histgen.tests.survey [seeds]
+    python3 -m histgen.tests.survey [seeds] [--jobs N]
 
 The second column of figures is for the same seeds with no root loud. Then
 come figures about descent: whether each city grew out of the one before it.
@@ -9,19 +9,35 @@ They have two marks, which are judged over 1,000 seeds:
     line-up     at least 60%. A reader who knows every weight, and sees every
                 fact of a city but no reason, is shown three cities that had
                 the same fall and picks the one below. Guessing gives 33%.
-    same heart  at most 15% of histories in which one heart comes six times.
+    first sight at least 13.5 different combinations of heart, streets and
+                shades in the 15 cities of a history, and at most 3% of
+                neighbours alike in all three.
 
-To print only those, which takes a few minutes for 1,000 seeds:
+Last comes how often each reason is told in one history: none should average
+over 2.5, or come over 6 times in more than 1% of histories.
+
+To print only the figures from descent on:
 
     python3 -m histgen.tests.survey --descent [seeds] [--data DIR]
 
 To put every history through the file and the checker instead (the tests do
-this for 200 seeds only; 1,000 take over a minute):
+this for 200 seeds only):
 
-    python3 -m histgen.tests.survey --check [seeds]
+    python3 -m histgen.tests.survey --check [seeds] [--jobs N]
+
+--jobs splits the seeds among so many processes. The same can be done by hand,
+or on several machines. Each part counts some of the seeds of one survey, and
+together they give exactly what one run would:
+
+    python3 -m histgen.tests.survey 1000 --range 0:500 --out a.json
+    python3 -m histgen.tests.survey 1000 --range 500:1000 --out b.json
+    python3 -m histgen.tests.survey --merge a.json b.json
 """
 import argparse
+import json
+import multiprocessing
 import os
+import sys
 import tempfile
 from collections import Counter
 from math import log
@@ -53,10 +69,17 @@ class Survey:
 
     kept        the histories themselves, if keep is True
 
-    Loud roots are not counted among the derived facts; an odd fact is.
-    """
+    last        what history() gave for the last seed
 
-    def __init__(self, content, seeds, keep=False):
+    Loud roots are not counted among the derived facts; an odd fact is.
+    before is the 'last' of the seed before these, if they are not the first.
+    """
+    COUNTERS = ("draws", "single", "clauses", "loud", "pairs", "oddities",
+                "odd_traits")
+    NUMBERS = ("cities", "same_loud", "histories")
+    SHARES = ("neighbours", "strangers")
+
+    def __init__(self, content, seeds, keep=False, before=None):
         self.content = content
         self.cities = 0
         self.values = {}
@@ -73,7 +96,6 @@ class Survey:
         self.histories = 0
         self.keep = keep
         self.kept = []
-        before = None
         for seed in seeds:
             now = self.history(seed)
             for city in range(1, MAX_CITIES + 1):
@@ -82,6 +104,27 @@ class Survey:
                 if before:
                     self.share(self.strangers, before[city], now[city])
             before = now
+        self.last = before
+
+    def counts(self):
+        """Everything counted, in a form that json can write."""
+        counts = {name: dict(getattr(self, name)) for name in self.COUNTERS}
+        counts.update((name, getattr(self, name))
+                      for name in self.NUMBERS + self.SHARES)
+        counts["values"] = {k: dict(v) for k, v in self.values.items()}
+        return counts
+
+    def add(self, counts):
+        """Add what the counts() of another range of seeds gave."""
+        for name in self.COUNTERS:
+            getattr(self, name).update(counts[name])
+        for name in self.NUMBERS:
+            setattr(self, name, getattr(self, name) + counts[name])
+        for name in self.SHARES:
+            setattr(self, name, [a + b for a, b in zip(
+                getattr(self, name), counts[name])])
+        for trait, values in counts["values"].items():
+            self.values.setdefault(trait, Counter()).update(values)
 
     def history(self, seed):
         """Generate one, and give city -> {derived trait: option}."""
@@ -171,9 +214,14 @@ def check_seeds(content, seeds):
     return faulty
 
 
-def _column(content, seeds):
+def _first(counts):
+    """(name, count) pairs, largest first; equals by name, so that the order
+    in which they were counted makes no difference."""
+    return sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+
+
+def _column(content, survey):
     """(name, figure) pairs, in the same order for any content."""
-    survey = Survey(content, range(seeds))
     draws, single = sum(survey.draws.values()), sum(survey.single.values())
     yield "one option only", "%.2f%%" % (100.0 * single / draws)
     for name in ("neighbours", "strangers"):
@@ -184,7 +232,7 @@ def _column(content, seeds):
         trait = kind.name
         if trait in ("name", "late", LOUD) or kind.fixed:
             continue
-        most = survey.values[trait].most_common(1)[0][0]
+        most = _first(survey.values[trait])[0][0]
         yield trait + ", commonest", "%.1f%% %s" % (
             survey.percent(trait, most), most)
         for option in kind.options:
@@ -200,9 +248,9 @@ def _column(content, seeds):
                if c not in survey.clauses]
     yield "never a reason", " ".join(clauses) or "none"
     if content.loud:
-        for name, count in survey.loud.most_common():
+        for name, count in _first(survey.loud):
             yield "loud " + name, "%.1f%%" % (100.0 * count / survey.cities)
-        pair, count = survey.pairs.most_common(1)[0]
+        pair, count = _first(survey.pairs)[0]
         yield "commonest loud roots", "%.1f%% %s" % (
             100.0 * count / survey.cities, pair)
         yield "neighbours loud alike", "%.1f%%" % (
@@ -277,15 +325,17 @@ def _odds_over(content, below, records):
             if key not in (own + "name", own + "late")]
 
 
-def line_up(content, cities):
+def line_up(content, cities, some=None):
     """(won, tried): how often a reader who knows every weight picks the city
-    below out of three that had the same fall. A tie is won in part.
+    below out of three that had the same fall. A tie is won in part, so this
+    counts in sixths: six are won if the reader is sure and right.
 
     cities is a list of what by_city() gives. The other two stand at the same
-    depth in the next histories.
+    depth in the next histories. some: only the line-ups of these histories.
     """
     won, tried = 0, 0
-    for i, own in enumerate(cities):
+    for i in range(len(cities)) if some is None else some:
+        own = cities[i]
         for city in range(3, MAX_CITIES - 1, 2):
             fall = facts_of(own[city - 1])["kind"]
             candidates = [own[city - 1]]
@@ -301,7 +351,7 @@ def line_up(content, cities):
                           in _odds_over(content, below, own[city]))
                       for below in candidates]
             best = [s > max(scores) - 1e-9 for s in scores]
-            won += best[0] / sum(best)
+            won += 6 * best[0] // sum(best)
             tried += 1
     return won, tried
 
@@ -339,84 +389,249 @@ def _first_reasons(cities):
     return count
 
 
-def _descent(content, seeds):
-    """(name, figure) pairs about descent, over the first seeds."""
+class _Histories:
+    """by_city() of the histories of the first seeds, made when asked for."""
+
+    def __init__(self, content, seeds):
+        self.content, self.seeds, self.made = content, seeds, {}
+
+    def __len__(self):
+        return self.seeds
+
+    def __getitem__(self, seed):
+        if seed not in self.made:
+            self.made[seed] = by_city(generate(seed, self.content))
+        return self.made[seed]
+
+
+def told(records):
+    """The reasons that the chronicle tells among these records, in order."""
+    ids = []
+    for r in records:
+        if r.how == "anomaly":
+            ids += [r.against[0], r.why[0]]
+        elif r.how == "derived" and not (r.trait == LOUD
+                                         and r.value == QUIET):
+            ids.append(r.why[0])
+    return [split_reason(reason)[0] for reason in ids]
+
+
+# What somebody walking in meets first.
+FIRST_SIGHT = ("heart", "streets", "shades")
+OFTEN = 6               # a reason told more often than this wears out
+
+
+def descent_counts(content, seeds, some):
+    """Counter for the histories 'some' out of the first seeds. Every figure
+    is worked out from these whole numbers, so parts can be added up."""
+    whole = _Histories(content, seeds)
+    count = Counter()
+    count["won"], count["tried"] = line_up(content, whole, some)
+    for seed in some:
+        cities = whole[seed]
+        values = [facts_of(cities[n]) for n in range(1, MAX_CITIES + 1)]
+        _count_history(count, cities, values)
+    return count
+
+
+def _count_history(count, cities, values):
+    pairs = list(zip(values, values[1:]))
+    count["histories"] += 1
+    count["pairs"] += len(pairs)
+    count["one heart"] += one_heart([values])
+    sights = [tuple(facts.get(name) for name in FIRST_SIGHT)
+              for facts in values]
+    count["sights"] += len(set(sights))
+    count["same sight"] += sum(a == b for a, b in zip(sights, sights[1:]))
+    counted = [_counted(facts) for facts in values]
+    for i, facts in enumerate(counted[1:], 1):
+        count["alike"] += max(_alike(facts, other) for j, other
+                              in enumerate(counted) if j != i) >= 0.6
+        for other in counted[1:i]:
+            count["questions"] += len(set(facts) ^ set(other))
+            count["compared"] += 1
+    for name, number in _first_reasons(cities).items():
+        count["first " + name] += number
+    for n, facts in enumerate(values, 1):
+        count["cities"] += 1
+        fit = [facts[k] == v for k, v in CHAIN.items()]
+        count["chain %d" % sum(fit)] += 1
+        for name, fits in zip(CHAIN, fit):
+            count["chain " + name] += fits
+        for name in facts:
+            count["exists " + name] += 1
+        count["size %d %s" % (n, facts.get("size"))] += 1
+    for a, b in pairs:
+        if "settlers" not in b:
+            continue
+        who = ("newcomers" if b["settlers"] == "newcomers" else
+               "a working lesson" if b["lesson"] in WORKING else "others")
+        count["after " + who] += 1
+        count["again after " + who] += a["kind"] == b["kind"]
+        if a["heart"] == b["heart"]:
+            count["same heart"] += 1
+            count["same heart kept"] += b["old-heart"] == "kept"
+    odd = [split_reason(r.why[0])[0] for records in cities.values()
+           for r in records if r.how == "anomaly"]
+    count["repeats"] += len(odd) - len(set(odd))
+    for id_, times in Counter(told(
+            r for records in cities.values() for r in records)).items():
+        count["told " + id_] += times
+        count["often " + id_] += times > OFTEN
+        count["times %s %d" % (id_, times)] += 1
+
+
+def _descent(content, count):
+    """(name, figure) pairs about descent."""
     def share(some, of):
         return "%.1f%%" % (100.0 * some / of) if of else "-"
 
-    whole = [by_city(generate(seed, content)) for seed in range(seeds)]
-    values = [[facts_of(cities[n]) for n in range(1, MAX_CITIES + 1)]
-              for cities in whole]
-    pairs = [(a, b) for cities in values for a, b in zip(cities, cities[1:])]
-    yield "line-up", share(*line_up(content, whole))
-    hearts = "heart" in values[0][0]
-    yield "same heart six times", (share(one_heart(values), seeds)
+    seeds, pairs, every = count["histories"], count["pairs"], count["cities"]
+    yield "line-up", share(count["won"], 6 * count["tried"])
+    hearts = count["exists heart"]
+    yield "same heart six times", (share(count["one heart"], seeds)
                                    if hearts else "no heart")
     if hearts:
-        yield "  as the neighbour", share(
-            sum(a["heart"] == b["heart"] for a, b in pairs), len(pairs))
-
-    alike = questions = compared = 0
-    for cities in values:
-        cities = [_counted(facts) for facts in cities]
-        for i, facts in enumerate(cities[1:], 1):
-            alike += max(_alike(facts, other) for j, other
-                         in enumerate(cities) if j != i) >= 0.6
-            for other in cities[1:i]:
-                questions += len(set(facts) ^ set(other))
-                compared += 1
-    yield "60% like another", share(alike, len(pairs))
-    yield "facts one of two has", "%.2f" % (questions / compared)
-    reasons = sum((_first_reasons(cities) for cities in whole), Counter())
+        yield "  as the neighbour", share(count["same heart"], pairs)
+    if all(count["exists " + name] for name in FIRST_SIGHT):
+        yield "first sights in a history", "%.2f" % (count["sights"] / seeds)
+        yield "  as the neighbour", share(count["same sight"], pairs)
+    yield "60% like another", share(count["alike"], pairs)
+    yield "facts one of two has", "%.2f" % (
+        count["questions"] / count["compared"])
     yield "first reasons in the city before", ""
     for name in ("kept", "changed", "through"):
-        yield "  " + name, "%.2f a city" % (reasons[name] / len(pairs))
+        yield "  " + name, "%.2f a city" % (count["first " + name] / pairs)
 
-    every = [facts for cities in values for facts in cities]
-    count = Counter()
     independent = [1.0] + [0.0] * len(CHAIN)
-    for facts in every:
-        count[sum(facts[k] == v for k, v in CHAIN.items())] += 1
-    for k, v in CHAIN.items():
-        p = sum(facts[k] == v for facts in every) / len(every)
+    for name in CHAIN:
+        p = count["chain " + name] / every
         independent = [(independent[n] * (1 - p)) + (
             independent[n - 1] * p if n else 0) for n in range(6)]
     yield "four or five of the chain", "%s (independent: %.1f%%)" % (
-        share(count[4] + count[5], len(every)), 100 * sum(independent[4:]))
+        share(count["chain 4"] + count["chain 5"], every),
+        100 * sum(independent[4:]))
 
-    if "size" in every[0]:
+    if count["exists size"]:
         sizes = [o.id for o in content.trait("city", "size").options]
         yield "sizes by city", " ".join(sizes)
-        for n in range(MAX_CITIES):
-            found = Counter(cities[n]["size"] for cities in values)
-            yield "  city %d" % (n + 1), " ".join(
-                "%.0f%%" % (100 * found[s] / seeds) for s in sizes)
-    if "settlers" in every[1]:
-        again = Counter()
-        for a, b in pairs:
-            who = ("newcomers" if b["settlers"] == "newcomers" else
-                   "a working lesson" if b["lesson"] in WORKING else "others")
-            again[who] += 1
-            again[who, "same"] += a["kind"] == b["kind"]
+        for n in range(1, MAX_CITIES + 1):
+            yield "  city %d" % n, " ".join("%.0f%%" % (
+                100 * count["size %d %s" % (n, s)] / seeds) for s in sizes)
+    if count["exists settlers"]:
         yield "the same fall again", ""
         for who in ("newcomers", "a working lesson", "others"):
-            yield "  after " + who, share(again[who, "same"], again[who])
-        same = [b for a, b in pairs if a["heart"] == b["heart"]]
-        yield "kept, if the same heart", share(
-            sum(b["old-heart"] == "kept" for b in same), len(same))
-    exist = Counter(name for facts in every for name in facts)
-    for name, number in exist.items():
-        if number < len(every):
-            yield "there is " + name, share(number, len(every))
-    repeats = 0
-    for cities in whole:
-        odd = [split_reason(r.why[0])[0] for records in cities.values()
-               for r in records if r.how == "anomaly"]
-        repeats += len(odd) - len(set(odd))
-    yield "repeats of an oddity", "%.2f a history" % (repeats / seeds)
+            yield "  after " + who, share(count["again after " + who],
+                                          count["after " + who])
+        yield "kept, if the same heart", share(count["same heart kept"],
+                                               count["same heart"])
+    for thing in content.things.values():
+        for trait in thing.traits:
+            number = count["exists " + trait.name]
+            if number < every and not trait.repeats:
+                yield "there is " + trait.name, share(number, every)
+    yield "repeats of an oddity", "%.2f a history" % (count["repeats"] / seeds)
+
+    reasons = _first({name[5:]: number for name, number in count.items()
+                      if name.startswith("told ")})
+    most = {}
+    for name in count:
+        if name.startswith("times "):
+            _, id_, times = name.split(" ")
+            most[id_] = max(most.get(id_, 0), int(times))
+    yield "reasons told in a history", "on average, over %d times, most" % (
+        OFTEN)
+    for id_, number in reasons:
+        if number >= seeds or 200 * count["often " + id_] >= seeds:
+            yield "  " + id_, "%.2f  %s  %d" % (
+                number / seeds, share(count["often " + id_], seeds),
+                most[id_])
 
 
-def main():
+# Parts of a survey
+
+
+def _count(job):
+    """One part of a survey. job: the content folder, how many seeds the whole
+    survey has, the first of this part and the one after its last, and whether
+    to count facts as well as descent."""
+    data, seeds, low, high, facts = job
+    content = content_module.load(data)
+    part = {"code": CODE, "rules": content.rules, "texts": content.texts,
+            "seeds": seeds, "range": [low, high], "columns": None}
+    if facts:
+        part["columns"] = []
+        for content_ in (helpers.real_content(), helpers.real_content("loud")):
+            before = (Survey(content_, [low - 1]).last if low else None)
+            part["columns"].append(Survey(
+                content_, range(low, high), before=before).counts())
+    part["descent"] = dict(descent_counts(content, seeds, range(low, high)))
+    return part
+
+
+def _check(job):
+    return check_seeds(helpers.real_content(), range(*job))
+
+
+def ranges(seeds, parts):
+    """The seeds in so many ranges of about the same length."""
+    cuts = [seeds * n // parts for n in range(parts + 1)]
+    return [(low, high) for low, high in zip(cuts, cuts[1:]) if low < high]
+
+
+def side_by_side(work, jobs):
+    """map(), each job in a process of its own."""
+    if len(jobs) == 1:
+        return [work(jobs[0])]
+    with multiprocessing.Pool(len(jobs)) as pool:
+        return pool.map(work, jobs, 1)
+
+
+def merge(parts):
+    """All parts as one. Raises ValueError unless they are the whole of one
+    survey, each seed counted once."""
+    parts = sorted(parts, key=lambda part: part["range"])
+    for name in ("code", "rules", "texts", "seeds"):
+        if any(part[name] != parts[0][name] for part in parts):
+            raise ValueError("the parts differ in '%s'" % name)
+    if len({part["columns"] is None for part in parts}) > 1:
+        raise ValueError("some parts count descent only")
+    at = 0
+    for part in parts:
+        if part["range"][0] != at:
+            raise ValueError("seed %d is missing or counted twice" % min(
+                at, part["range"][0]))
+        at = part["range"][1]
+    if at != parts[0]["seeds"]:
+        raise ValueError("seed %d is missing" % at)
+    whole = dict(parts[0], range=[0, at])
+    whole["descent"] = Counter()
+    for part in parts:
+        whole["descent"].update(part["descent"])
+    return whole, parts
+
+
+def figures(content, parts):
+    """The lines that a survey prints, from its parts."""
+    whole, parts = merge(parts)
+    if (whole["rules"], whole["texts"]) != (content.rules, content.texts):
+        raise ValueError("the parts were counted with other content")
+    if whole["columns"] is not None:
+        columns = []
+        for n, content_ in enumerate((helpers.real_content(),
+                                      helpers.real_content("loud"))):
+            survey = Survey(content_, ())
+            for part in parts:
+                survey.add(part["columns"][n])
+            columns.append(list(_column(content_, survey)))
+        for i, (name, figure) in enumerate(columns[0]):
+            other = columns[1][i][1] if i < len(columns[1]) else ""
+            yield "%-24s %-22s %s" % (name, figure, other)
+    for name, figure in _descent(content, whole["descent"]):
+        yield "%-24s %s" % (name, figure)
+
+
+def main(arguments=None):
     parser = argparse.ArgumentParser(prog="python3 -m histgen.tests.survey")
     parser.add_argument("seeds", nargs="?", type=int, default=200)
     parser.add_argument("--check", action="store_true",
@@ -425,19 +640,51 @@ def main():
                         help="only the figures about descent")
     parser.add_argument("--data", metavar="DIR", default=helpers.REAL,
                         help="other content files, for --descent")
-    args = parser.parse_args()
+    parser.add_argument("--jobs", type=int, default=1, metavar="N",
+                        help="split the seeds among so many processes")
+    parser.add_argument("--range", metavar="A:B",
+                        help="count only seeds A to B-1 of the survey, and "
+                        "write the counts to --out")
+    parser.add_argument("--out", metavar="FILE")
+    parser.add_argument("--merge", nargs="+", metavar="FILE",
+                        help="print the figures of these parts together")
+    args = parser.parse_args(arguments)
+    if args.seeds < 1 or args.jobs < 1:
+        parser.error("seeds and --jobs are at least 1")
+    if (args.range is None) != (args.out is None):
+        parser.error("--range and --out go together")
+    if args.check and (args.range or args.merge):
+        parser.error("--check can only be split with --jobs")
     if args.check:
-        print("%d seeds, %d with faults" % (args.seeds, check_seeds(
-            helpers.real_content(), range(args.seeds))))
+        print("%d seeds, %d with faults" % (args.seeds, sum(side_by_side(
+            _check, ranges(args.seeds, args.jobs)))))
         return
-    if not args.descent:
-        with_loud = list(_column(helpers.real_content(), args.seeds))
-        quiet = list(_column(helpers.real_content("loud"), args.seeds))
-        for i, (name, figure) in enumerate(with_loud):
-            other = quiet[i][1] if i < len(quiet) else ""
-            print("%-24s %-22s %s" % (name, figure, other))
-    for name, figure in _descent(content_module.load(args.data), args.seeds):
-        print("%-24s %s" % (name, figure))
+    content = content_module.load(args.data)
+    if args.merge:
+        parts = []
+        for name in args.merge:
+            with open(name, encoding="utf-8") as f:
+                parts.append(json.load(f))
+    else:
+        cuts = ranges(args.seeds, args.jobs)
+        if args.range:
+            low, colon, high = args.range.partition(":")
+            if not (colon and low.isdigit() and high.isdigit()
+                    and int(low) < int(high) <= args.seeds):
+                parser.error("--range is A:B, within the seeds")
+            cuts = [(int(low), int(high))]
+        parts = side_by_side(_count, [
+            (args.data, args.seeds, low, high, not args.descent)
+            for low, high in cuts])
+    if args.range:
+        with open(args.out, "w", encoding="utf-8") as f:
+            json.dump(parts[0], f, sort_keys=True)
+        return
+    try:
+        for line in figures(content, parts):
+            print(line)
+    except ValueError as error:
+        sys.exit("survey: %s" % error)
 
 
 if __name__ == "__main__":

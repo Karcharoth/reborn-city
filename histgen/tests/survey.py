@@ -13,6 +13,11 @@ They have two marks, which are judged over 1,000 seeds:
                 shades in the 15 cities of a history, and at most 3% of
                 neighbours alike in all three.
 
+A plain reader knows no weights. Of the candidates that the old heart leaves
+open, this one takes the city that the most lines about what is the same
+underfoot fit, which should be right in at least 70% of cases, or the city
+with the most facts in common.
+
 Last comes how often each reason is told in one history: none should average
 over 2.5, or come over 6 times in more than 1% of histories.
 
@@ -239,10 +244,11 @@ def _column(content, survey):
             yield "  %s" % option.id, "%.1f%%" % survey.percent(
                 trait, option.id)
     total = sum(survey.oddities.values())
-    for what, counts in (("trait", survey.odd_traits),
-                         ("oddity", survey.oddities)):
+    for what, counts, names in (
+            ("trait", survey.odd_traits, [t.name for t in content.odd]),
+            ("oddity", survey.oddities, content.oddities)):
         yield "anomalies, by " + what, str(total)
-        for name in sorted(counts):
+        for name in sorted(names):
             yield "  " + name, "%.1f%%" % (100.0 * counts[name] / total)
     clauses = [c for c in list(content.clauses) + list(content.oddities)
                if c not in survey.clauses]
@@ -255,6 +261,26 @@ def _column(content, survey):
             100.0 * count / survey.cities, pair)
         yield "neighbours loud alike", "%.1f%%" % (
             100.0 * survey.same_loud / (survey.cities - survey.histories))
+
+
+def _side_by_side(one, other):
+    """Lines with two columns of figures. A name that is indented belongs to
+    the last one that is not, and the figures are paired by both."""
+    def named(column):
+        rows, head = {}, ""
+        for name, figure in column:
+            head = head if name.startswith(" ") else name
+            rows[head, name] = figure
+        return rows
+
+    first, second = named(one), named(other)
+    for (head, name), figure in first.items():
+        beside = second.get((head, name), "")
+        if name == "never a reason":        # lists, too long for a column
+            yield "%-24s %s" % (name, figure)
+            yield "%-24s %s" % ("  with no root loud", beside)
+        else:
+            yield "%-24s %-22s %s" % (name, figure, beside)
 
 
 # Descent
@@ -323,6 +349,60 @@ def _odds_over(content, below, records):
     own = "city/%d/" % city
     return [chance for key, chance in chances.items()
             if key not in (own + "name", own + "late")]
+
+
+def _with_the_same_fall(cities, i, city):
+    """The city below one of history i, as facts, and then those at the same
+    depth in the next histories that fell to the same thing, up to three."""
+    below = [facts_of(cities[i][city - 1])]
+    for j in range(1, len(cities)):
+        other = facts_of(cities[(i + j) % len(cities)][city - 1])
+        if other["kind"] == below[0]["kind"]:
+            below.append(other)
+        if len(below) == 3:
+            break
+    return below
+
+
+def plain_line_up(content, cities, some):
+    """Counter for a reader who knows no weights, over cities 4 to 14: how
+    many line-ups there are, and in how many the old heart leaves more than
+    one candidate. Of those, in sixths, how often the city below is found by
+    the lines that say what is the same; by the facts in common; by guessing.
+    """
+    traits = [t for t in content.things["city"].traits
+              if t.same or any(o.same for o in t.options)]
+    count = Counter()
+
+    def pick(name, below, score):
+        best = max(map(score, below))
+        top = [score(facts) == best for facts in below]
+        count["plain " + name] += 6 * top[0] // sum(top)
+
+    for i in some:
+        for city in range(4, MAX_CITIES):
+            facts = facts_of(cities[i][city])
+            below = _with_the_same_fall(cities, i, city)
+            if len(below) < 3:
+                continue
+            count["plain all"] += 1
+            below = [b for b in below if b.get("heart")
+                     == below[0].get("heart")]
+            if len(below) == 1:
+                continue
+            count["plain open"] += 1
+            lines = [t.name for t in traits
+                     if t.same_for(facts.get(t.name, ""))
+                     and facts[t.name] == below[0].get(t.name)]
+            shown = {k: v for k, v in _counted(facts).items() if k == "size"
+                     or k not in OF_DESCENT + ("kind",)}
+            count["plain some line"] += bool(lines)
+            pick("lines", below, lambda b: sum(
+                b.get(k) == facts[k] for k in lines))
+            pick("facts", below, lambda b: sum(
+                b.get(k) == v for k, v in shown.items()))
+            pick("guess", below, lambda b: 0)
+    return count
 
 
 def line_up(content, cities, some=None):
@@ -419,6 +499,9 @@ def told(records):
 # What somebody walking in meets first.
 FIRST_SIGHT = ("heart", "streets", "shades")
 OFTEN = 6               # a reason told more often than this wears out
+# What each kind of settler may keep, besides the heart.
+KEPT = ("burial", "craft", "money")
+SETTLERS = ("returned", "neighbours", "newcomers", "conquerors")
 
 
 def descent_counts(content, seeds, some, line_ups=True):
@@ -433,6 +516,7 @@ def descent_counts(content, seeds, some, line_ups=True):
         cities = whole[seed]
         values = [facts_of(cities[n]) for n in range(1, MAX_CITIES + 1)]
         _count_history(count, cities, values)
+    count.update(plain_line_up(content, whole, some))
     return count
 
 
@@ -473,6 +557,23 @@ def _count_history(count, cities, values):
         if a["heart"] == b["heart"]:
             count["same heart"] += 1
             count["same heart kept"] += b["old-heart"] == "kept"
+    for a, b in pairs[1:]:      # cities 3 to 15 and what lies below each
+        for name in KEPT:
+            if name in a and name in b and "settlers" in b:
+                key = "%s %s" % (name, b["settlers"])
+                count["both " + key] += 1
+                count["kept " + key] += a[name] == b[name]
+    for a, b in pairs[3:]:      # cities 4 to 15
+        count["late pairs"] += 1
+        prize = "prize" in a and a["prize"] == b.get("prize")
+        count["same prize"] += prize
+        count["same place and prize"] += prize and a["heart"] == b["heart"]
+        count["same lesson"] += ("lesson" in a
+                                 and a["lesson"] == b.get("lesson"))
+    for facts in values:
+        if facts.get("lesson") == "sealed-store" and "prize" in facts:
+            count["sealed stores"] += 1
+            count["sealed stores, grain"] += facts["prize"] == "grain"
     odd = [split_reason(r.why[0])[0] for records in cities.values()
            for r in records if r.how == "anomaly"]
     count["repeats"] += len(odd) - len(set(odd))
@@ -527,6 +628,27 @@ def _descent(content, count):
                                           count["after " + who])
         yield "kept, if the same heart", share(count["same heart kept"],
                                                count["same heart"])
+        yield "kept from the city below", " ".join(SETTLERS)
+        for name in KEPT:
+            yield "  " + name, " ".join(share(
+                count["kept %s %s" % (name, who)],
+                count["both %s %s" % (name, who)]) for who in SETTLERS)
+        yield "neighbours, same lesson", share(count["same lesson"],
+                                               count["late pairs"])
+    if count["exists prize"]:
+        yield "neighbours, same prize", share(count["same prize"],
+                                              count["late pairs"])
+        yield "  and the same heart", share(count["same place and prize"],
+                                            count["late pairs"])
+        yield "grain, if a sealed store", share(count["sealed stores, grain"],
+                                                count["sealed stores"])
+    open_ = count["plain open"]
+    yield "plain reader", "%s of line-ups open" % share(open_,
+                                                        count["plain all"])
+    for what, name in (("same lines", "lines"), ("shared facts", "facts"),
+                       ("guessing", "guess")):
+        yield "  by " + what, share(count["plain " + name], 6 * open_)
+    yield "  any same line", share(count["plain some line"], open_)
     for thing in content.things.values():
         for trait in thing.traits:
             number = count["exists " + trait.name]
@@ -626,9 +748,7 @@ def figures(content, parts):
             for part in parts:
                 survey.add(part["columns"][n])
             columns.append(list(_column(content_, survey)))
-        for i, (name, figure) in enumerate(columns[0]):
-            other = columns[1][i][1] if i < len(columns[1]) else ""
-            yield "%-24s %-22s %s" % (name, figure, other)
+        yield from _side_by_side(*columns)
     for name, figure in _descent(content, whole["descent"]):
         yield "%-24s %s" % (name, figure)
 

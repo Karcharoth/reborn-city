@@ -5,7 +5,7 @@ import os
 import tempfile
 import unittest
 
-from histgen.tests import survey
+from histgen.tests import helpers, survey
 
 SEEDS = 12
 
@@ -37,6 +37,22 @@ class Parts(unittest.TestCase):
 
     def test_processes_give_the_figures_of_one_run(self):
         self.assertEqual(printed(SEEDS, "--jobs", 2), self.whole)
+
+    def test_each_figure_stands_beside_its_name(self):
+        """An oddity that is missing from one column moves nothing."""
+        lines = self.whole.split("\n")
+        quiet = helpers.real_content("loud")
+        counted = [survey.Survey(content, range(SEEDS)) for content in (
+            helpers.real_content(), quiet)]
+        self.assertNotEqual(set(counted[0].oddities),
+                            set(counted[1].oddities))
+        lines = lines[lines.index("%-24s %-22s %d" % (
+            "anomalies, by oddity", 15 * SEEDS, 15 * SEEDS)) + 1:]
+        for line, name in zip(lines, sorted(quiet.oddities)):
+            self.assertEqual(line.split(), [name] + [
+                "%.1f%%" % (100 * c.oddities[name] / (15 * SEEDS))
+                for c in counted])
+        self.assertTrue(lines[len(quiet.oddities)].startswith("never"))
 
     def test_parts_that_are_no_whole(self):
         for files in (self.files[:2], self.files[1:],

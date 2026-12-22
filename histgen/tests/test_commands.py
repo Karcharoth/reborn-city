@@ -266,10 +266,11 @@ class Chronicle(unittest.TestCase):
             "the tops of old walls show through the floors. It lived on "
             "barley. A stepped tower of brick over the roofs, with smoke at "
             "the top. Anyone might climb the tower who had washed first. "
-            "Silver is kept there, bowl inside bowl, and somebody counts the "
-            "bowls at dusk. A long sloped quay with mooring stones, whatever "
-            "the water has done since. It is older than anything round it, "
-            "and is in use, though it was plainly built for something else. "
+            "Up in the temple's tower, silver is kept bowl inside bowl, and "
+            "somebody counts the bowls at dusk. A long sloped quay with "
+            "mooring stones, whatever the water has done since. That is the "
+            "old city's heart, and it is in use, though it was plainly built "
+            "for something else. "
             "The first families buried their dead in the old heart. It was "
             "sacked."))
 

@@ -19,6 +19,8 @@ Whatever is made must be there to be noticed. 'seen' lines say how, for a trait
 or for one option of it. A main fact needs three ways, one of them a matter of
 what the player does; a trait marked 'minor' is a detail of another. A 'same'
 line shows, in the ground, that the city before had the very same option.
+Under the options of the heart, 'ruin' says what the next city has of it, and
+'inside' where in it things are kept, as the opening of a sentence.
 
 The data cannot say everything. Outside, below, lists what the calling code
 decides instead.
@@ -44,7 +46,7 @@ OPERATORS = ("=", "!=", "<=", ">=")
 EXISTS = ("absent", "present")      # operators without a right side
 SEEN = ("look", "play")
 WAYS = 3                # how many ways there must be to notice a main fact
-HEART = "heart"         # the trait of a city whose options leave ruins
+HEART = "heart"         # the trait of a city with 'ruin' and 'inside' lines
 LOUD = "loud"           # the trait of a city that names its loud roots
 QUIET = "none"          # its option that names no root
 
@@ -76,6 +78,7 @@ class Option:
     free: bool = False      # stays in the draw without a clause
     seen: str = ""          # what shows this option and no other
     ruin: str = ""          # what the next city has of it
+    inside: str = ""        # where in it things are kept; opens a sentence
     same: str = ""          # what shows that the city before had it too
 
 
@@ -363,6 +366,7 @@ class _Loader:
             "oddity": (self.line_oddity, 3, 3),
             "repeats": (self.line_repeats, 2, 2),
             "seen": (self.line_seen, 2, 2), "ruin": (self.line_ruin, 1, 1),
+            "inside": (self.line_inside, 1, 1),
             "same": (self.line_same, 2, 2),
             "when": (self.line_when, 2, 3),
             "option": (self.line_option, 2, 2),
@@ -373,7 +377,7 @@ class _Loader:
         if handler is None:
             self.fail("unknown line '%s'" % name)
         function, low, high = handler
-        if name in ("text", "seen", "ruin", "same"):
+        if name in ("text", "seen", "ruin", "inside", "same"):
             fields = rest.split(":", high - 1)
         else:
             fields = rest.split(":")
@@ -507,13 +511,19 @@ class _Loader:
         self.last.seen = text
 
     def line_ruin(self, text):
+        self.of_heart("ruin", text)
+
+    def line_inside(self, text):
+        self.of_heart("inside", text)
+
+    def of_heart(self, what, text):
         trait = self.need_trait()
         if (not isinstance(self.last, Option) or trait.kind != "city"
                 or trait.name != HEART):
-            self.fail("'ruin' belongs under an option of '%s'" % HEART)
-        if self.last.ruin:
-            self.fail("'ruin' is given twice for '%s'" % self.last.id)
-        self.last.ruin = text
+            self.fail("'%s' belongs under an option of '%s'" % (what, HEART))
+        if getattr(self.last, what):
+            self.fail("'%s' is given twice for '%s'" % (what, self.last.id))
+        setattr(self.last, what, text)
 
     def line_same(self, how, text):
         trait = self.need_trait()
@@ -926,7 +936,7 @@ class _Loader:
         one more, since together they tell the options apart.
         """
         where = trait.where
-        for what in ("seen", "ruin"):
+        for what in ("seen", "ruin", "inside"):
             missing = [o for o in trait.options if not getattr(o, what)]
             if missing and len(missing) < len(trait.options):
                 self.fail("the option '%s' has no '%s', and others have"
@@ -1051,7 +1061,7 @@ def _split_lines(text):
         name, _, rest = line.partition(":")
         if name == "text":
             texts.append("%s:%s\n" % (last, line))
-        elif name in ("seen", "ruin", "same"):
+        elif name in ("seen", "ruin", "inside", "same"):
             texts.append("%s%s:%s\n" % (trait, option, line))
         else:
             rules.append(line + "\n")

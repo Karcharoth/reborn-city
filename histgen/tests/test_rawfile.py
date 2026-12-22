@@ -122,6 +122,7 @@ class RawFile(unittest.TestCase):
                      "same:look:Older ropes.\n"
                      "trait:heart:city:sym\nroot:yes\nseen:look:Streets.\n"
                      "seen:play:Crowds.\noption:well:1\nruin:A ring.\n"
+                     "inside:In it,\n"
                      "seen:look:Jars.\n")
         content = folder.load()
         self.assertEqual(content.rules, "%016x" % _fnv1a(
@@ -133,7 +134,8 @@ class RawFile(unittest.TestCase):
             b"water/wells:seen:look:Ropes.\nwells:text:It had wells.\n"
             b"water/wells:same:look:Older ropes.\n"
             b"heart:seen:look:Streets.\nheart:seen:play:Crowds.\n"
-            b"heart/well:ruin:A ring.\nheart/well:seen:look:Jars.\n"))
+            b"heart/well:ruin:A ring.\nheart/well:inside:In it,\n"
+            b"heart/well:seen:look:Jars.\n"))
 
     def test_another_generator_is_refused(self):
         other = self.data.replace(b'"code":%d,' % CODE, b'"code":%d,'

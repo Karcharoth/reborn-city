@@ -116,8 +116,7 @@ def chronicle(history, content):
 
 
 def _heart_first(content, records, city):
-    """The records, with what lies in the heart straight after the heart, so
-    that "there" in those lines means the heart."""
+    """The records, with what lies in the heart straight after the heart."""
     own = "city/%d/" % city
     inside = []
     for record in records:
@@ -148,10 +147,15 @@ def _seen_in(content, records, facts, city):
             continue
         line = (trait.option_for(record.value).seen
                 or _sentence(content, record))
+        if record.key == "city/%d/%s" % (city, PRIZE):
+            # Its options end the sentence that the heart's 'inside' opens.
+            heart = facts["city/%d/%s" % (city, HEART)]
+            line = "%s %s" % (content.locate(heart.key).trait.option_for(
+                heart.value).inside, line)
         before = facts.get("city/%d/%s" % (city - 1, HEART))
         last = facts.get("city/%d/%s" % (city - 1, trait.name))
         if record.key == "city/%d/%s" % (city, OLD_HEART) and before:
-            # Its options speak of "it", so say first what is left of it.
+            # Its options say "that", so say first what is left of it.
             lines += [content.locate(before.key).trait.option_for(
                 before.value).ruin, line]
         else:

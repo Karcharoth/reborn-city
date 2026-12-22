@@ -430,6 +430,45 @@ class RealContent(unittest.TestCase):
             for sentence in reasons + hidden:
                 self.assertNotIn(sentence, text)
 
+    # A word for each kind of heart that a line has to use to name the place.
+    PLACES = {"tower": "tower", "palace": "palace", "market": "market",
+              "landing": "quay", "granary": "granary", "fold": "pens",
+              "well": "well", "tombs": "tombs"}
+
+    def test_the_line_of_the_prize_says_where_it_lies(self):
+        """In one sentence with the prize, and it names no other heart."""
+        hearts = self.content.trait("city", "heart").options
+        prizes = self.content.trait("city", "prize").options
+        self.assertEqual([h.id for h in hearts], list(self.PLACES))
+        due = {}
+        for heart in hearts:
+            self.assertRegex(heart.inside, "^[A-Z].*[a-z],$")
+            words = heart.inside.strip(",").split(" ")
+            self.assertEqual([h for h, word in self.PLACES.items()
+                              if word in words or word + "'s" in words],
+                             [heart.id])
+            for prize in prizes:
+                self.assertRegex(prize.seen, r"^[a-z][^.]*\.$")
+                self.assertNotIn(" there ", prize.seen)
+                due[heart.id, prize.id] = heart.inside + " " + prize.seen
+        found = set()
+        for seed, history in enumerate(self.histories):
+            shown = " ".join(seen(history, self.content).split()).split(
+                "City ")[1:]
+            for city, facts in self.cities[seed].items():
+                pair = facts["heart"], facts.get("prize")
+                found.add(pair)
+                self.assertEqual([p for p, line in due.items()
+                                  if line in shown[city - 1]],
+                                 [pair] if pair[1] else [], (seed, city))
+        self.assertLessEqual({(heart, "grain") for heart in self.PLACES},
+                             found)
+
+    def test_what_became_of_the_old_heart_says_what_it_speaks_of(self):
+        for option in self.content.trait("city", "old-heart").options:
+            self.assertTrue(option.seen.startswith(
+                "That is the old city's heart"), option.id)
+
     def test_what_is_the_same_underfoot(self):
         """A line that says so is there if, and only if, a city has what the
         city before it had."""

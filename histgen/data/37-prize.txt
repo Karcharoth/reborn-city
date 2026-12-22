@@ -1,32 +1,36 @@
 # The best thing to steal in the city. It lies in the city's heart.
+#
+# The 'seen' line of an option is the end of a sentence. It is printed after the
+# 'inside' line of the heart, with a space between: "In the house beside the
+# well," and then "silver is kept bowl inside bowl, ...". So each must fit all.
 
 trait:prize:city:sym
 when:size:!=:village
 seen:play:What the best loot of the layer is; it lies in the city's heart, and nowhere else.
 seen:look:What there is at the heart of the city that people keep an eye on.
 option:silver:1
-seen:look:Silver is kept there, bowl inside bowl, and somebody counts the bowls at dusk.
+seen:look:silver is kept bowl inside bowl, and somebody counts the bowls at dusk.
 text:The best of what it had was silver.
 option:bronze:1
-seen:look:Good bronze is laid up there, oiled, with every blade facing the same way.
+seen:look:good bronze is laid up, oiled, with every blade facing the same way.
 text:The best of what it had was bronze.
 option:cloth:1
-seen:look:Bales of dyed cloth are kept there, and a loose thread would pay for supper.
+seen:look:bales of dyed cloth are stacked, and a loose thread would pay for supper.
 text:The best of what it had was cloth.
 option:oil:1
-seen:look:Small stoppered jars stand there in sand, and the air is sweet with what is in them.
+seen:look:small stoppered jars stand in sand, and the air is sweet with what is in them.
 text:The best of what it had was scented oil.
 option:grain:1
-seen:look:Sound seed corn is kept there, sack on sack, and people look at the door as they go by.
+seen:look:sound seed corn is kept, sack on sack, and nobody passes the door without a look at it.
 text:The best of what it had was grain.
 option:pledges:1
-seen:look:Rings, knives and good cloaks lie there in pledge, each with its owner's knot of string.
+seen:look:rings, knives and good cloaks lie in pledge, each with its owner's knot of string.
 text:The best of what it had was what people had left in pledge.
 option:beads:1
-seen:look:Blue and red beads are kept there by the string, and no two strings are alike.
+seen:look:blue and red beads are kept by the string, and no two strings are alike.
 text:The best of what it had was beads.
 option:relics:1
-seen:look:Things out of the old city stand there in a row, and people touch them for luck.
+seen:look:things out of the old city stand in a row, and whoever goes in touches them for luck.
 text:The best of what it had had come out of the old city.
 clause:left-for-the-god:silver:6
 if:heart:=:tower

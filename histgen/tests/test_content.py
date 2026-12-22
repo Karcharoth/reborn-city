@@ -398,6 +398,21 @@ class RefusedSeen(Loading):
                                      bricks="ruin:A heap.\n" * 2),
                           "given twice", 7)
 
+    def test_where_things_are_kept(self):
+        head = (self.LOOK, self.MORE, self.PLAY)
+        lines = {"bricks": "inside:Under it,\n", "stones": "inside:In it,\n"}
+        content = self.load(BASE + self.trait(*head, name="heart", **lines))
+        self.assertEqual([o.inside for o in content.trait(
+            "city", "heart").options], ["Under it,", "In it,"])
+        self.refuse_after(self.trait(*head, **lines),
+                          "'inside' belongs under an option of 'heart'", 6)
+        self.refuse_after(self.trait(*head, name="heart",
+                                     stones="inside:In it,\n"),
+                          "'brick' has no 'inside', and others have", 5)
+        self.refuse_after(self.trait(*head, name="heart",
+                                     bricks="inside:In it,\n" * 2),
+                          "'inside' is given twice", 7)
+
     def test_what_is_the_same_as_in_the_city_before(self):
         head = (self.LOOK, self.MORE, self.PLAY)
         same = "same:look:Old bricks.\n"

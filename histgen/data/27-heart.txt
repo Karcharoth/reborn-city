@@ -6,6 +6,9 @@
 # from elsewhere, no palace without a king, and no tower, palace, market or
 # street of tombs in a village. Nor are there tombs in the middle where the
 # dead are given little thought.
+#
+# 'inside' says where in it the city's prize lies. It opens a sentence that the
+# line of the prize ends, in 37-prize.txt.
 
 trait:heart:city:sym
 may-be-odd:yes
@@ -14,34 +17,42 @@ seen:look:What can be seen or heard from most of the streets.
 option:tower:2
 seen:look:A stepped tower of brick over the roofs, with smoke at the top.
 ruin:A square hill of brick, too regular to be a hill, with a stair up one side.
+inside:Up in the temple's tower,
 text:It was laid out round the temple's tower.
 option:palace:2
 seen:look:One long wall without windows, and one door wide enough for a chariot.
 ruin:Courts opening out of courts, and a bench along every wall for people kept waiting.
+inside:Inside the king's palace,
 text:It was laid out round the king's palace.
 option:market:2
 seen:look:Awnings, rows of scales, and a hum that carries four streets.
 ruin:A wide paving full of post-holes, with a lost weight in every other crack.
+inside:In a house in the middle of the market,
 text:It was laid out round its market.
 option:landing:2
 seen:look:Masts or bundled prows above the roofs, and a street that ends in water.
 ruin:A long sloped quay with mooring stones, whatever the water has done since.
+inside:In the vaults under the quay,
 text:It was laid out round its landing.
 option:granary:2
 seen:look:A row of great round stores like beehives, and a wide floor swept bare.
 ruin:Round brick floors side by side, each as wide as a house.
+inside:In one of the granary's round stores,
 text:It was laid out round its granary.
 option:fold:2
 seen:look:Dust over the roofs, and bleating from dusk until dawn.
 ruin:Low walls in long rows, with black earth deep between them.
+inside:In a shed among the animal pens,
 text:It was laid out round the pens for its animals.
 option:well:2
 seen:look:A row of jars, and women's voices from the early morning.
 ruin:A stone ring cut by ropes, and paving worn hollow all the way round it.
+inside:In the house beside the well,
 text:It was laid out round a well of sweet water.
 option:tombs:2
 seen:look:A street of small doors with cups beside them, better kept than the houses.
 ruin:A street of small doors that nobody could stand up in.
+inside:In with the dead, in the street of tombs,
 text:It was laid out round the tombs, where its dead lay.
 clause:raised-each-year:tower:8
 if:ruler:=:temple
@@ -175,22 +186,24 @@ if:livelihood:!=:herds
 if:size:!=:village
 text:They had always camped in a ring with their animals in the middle, and they built the way they had camped.
 
+# These lines follow the 'ruin' line of the old city's heart: "that" is the ruin.
+
 trait:old-heart:city:sym
 may-be-odd:yes
 when:prev:present
 seen:play:What sort of ground lies over the older city: guarded, dug open, empty, or full of somebody's work.
 seen:look:The one part of the city that is plainly older than the rest.
 option:kept:2
-seen:look:It is roofed and swept, and everything round it is newer.
+seen:look:That is the old city's heart, roofed and swept, and everything round it is newer.
 text:The heart of the old city was kept in use.
 option:quarried:2
-seen:look:It is older than the houses, and has been cut into like a loaf to build them.
+seen:look:That is the old city's heart, and it has been cut into like a loaf to build the houses.
 text:The heart of the old city was broken up for building.
 option:shunned:2
-seen:look:It is older than the streets, which bend round it, and no door faces it.
+seen:look:That is the old city's heart. The streets bend round it, and no door faces it.
 text:The heart of the old city was left alone.
 option:turned:2
-seen:look:It is older than anything round it, and is in use, though it was plainly built for something else.
+seen:look:That is the old city's heart, and it is in use, though it was plainly built for something else.
 text:The heart of the old city was put to another use.
 clause:same-need:kept:12
 if:heart:=:@prev>heart

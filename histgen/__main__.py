@@ -8,7 +8,7 @@ import sys
 
 from histgen import rawfile
 from histgen.check import check, require_sound
-from histgen.chronicle import chronicle
+from histgen.chronicle import chronicle, seen
 from histgen.content import ContentError, load
 from histgen.generate import generate
 from histgen.model import MAX_CITIES, HistoryError, is_number
@@ -59,6 +59,9 @@ def _parser():
                      help="show sealed faults; not for the owner's eyes")
     sub = command("chronicle", "tell a history in sentences")
     sub.add_argument("file")
+    sub.add_argument("--seen", action="store_true",
+                     help="only what can be seen there, without names, dates "
+                     "or reasons")
     sub = command("why", "explain one fact")
     sub.add_argument("file")
     sub.add_argument("key")
@@ -125,7 +128,7 @@ def main(argv=None):
         _warn(history, content)
         require_sound(history, content)
         if args.command == "chronicle":
-            text = chronicle(history, content)
+            text = (seen if args.seen else chronicle)(history, content)
         else:
             text = why(history, content, args.key, args.depth, args.odds)
         sys.stdout.write(text)

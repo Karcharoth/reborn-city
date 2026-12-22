@@ -1,13 +1,16 @@
 """The bare chronicle: every city's facts in plain sentences, oldest first.
 
-It reads only the open records and the content files.
+It reads only the open records and the content files. chronicle() tells what
+is true and why; seen() tells only what somebody walking about would see.
 """
 import textwrap
 
+from histgen.content import HEART
 from histgen.model import HistoryError, split_reason
 
 WIDTH = 78
 IN_HEADING = ("name", "late", "founded", "fell")
+OLD_HEART = "old-heart"     # what became of the heart of the city before
 
 
 def _year(text):
@@ -105,4 +108,43 @@ def chronicle(history, content):
         body = [textwrap.fill(" ".join(line), WIDTH, break_on_hyphens=False)
                 for line in lines if line]
         cities.append("\n".join([heading, ""] + body) + "\n")
+    return "\n\n".join(cities)
+
+
+def _seen_in(content, records, facts, city):
+    """What shows each fact of a city that is no placeholder, and its fall."""
+    lines = []
+    for record in records:
+        trait = content.locate(record.key).trait
+        falls = record.key == "city/%d/fall/kind" % city
+        if (trait is None or trait.fixed or trait is content.loud
+                or trait.stub and not falls):
+            continue
+        line = (trait.option_for(record.value).seen
+                or _sentence(content, record))
+        before = facts.get("city/%d/%s" % (city - 1, HEART))
+        if record.key == "city/%d/%s" % (city, OLD_HEART) and before:
+            # Its options speak of "it", so say first what that is; and then
+            # what is left of it.
+            lines += [text for how, text in trait.seen if how == "look"]
+            lines += [line, content.locate(before.key).trait.option_for(
+                before.value).ruin]
+        else:
+            lines.append(line)
+    return lines
+
+
+def seen(history, content):
+    """What can be seen in each city, oldest first, as text.
+
+    There are no names, dates, layers or reasons in it, nothing says which
+    fact is loud or odd, and placeholders are left out, except for the fall.
+    """
+    facts = {r.key: r for r in history.records if r.what == "fact"}
+    cities = []
+    for city in range(1, history.cities + 1):
+        lines = _seen_in(content, [r for r in history.records
+                                   if r.city == city], facts, city)
+        cities.append("City %d\n\n%s\n" % (city, textwrap.fill(
+            " ".join(line for line in lines if line), WIDTH, break_on_hyphens=False)))
     return "\n\n".join(cities)

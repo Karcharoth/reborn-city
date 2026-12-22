@@ -15,6 +15,10 @@ that rest on those count for more. A trait marked 'may-be-odd' has oddities,
 which are clauses for the one fact in each city that goes against its pattern,
 and for each option a 'usual' sentence, told when that was to be expected.
 
+Whatever is made must be there to be noticed. 'seen' lines say how, for a trait
+or for one option of it. A main fact needs three ways, one of them a matter of
+what the player does; a trait marked 'minor' is a detail of another.
+
 The data cannot say everything. Outside, below, lists what the calling code
 decides instead.
 """
@@ -36,7 +40,10 @@ SURE = 100
 MIN_WORDS = 8
 STARTS = ("own", "city", "prev", "world", "it")
 OPERATORS = ("=", "!=", "<=", ">=")
+EXISTS = ("absent", "present")      # operators without a right side
 SEEN = ("look", "play")
+WAYS = 3                # how many ways there must be to notice a main fact
+HEART = "heart"         # the trait of a city whose options leave ruins
 LOUD = "loud"           # the trait of a city that names its loud roots
 QUIET = "none"          # its option that names no root
 
@@ -66,6 +73,8 @@ class Option:
     low: int = None
     high: int = None
     free: bool = False      # stays in the draw without a clause
+    seen: str = ""          # what shows this option and no other
+    ruin: str = ""          # what the next city has of it
 
 
 @dataclass
@@ -91,7 +100,7 @@ class Path:
 @dataclass
 class Condition:
     path: Path
-    op: str                 # one of OPERATORS, or "absent"
+    op: str                 # one of OPERATORS or of EXISTS
     literal: str = ""
     other: Path = None
     where: tuple = None
@@ -133,6 +142,7 @@ class Trait:
     fixed: bool = False
     chance: bool = False
     stub: bool = False
+    minor: bool = False     # a detail of another fact
     low: int = 1            # how many facts of this trait
     high: int = 1
     repeats: bool = False
@@ -202,8 +212,8 @@ class Content:
     clauses id -> (Thing or Trait, Clause)
     oddities id -> (Trait, Oddity); no clause has the same id
     loud    the trait that names a city's loud roots, or None
-    odd     the traits that may be odd, in order
-    odd_after   the trait after which each city's anomaly is decided, or None
+    odd     the traits that may be odd, in order. The last is the anchor: it
+            takes the anomaly if none before it did
     """
 
     def __init__(self, outside):
@@ -214,7 +224,6 @@ class Content:
         self.oddities = {}
         self.loud = None
         self.odd = []
-        self.odd_after = None
         self.rules = ""
         self.texts = ""
 
@@ -237,12 +246,13 @@ class Content:
     def made_louder(self, owner, clause, keys, loud):
         """Those of a reason's keys that are loud, if that counts for it.
 
-        loud is what loud_keys() gave for the city being decided about. Roots
-        are decided before anything is loud, and an oddity is no part of the
-        pattern that loudness makes.
+        loud is what loud_keys() gave for the city being decided about. The
+        roots, and all else that comes before the loud trait, are decided
+        before anything is loud, and an oddity is no part of the pattern that
+        loudness makes.
         """
-        if (clause.sure or isinstance(clause, Oddity) or owner is self.loud
-                or isinstance(owner, Trait) and owner.root):
+        if (clause.sure or isinstance(clause, Oddity) or self.loud is None
+                or owner.position <= self.loud.position):
             return []
         return [key for key in loud if key in keys]
 
@@ -339,12 +349,13 @@ class _Loader:
             "trait": (self.line_trait, 3, 4),
             "root": (self.line_flag, 1, 1), "fixed": (self.line_flag, 1, 1),
             "chance": (self.line_flag, 1, 1), "stub": (self.line_flag, 1, 1),
-            "single": (self.line_flag, 1, 1),
+            "single": (self.line_flag, 1, 1), "minor": (self.line_flag, 1, 1),
             "may-be-odd": (self.line_flag, 1, 1),
             "usual": (self.line_usual, 1, 1),
             "oddity": (self.line_oddity, 3, 3),
             "repeats": (self.line_repeats, 2, 2),
-            "seen": (self.line_seen, 2, 2), "when": (self.line_when, 2, 3),
+            "seen": (self.line_seen, 2, 2), "ruin": (self.line_ruin, 1, 1),
+            "when": (self.line_when, 2, 3),
             "option": (self.line_option, 2, 2),
             "range": (self.line_range, 2, 2),
             "clause": (self.line_clause, 3, 3), "if": (self.line_if, 2, 3),
@@ -353,7 +364,7 @@ class _Loader:
         if handler is None:
             self.fail("unknown line '%s'" % name)
         function, low, high = handler
-        if name in ("text", "seen"):
+        if name in ("text", "seen", "ruin"):
             fields = rest.split(":", high - 1)
         else:
             fields = rest.split(":")
@@ -475,7 +486,25 @@ class _Loader:
         trait = self.need_trait()
         if how not in SEEN:
             self.fail("'seen' needs 'look' or 'play'")
-        trait.seen.append((how, text))
+        if self.last is None:
+            trait.seen.append((how, text))
+            return
+        if not isinstance(self.last, Option):
+            self.fail("'seen' belongs under a trait or an option")
+        if how != "look":
+            self.fail("an option can only have 'seen:look'")
+        if self.last.seen:
+            self.fail("'seen' is given twice for '%s'" % self.last.id)
+        self.last.seen = text
+
+    def line_ruin(self, text):
+        trait = self.need_trait()
+        if (not isinstance(self.last, Option) or trait.kind != "city"
+                or trait.name != HEART):
+            self.fail("'ruin' belongs under an option of '%s'" % HEART)
+        if self.last.ruin:
+            self.fail("'ruin' is given twice for '%s'" % self.last.id)
+        self.last.ruin = text
 
     def line_when(self, *fields):
         trait = self.need_trait()
@@ -584,12 +613,12 @@ class _Loader:
 
     def condition(self, owner, clause, fields):
         path = self.path(owner, clause, fields[0])
-        if fields[1] == "absent":
+        if fields[1] in EXISTS:
             if len(fields) != 2:
-                self.fail("'absent' has no right side")
+                self.fail("'%s' has no right side" % fields[1])
             if path.many or (path.trait is None and path.group >= 0):
-                self.fail("'absent' cannot be asked of '*'")
-            return Condition(path, "absent", where=self.where)
+                self.fail("'%s' cannot be asked of '*'" % fields[1])
+            return Condition(path, fields[1], where=self.where)
         if fields[1] not in OPERATORS:
             self.fail("unknown operator '%s'" % fields[1])
         if len(fields) != 3:
@@ -840,8 +869,7 @@ class _Loader:
             self.fail("only one of 'root', 'fixed' and 'chance' is allowed")
         if trait.chance and not trait.stub:
             self.fail("'chance' is allowed only with 'stub'")
-        if not trait.fixed and not trait.seen:
-            self.fail("the trait '%s' has no 'seen'" % trait.name)
+        self.check_seen(trait)
         if trait.fixed and trait.clauses:
             self.fail("'%s' is fixed, so it has no clauses" % trait.name)
         listed = (trait.kind, trait.name) in self.outside.listed
@@ -869,6 +897,36 @@ class _Loader:
             self.check_group(paths)
         self.check_weights(trait)
 
+    def check_seen(self, trait):
+        """Nothing is made that a player could not notice.
+
+        Each line of the trait is one way, and a line under every option is
+        one more, since together they tell the options apart.
+        """
+        where = trait.where
+        for what in ("seen", "ruin"):
+            missing = [o for o in trait.options if not getattr(o, what)]
+            if missing and len(missing) < len(trait.options):
+                self.fail("the option '%s' has no '%s', and others have"
+                          % (missing[0].id, what), missing[0].where)
+        full = bool(trait.options) and bool(trait.options[0].seen)
+        hows = [how for how, _ in trait.seen] + ["look"] * full
+        if trait.fixed:
+            return
+        if not hows:
+            self.fail("the trait '%s' has no 'seen'" % trait.name, where)
+        if trait.stub:
+            return
+        if "play" not in hows:
+            self.fail("the trait '%s' has no 'seen:play'" % trait.name, where)
+        if trait.minor:
+            if "look" not in hows:
+                self.fail("the trait '%s' has no 'seen:look'" % trait.name,
+                          where)
+        elif len(hows) < WAYS:
+            self.fail("the trait '%s' needs %d ways to notice it, or "
+                      "'minor'" % (trait.name, WAYS), where)
+
     def check_loud(self):
         """The trait that names loud roots, if there is one."""
         content = self.content
@@ -891,11 +949,7 @@ class _Loader:
         content.loud = loud
 
     def check_odd(self):
-        """The traits that may be odd.
-
-        An anomaly is decided straight after the loud roots, so all that its
-        trait reads must be known by then.
-        """
+        """The traits that may be odd, the last of which is the anchor."""
         content = self.content
         last = content.loud
         for trait in content.things["city"].traits:
@@ -906,10 +960,13 @@ class _Loader:
                 if trait.may_be_odd:
                     self.check_odd_trait(trait, last)
                     content.odd.append(trait)
-                    content.odd_after = last
                 elif trait.usual or trait.oddities:
                     self.where = (trait.usual + trait.oddities)[0].where
                     self.fail("'%s' is not marked 'may-be-odd'" % trait.name)
+        if content.odd and content.odd[-1].when:
+            self.where = content.odd[-1].where
+            self.fail("'%s' is the last that may be odd, so it cannot have a "
+                      "'when'" % content.odd[-1].name)
 
     def check_odd_trait(self, trait, last):
         self.where = trait.where
@@ -919,9 +976,6 @@ class _Loader:
                 or trait.sealed or trait is self.content.loud):
             self.fail("'%s' cannot be odd: that is for single 'sym' facts of "
                       "a city that follow from its roots" % trait.name)
-        if trait.when:
-            self.fail("'%s' may be odd, so it cannot have a 'when'"
-                      % trait.name)
         if last is None or trait.position < last.position:
             self.fail("'%s' may be odd, so it must come after the roots"
                       % trait.name)
@@ -933,24 +987,6 @@ class _Loader:
                 self.fail("'%s' has no option '%s'" % (trait.name, usual.id))
             if not usual.text:
                 self.fail("'usual' for '%s' has no text" % usual.id)
-        for clause in trait.clauses + trait.oddities:
-            self.where = clause.where
-            if clause.path:
-                self.check_odd_path(trait, clause.path)
-            for condition in clause.conditions:
-                self.where = condition.where
-                for path in (condition.path, condition.other):
-                    if path:
-                        self.check_odd_path(trait, path)
-
-    def check_odd_path(self, trait, path):
-        """Only a root of its own city, or anything of an earlier one."""
-        facts = [s for s in path.steps if s.move != "city"]
-        if path.start != "prev" and not (
-                len(facts) == 1 and path.trait and path.trait.root
-                and path.kind in ("city", "world")):
-            self.fail("'%s' may be odd, so it can read only roots and "
-                      "earlier cities" % trait.name)
 
     def check_weights(self, owner):
         """A reason must matter. The limits are starting values.
@@ -986,21 +1022,22 @@ def _split_lines(text):
     cannot move to another option unnoticed.
     """
     rules, texts = [], []
-    trait = last = ""
+    trait = last = option = ""
     for line in text.split("\n"):
         if line == "" or line.startswith("#"):
             continue
         name, _, rest = line.partition(":")
         if name == "text":
             texts.append("%s:%s\n" % (last, line))
-        elif name == "seen":
-            texts.append("%s:%s\n" % (trait, line))
+        elif name in ("seen", "ruin"):
+            texts.append("%s%s:%s\n" % (trait, option, line))
         else:
             rules.append(line + "\n")
             if name == "trait":
-                trait = rest.split(":")[0]
+                trait, option = rest.split(":")[0], ""
             elif name in ("option", "clause", "oddity"):
                 last = rest.split(":")[0]
+                option = "/" + last if name == "option" else ""
             elif name == "usual":
                 last = "usual/" + rest
     return rules, texts

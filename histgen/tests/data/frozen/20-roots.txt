@@ -5,6 +5,7 @@ trait:water:city:sym
 root:yes
 seen:look:Landing stages, sluices, well-heads or reed beds.
 seen:play:Where jars can be filled, and what blocks the streets.
+seen:look:Something else to look at.
 option:river:4
 text:It drew its water from the river.
 option:canal:4
@@ -37,6 +38,7 @@ trait:livelihood:city:sym
 root:yes
 seen:look:What fills the storerooms and stinks in the lanes.
 seen:play:What there is to eat, and what can be stolen by the armful.
+seen:look:Something else to look at.
 option:barley:5
 text:It lived on barley.
 option:herds:4
@@ -75,6 +77,7 @@ trait:ruler:city:sym
 root:yes
 seen:look:Whose seal is on the storeroom doors.
 seen:play:Whose officers question a stranger.
+seen:look:Something else to look at.
 option:temple:4
 text:The temple ruled it.
 option:palace:5
@@ -109,6 +112,7 @@ trait:openness:city:sym
 root:yes
 seen:look:Foreign pots, or the lack of them.
 seen:play:How soon a stranger is stopped and questioned.
+seen:look:Something else to look at.
 option:closed:4
 text:It did not want strangers.
 option:wary:5
@@ -141,6 +145,7 @@ trait:death:city:sym
 root:yes
 seen:look:What is left at the doors of tombs.
 seen:play:How people take it when a body is touched.
+seen:look:Something else to look at.
 option:feared:4
 text:Its people feared their dead.
 option:honoured:5
@@ -170,6 +175,7 @@ trait:writing:city:sym
 root:yes
 seen:look:Marks on jar stoppers, doorposts and gates, or bare clay.
 seen:play:Tablets to read and take, or none.
+seen:look:Something else to look at.
 option:clay:5
 text:It wrote on clay.
 option:stone:3
@@ -199,6 +205,7 @@ trait:wealth:city:sym
 root:yes
 seen:look:Bronze or bone, painted plaster or bare mud.
 seen:play:How much there is to steal.
+seen:look:Something else to look at.
 option:poor:4
 text:It was poor.
 option:middling:5
@@ -231,6 +238,7 @@ trait:arms:city:sym
 root:yes
 seen:look:What hangs beside house doors.
 seen:play:How many guards there are, and what they carry.
+seen:look:Something else to look at.
 option:weak:4
 text:Its soldiers were few.
 option:middling:5

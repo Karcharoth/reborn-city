@@ -78,7 +78,8 @@ class ShortCut(unittest.TestCase):
         """Walls stand only by canals; a gate in their absence has nothing."""
         text = SMALL.replace("seen:look:Bricks.", "when:water:=:canal\n"
                              "seen:look:Bricks.").replace(":-9", ":-5")
-        text += ("trait:gate:city:sym\nseen:look:Posts.\noption:wide:1\n"
+        text += ("trait:gate:city:sym\nminor:yes\nseen:look:Posts.\n"
+                 "seen:play:Padding.\noption:wide:1\n"
                  + clause("e", "wide", 4, "walls:!=:reed"))
         content, gate = self.small(text)
         self.assertEqual(self.compare(content, gate)[2],
@@ -87,7 +88,8 @@ class ShortCut(unittest.TestCase):
     def test_repeated_facts(self):
         """Two crafts, the second with or without nets as the first."""
         text = HEAD[:HEAD.index("trait:walls")] + (
-            "trait:craft:city:sym\nrepeats:2:2\nseen:look:Pots.\n"
+            "trait:craft:city:sym\nrepeats:2:2\nminor:yes\n"
+            "seen:look:Pots.\nseen:play:Padding.\n"
             "option:pots:2\noption:nets:2\noption:bricks:1\n"
             + clause("a", "pots", 4, "water:=:canal")
             + clause("b", "nets", 5, "arms:=:weak")
@@ -109,6 +111,49 @@ class ShortCut(unittest.TestCase):
             self.assertEqual(len(found), 2)
             self.assertIsNotNone(found[0])
             self.assertIsNone(found[1])
+
+    def test_the_tally_counts_what_the_walk_finds(self):
+        """The parts are walked alone and added; the rest is one by one."""
+        content = content_module.load(helpers.REAL)
+        cases = [(content, content.trait("city", name)) for name in (
+            "settlers", "water", "old-heart", "turned-to", "lesson",
+            "burial", "walls", "guards", "archive", "money")]
+        cases += [(content, walk.made_loud(content, content.trait(
+            "city", "burial")))]
+        # An empty draw, a reason that is always true, a 'when' and a fact
+        # that may be missing.
+        cases.append(self.small(SMALL))
+        cases.append(self.small(SMALL + clause("d", "reed", 4,
+                                               "arms:=:@arms")))
+        cases.append(self.small(SMALL.replace(
+            "trait:walls:city:sym\n", "trait:walls:city:sym\n"
+            "when:prev:present\nwhen:arms:=:weak\n")))
+        cases.append(self.small(
+            SMALL.replace("trait:walls:city:sym\n", "trait:walls:city:sym\n"
+                          "when:water:=:canal\n").replace(":-9", ":-5")
+            + "trait:gate:city:sym\nminor:yes\nseen:look:Posts.\n"
+            "seen:play:Padding.\noption:wide:1\noption:shut:2\n"
+            + clause("e", "wide", 4, "walls:!=:reed")
+            + clause("f", "shut", 4, "arms:=:weak")))
+        empty = 0
+        for where, trait in cases:
+            found = [d for _, d in walk.draws(where, trait)]
+            live = [0 if d is None else sum(r.weight > 0 for r in d.rows)
+                    for d in found]
+            always = {c.id for c in trait.clauses}
+            for draw in found:
+                if draw is not None:
+                    always &= {f.clause.id for r in draw.rows
+                               for f in r.fired}
+            tally = walk.tally(where, trait)
+            self.assertEqual((tally.combinations, tally.single, tally.none),
+                             (len(live), live.count(1), live.count(0)),
+                             trait.name)
+            if not tally.none:
+                self.assertEqual(tally.always, always, trait.name)
+            self.assertEqual(tally.example is None, not tally.none)
+            empty += tally.none > 0
+        self.assertGreaterEqual(empty, 3)
 
     def test_made_loud(self):
         """3 + 4 - 2 leaves brick; 3 + 4 - 6 still does; 3 + 4 - 9 does not."""

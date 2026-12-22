@@ -1,0 +1,99 @@
+# The last fact that may be odd, and so the anchor: a city whose anomaly has not
+# been spent by now has it here. So it stands behind all the others that may be
+# odd, it is there in every city, and something is always possible for it.
+
+trait:money:city:sym
+may-be-odd:yes
+seen:look:What lies in purses, jars and offering bowls.
+seen:play:What the shades of merchants will take.
+seen:look:What a stallkeeper does before he hands anything over: weighs, measures, counts or bites.
+option:barley:2
+text:It paid in barley.
+option:silver:2
+text:It paid in weighed silver.
+option:wool:2
+text:It paid in wool by weight.
+option:shells:2
+text:It paid in shells.
+option:tokens:2
+text:It paid in stamped lumps of clay.
+clause:ration-jars:barley:7
+if:ruler:=:temple
+text:The temple counted everything in rations, and every house already owned a measuring jar.
+clause:harvest-debt:barley:6
+if:livelihood:=:barley
+text:Debts fell due at harvest, when a full sack was the one thing every debtor had.
+clause:eaten-tonight:barley:5
+if:wealth:=:poor
+text:Nobody had anything saved, and people wanted wages that they could eat that night.
+clause:like-for-like:barley:4
+if:ruler:=:elders
+text:The old families kept the granary between them, and a measure of grain was the one thing they all trusted.
+clause:shearing-day:wool:8
+if:livelihood:=:herds
+text:A fleece was the one thing every family had at shearing.
+clause:two-month-road:silver:7
+if:livelihood:=:trade
+text:Grain spoils on a donkey, and a caravan wants pay that will still be pay in two months.
+clause:pair-of-scales:silver:5
+if:openness:=:open
+text:Traders from five valleys agreed on nothing except a pair of scales.
+clause:cut-bracelets:silver:5
+if:wealth:=:rich
+text:Wives wore the household's savings on their arms, and a bracelet can be cut up and weighed.
+clause:weight-by-gate:silver:5
+if:writing:=:stone
+text:A standard weight stood beside the gate with its measure carved on it, and anyone could test his own.
+clause:forty-on-string:shells:8
+if:livelihood:=:fishing
+text:Children strung them while the nets dried, and forty on a string was always forty.
+clause:round-the-neck:shells:6
+if:writing:=:none
+text:A debt is hard to deny when it hangs on a string round the neck, where both sides can count it.
+clause:clerks-lumps:tokens:6
+if:writing:=:clay
+text:Every clerk had wet clay and a seal to hand, and a stamped lump is easier to pass on than a goat.
+clause:kings-kitchen:tokens:6
+if:ruler:=:palace
+text:The king's kitchen gave labourers their supper, and a stamped pledge is easy to check at a kitchen door.
+clause:trusted-seal:tokens:5
+if:ruler:=:merchants
+text:The seal of a trusted house was as good as the goods, and a great deal easier to carry.
+clause:old-debts:@prev>money:6
+if:settlers:=:returned
+text:Old debts had been reckoned in it, and the families who were owed had kept count.
+usual:barley
+text:It should have paid in barley.
+usual:silver
+text:It should have paid in weighed silver.
+usual:wool
+text:It should have paid in wool by weight.
+usual:shells
+text:It should have paid in shells.
+usual:tokens
+text:It should have paid in stamped lumps of clay.
+# In every city at least two of the six that follow are possible, and they are
+# for different options, so that one is always left. A test makes sure of it.
+oddity:only-counted:shells:2
+if:openness:=:closed
+text:Shells need only be counted, and a man was paid in front of people who had known him all his life and could count along.
+oddity:every-seal-known:tokens:2
+if:openness:=:closed
+text:Everyone inside knew every seal, so a stamped lump was as good as a witness.
+oddity:strangers-silver:silver:2
+if:openness:=:wary
+text:Strangers brought their silver in and carried it out again, and it was the one thing of theirs that could be weighed and believed.
+oddity:hard-to-hide:wool:2
+if:openness:=:wary
+text:A fleece is hard to hide under a cloak, and people liked to see what a stranger was carrying.
+oddity:too-many-purities:barley:2
+if:openness:=:open
+text:Foreign silver came in so many purities that people would sooner be paid in something they could eat.
+oddity:spent-before-leaving:tokens:2
+if:openness:=:open
+text:A stranger could be paid with a lump that only local houses would honour, so he spent it before he left.
+oddity:dug-up-silver:silver:8
+if:prev>money:=:silver
+if:prev>fall/kind:!=:invasion
+if:wealth:!=:poor
+text:Spades kept turning up the old city's cut silver, and people spent what they found.

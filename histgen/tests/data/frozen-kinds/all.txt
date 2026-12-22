@@ -15,12 +15,16 @@ option:Elsewhere:2
 trait:water:city:sym
 root:yes
 seen:look:Trial.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 option:canal:5
 option:wells:5
 option:river:3
 trait:crafts:city:sym
 repeats:2:2
 seen:look:Trial.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 option:pots:2
 option:nets:1
 option:bricks:0
@@ -50,6 +54,8 @@ if:crafts/*:=:pots
 text:This sentence says why an object exists among the potters.
 trait:form:object:sym
 seen:look:Trial.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 option:jar:1
 option:peg:1
 clause:potters-jar:jar:5
@@ -71,6 +77,8 @@ if:prev>object/*>form:=:jar
 text:This sentence says why something old is used once more.
 trait:item:reuse:ref:object
 seen:look:Trial.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 clause:jars-first:*:8
 if:it>form:=:jar
 text:This sentence speaks for every candidate of the right form.
@@ -79,6 +87,8 @@ if:it>city>water:=:@water
 text:This sentence speaks for candidates from a city like this.
 trait:shape:reuse:sym
 seen:look:Trial.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 option:jar:1
 option:peg:1
 clause:as-it-was:@item>form:6

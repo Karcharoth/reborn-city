@@ -18,16 +18,22 @@ fixed:yes
 trait:water:city:sym
 root:yes
 seen:look:Trial.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 option:canal:5
 option:wells:3
 trait:livelihood:city:sym
 root:yes
 seen:look:Trial.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 option:barley:5
 option:herds:3
 trait:walls:city:sym
 root:yes
 seen:look:Trial.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 option:mudbrick:4
 option:timber:2
 
@@ -36,6 +42,8 @@ fixed:yes
 trait:trade:people:sym
 root:yes
 seen:look:Trial.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 option:ploughing:5
 option:herding:3
 
@@ -68,6 +76,8 @@ fixed:yes
 trait:keeps:god:sym
 repeats:3:3
 seen:look:What every hymn to this god names.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 option:beast:2
 option:spell:2
 option:epithet:2
@@ -95,6 +105,8 @@ text:The sowers called the title at each turn of the plough.
 
 trait:domain:god:sym
 seen:look:Trial.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 option:boundaries:2
 option:walls:2
 option:grain:2
@@ -116,6 +128,8 @@ text:The songs still called on him at every gate between one pasture and the nex
 
 trait:beast:god:sym
 seen:look:Trial.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 option:ram:2
 option:bull:2
 option:heron:2
@@ -133,6 +147,8 @@ text:Without the ox there was no furrow, and the carvers knew who fed them.
 
 trait:spell:god:sym
 seen:look:Trial.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 option:salt-line:2
 option:green-smoke:2
 clause:kept-spell:@from/1>spell:sure
@@ -149,6 +165,8 @@ text:Damp straw lay in every yard, and its smoke kept the weevils down.
 
 trait:epithet:god:sym
 seen:look:Trial.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 option:who-stands-between:2
 option:who-fills-the-jar:2
 clause:kept-title:@from/1>epithet:sure
@@ -163,6 +181,8 @@ text:Every household brought the same jar back each month and looked into it.
 
 trait:gesture:god:sym
 seen:look:Trial.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 option:raised-sheaf:2
 option:open-hand:2
 clause:kept-gesture:@from/1>gesture:sure
@@ -177,6 +197,8 @@ text:A herder shows a strange dog, and a strange god, that he is holding no ston
 
 trait:rank:god:sym
 seen:look:Trial.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 option:great:2
 option:small:2
 option:demon:2
@@ -199,6 +221,8 @@ if:god/*>domain:=:boundaries
 text:An oath was sworn with a hand on something too heavy to move in the night.
 trait:form:object:sym
 seen:look:Trial.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 option:boundary-stone:2
 option:lamp:2
 clause:sworn-at:boundary-stone:8
@@ -212,12 +236,16 @@ if:walls:=:mudbrick
 text:Stone came three weeks by boat, so any already in the ground was worth a day's digging.
 trait:item:reuse:ref:object
 seen:look:Trial.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 clause:struck-by-diggers:*:8
 if:water:=:wells
 if:it>fate:=:buried
 text:Shafts went down through the burnt houses, and a stone stops a pick.
 trait:place:reuse:sym
 seen:look:Trial.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 option:doorsill:2
 option:shrine-step:2
 clause:flat-and-long:doorsill:8
@@ -230,11 +258,15 @@ fixed:yes
 trait:kind:fall:sym
 root:yes
 seen:look:Trial.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 option:fire:2
 option:famine:2
 
 trait:fate:object:sym
 seen:look:Trial.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 option:buried:2
 option:carried-off:2
 clause:roof-came-down:buried:8

@@ -1,0 +1,341 @@
+# What the city is laid out round, what became of the old city's heart, and
+# what the last fall taught. A city's heart is what somebody walking in notices
+# first, so most questions about a city hang on it.
+#
+# There is no landing where the water comes from wells, no palace without a
+# king, and no tower, palace, market or street of tombs in a village.
+
+trait:heart:city:sym
+may-be-odd:yes
+seen:play:Where the best loot and the most eyes are, and where every wide street leads.
+seen:look:What can be seen or heard from most of the streets.
+option:tower:2
+seen:look:A stepped tower of brick over the roofs, with smoke at the top.
+ruin:A square hill of brick, too regular to be a hill, with a stair up one side.
+text:It was laid out round the temple's tower.
+option:palace:2
+seen:look:One long wall without windows, and one door wide enough for a chariot.
+ruin:Courts opening out of courts, and a bench along every wall for people kept waiting.
+text:It was laid out round the king's palace.
+option:market:2
+seen:look:Awnings, rows of scales, and a hum that carries four streets.
+ruin:A wide paving full of post-holes, with a lost weight in every other crack.
+text:It was laid out round its market.
+option:landing:2
+seen:look:Masts or bundled prows above the roofs, and a street that ends in water.
+ruin:A long sloped quay with mooring stones, whatever the water has done since.
+text:It was laid out round its landing.
+option:granary:2
+seen:look:A row of great round stores like beehives, and a wide floor swept bare.
+ruin:Round brick floors side by side, each as wide as a house.
+text:It was laid out round its granary.
+option:fold:2
+seen:look:Dust over the roofs, and bleating from dusk until dawn.
+ruin:Low walls in long rows, with black earth deep between them.
+text:It was laid out round the pens for its animals.
+option:well:2
+seen:look:A queue of jars, and women's voices from the early morning.
+ruin:A stone ring cut by ropes, and paving worn hollow all the way round it.
+text:It was laid out round a well of sweet water.
+option:tombs:2
+seen:look:A street of small doors with cups beside them, better kept than the houses.
+ruin:A street of small doors that nobody could stand up in.
+text:It was laid out round the tombs of its great families.
+clause:raised-each-year:tower:8
+if:ruler:=:temple
+if:size:!=:village
+text:Each priest added a course of brick, and in time the top of it could be seen from every street.
+clause:furrows-set-by-it:tower:6
+if:livelihood:=:barley
+if:size:!=:village
+text:The top of it could be seen from the furthest field, and ploughmen set their furrows by it.
+clause:court-within-court:palace:8
+if:ruler:=:palace
+if:size:!=:village
+text:Each king added a courtyard to his father's, and the lanes had to go round.
+clause:camp-became-a-hall:palace:7
+if:settlers:=:conquerors
+if:ruler:=:palace
+text:The captain's tent was pitched on the best ground, and before long the tent was a hall.
+clause:tables-first:market:8
+if:ruler:=:merchants
+if:size:!=:village
+text:The weighing tables were set up first, and everyone wanted a house that was near them.
+clause:unloading-ground:market:6
+if:openness:=:open
+if:size:!=:village
+text:Anyone might come in and sell, and they all wanted the same flat place to unload.
+clause:hauled-up:landing:8
+if:livelihood:=:fishing
+if:water:!=:wells
+text:Boats have to be hauled out at night, and nobody lived further off than he could drag one.
+clause:barges-wait:landing:7
+if:livelihood:=:trade
+if:water:!=:wells
+text:Barges will wait an hour and no more, so whoever lived near the steps got the best of the cargo.
+clause:one-hard-bank:landing:5
+if:water:=:marsh
+text:Everything that was not reeds came by boat, and there was one hard bank to land it on.
+clause:threshing-first:granary:6
+if:livelihood:=:barley
+text:Threshing wants the flattest ground there is, and that was marked out before any of the streets.
+clause:one-store:granary:5
+if:size:=:village
+text:There was one store for all of them, and every family liked to have its door in sight.
+clause:somewhere-for-grain:granary:6
+if:prev>fall/kind:=:famine
+text:Hunger had emptied the country for miles, and the first thing that anyone built was somewhere to put grain.
+clause:lambs-inside:fold:8
+if:livelihood:=:herds
+text:Wolves came down as far as the doorsteps, so the lambs were brought inside at dusk.
+clause:dozen-doors:well:5
+if:size:=:village
+text:Nobody wants to carry a full jar past more than a dozen doors.
+clause:queue-round-it:well:8
+if:water:=:wells
+text:There was a queue at it from before dawn, and anything worth selling was sold to the queue.
+clause:grandfathers-street:tombs:8
+if:death:=:honoured
+if:size:!=:village
+text:The great families wanted their own dead within call, and everyone else wanted to live near the great families.
+clause:council-at-graves:tombs:6
+if:ruler:=:elders
+if:size:!=:village
+text:The old men held their councils among the tombs, where nobody would dare to tell a lie.
+clause:same-centre:@prev>heart:8
+if:prev>heart:!=:landing
+if:prev>heart:!=:palace
+if:settlers:=:returned
+if:size:!=:village
+text:They came of people who had told each other the way by it, and could not have found their way about without one.
+clause:same-quay:landing:8
+if:prev>heart:=:landing
+if:settlers:=:returned
+if:water:!=:wells
+text:They had always known what time it was by the boats, and could not get used to doing without.
+clause:same-hall:palace:8
+if:prev>heart:=:palace
+if:settlers:=:returned
+if:ruler:=:palace
+text:The king had been brought up on tales of his grandfathers' courtyards, and wanted some of his own.
+usual:tower
+text:It should have been laid out round the temple's tower.
+usual:palace
+text:It should have been laid out round the king's palace.
+usual:market
+text:It should have been laid out round its market.
+usual:landing
+text:It should have been laid out round its landing.
+usual:granary
+text:It should have been laid out round its granary.
+usual:fold
+text:It should have been laid out round the pens for its animals.
+usual:well
+text:It should have been laid out round a well of sweet water.
+usual:tombs
+text:It should have been laid out round the tombs of its great families.
+oddity:in-sight-of-them:tombs:8
+if:settlers:=:returned
+if:prev>fall/kind:=:plague
+if:size:!=:village
+text:Every household that came back had lost people there in the sickness, and wanted all its dead in sight from then on.
+oddity:king-came-to-them:well:8
+if:ruler:=:palace
+if:settlers:=:neighbours
+text:The villages had always settled their quarrels beside a well, and it was the king who had to come to them.
+oddity:nothing-lower:tower:8
+if:ruler:=:elders
+if:prev>heart:=:tower
+if:size:!=:village
+text:The old city's tower still showed above the mound, and the families would have been ashamed to put up nothing.
+oddity:near-the-grain:granary:8
+if:prev>fall/kind:=:famine
+if:livelihood:=:trade
+text:Diggers found the old city's storerooms swept bare to the corners, and after that even people who lived by buying liked to sleep near the grain.
+oddity:camped-in-a-ring:fold:8
+if:settlers:=:newcomers
+if:livelihood:!=:herds
+if:size:!=:village
+text:They had always camped in a ring with their animals in the middle, and they built the way they had camped.
+
+trait:old-heart:city:sym
+may-be-odd:yes
+when:prev:present
+seen:play:What sort of ground lies over the older city: guarded, dug open, empty, or full of somebody's work.
+seen:look:The one part of the city that is plainly older than the rest.
+option:kept:2
+seen:look:It is roofed and swept, and everything round it is newer.
+text:The heart of the old city was kept in use.
+option:quarried:2
+seen:look:It has been cut into like a loaf, and cart ruts lead away from it.
+text:The heart of the old city was broken up for building.
+option:shunned:2
+seen:look:The streets bend round it, and no door faces it.
+text:The heart of the old city was left alone.
+option:turned:2
+seen:look:People are at work in it, and the doors are all in the wrong places for what they do.
+text:The heart of the old city was put to another use.
+clause:same-need:kept:12
+if:heart:=:@prev>heart
+text:They had the same need of one as the old city had had, and most of it was still standing.
+clause:piece-in-a-chest:kept:6
+if:settlers:=:returned
+text:Each family had a piece of it at home in a chest, and wanted it put back where it belonged.
+clause:three-deep:shunned:8
+if:prev>fall/kind:=:plague
+text:Spades had struck bodies there lying three deep.
+clause:somebody-elses-pride:quarried:7
+if:settlers:=:conquerors
+text:To them it was a heap of good building stuff with somebody else's pride in it.
+clause:helping-themselves:quarried:6
+if:settlers:=:neighbours
+text:Their villages had been helping themselves to its bricks since long before anyone moved in.
+clause:no-idea-what:turned:8
+if:settlers:=:newcomers
+text:Nobody could tell what it had been for, so nobody minded what was done with it.
+clause:half-remembered:turned:6
+if:settlers:=:neighbours
+text:People half remembered that it had been important, and it was the widest space for miles.
+clause:waited-for-bread:shunned:6
+if:prev>fall/kind:=:famine
+if:settlers:=:returned
+text:Their own people had waited there for bread that never came, and they did not like to stand in the place.
+clause:forty-men-to-take:turned:5
+if:settlers:=:conquerors
+text:It had cost them forty men to take, and they meant to have some good of it.
+clause:voices-there:shunned:6
+if:death:=:feared
+text:Wind made a noise in the empty rooms, and people who feared their dead knew what it was.
+usual:kept
+text:The heart of the old city should have been kept in use.
+usual:quarried
+text:The heart of the old city should have been broken up for building.
+usual:shunned
+text:The heart of the old city should have been left alone.
+usual:turned
+text:The heart of the old city should have been put to another use.
+oddity:luck-of-the-place:kept:8
+if:settlers:=:conquerors
+text:They wanted the old city's luck as well as its walls, and were careful to change nothing there.
+oddity:dogs-would-not:shunned:8
+if:settlers:=:newcomers
+if:death:!=:feared
+text:Their dogs would not cross it, and newcomers go by what their dogs think of a place.
+oddity:carried-up-carried-down:quarried:8
+if:settlers:=:returned
+text:Their own grandfathers had carried every brick of it up there, so they thought themselves entitled to carry them down again.
+
+# Nothing is turned into what it was already.
+trait:turned-to:city:sym
+minor:yes
+when:old-heart:=:turned
+seen:look:What is kept, sold, spread out or thrown down where the old city's heart was.
+seen:play:Who is at work above the older city, and at what hours the ground there is empty.
+option:pen:2
+text:Animals were penned in the old heart.
+option:stalls:2
+text:Stalls were set up in the old heart.
+option:threshing:2
+text:The old heart was used as a threshing floor.
+option:graves:2
+text:The first families buried their dead in the old heart.
+option:tip:2
+text:The old heart became the rubbish tip.
+clause:walls-on-all-sides:pen:8
+if:livelihood:=:herds
+if:prev>heart:!=:fold
+text:A flock wants walls on all sides, and does not care who built them.
+clause:everyone-had-to-pass:stalls:8
+if:livelihood:=:trade
+if:prev>heart:!=:market
+text:Everyone had to pass it, and a man with something to sell asks for no more than that.
+clause:stopped-to-look:stalls:5
+if:openness:=:open
+if:prev>heart:!=:market
+text:Visitors stopped to look at it, and anyone who stops can be sold something.
+clause:chaff-blown-clear:threshing:8
+if:livelihood:=:barley
+if:prev>heart:!=:granary
+text:The wind came across it from every side, and chaff has to be blown clear of the grain.
+clause:fish-heads:tip:7
+if:livelihood:=:fishing
+text:Fish heads have to be thrown somewhere, and nobody wanted them beside his own door.
+clause:already-dug:graves:6
+if:death:!=:ignored
+if:prev>heart:!=:tombs
+text:The ground was already dug and dry, and grandfathers keep better dry.
+clause:out-of-his-way:tip:5
+if:death:=:ignored
+text:Nobody there would go out of his way for another people's memories, and rubbish has to go somewhere.
+clause:waiting-for-water:pen:5
+if:water:=:wells
+if:prev>heart:!=:fold
+text:Animals had to wait their turn at the trough, and that was where they waited.
+
+# Two for each fall. A player who sees the lesson knows how the next city down
+# came to its end. The first of each pair also makes the same fall less likely
+# here; newcomers, whom nobody told, are likelier to repeat it.
+trait:lesson:city:sym
+when:settlers:!=:newcomers
+seen:play:Which disaster the older city died of, and a thing here that will help or hinder you in the same one.
+seen:look:The one thing every house or corner has, whether it needs it or not.
+option:platforms:2
+seen:look:Every house stands on a platform, with steps up to the door.
+text:Every house was built on a platform.
+option:roof-boats:2
+seen:look:A boat lies upside down on every roof, caulked and dry.
+text:Every roof had a boat on it.
+option:corner-jars:2
+seen:look:Tall jars of water stand at every corner, and nobody will let you drink from them.
+text:Jars of water stood at every corner.
+option:cold-hearths:2
+seen:look:A man goes round at dusk with a pot of wet ash, and every hearth behind him is out.
+text:No hearth was lit after the evening horn.
+option:sealed-store:2
+seen:look:One store has nine seals on its door, and a notch for every year it has stayed shut.
+text:One full store was sealed, and nobody might open it.
+option:counted-mouths:2
+seen:look:Beside each door are marks for the people who eat there, and some are scratched out.
+text:Every mouth in the place was counted.
+option:inner-wall:2
+seen:look:A second wall runs inside the first, with a gate that never faces the outer one.
+text:A second wall was built inside the first.
+option:left-spears:2
+seen:look:Racks stand inside the gate, with a clay tag on every spear.
+text:Every visitor left his spear at the gate.
+option:washing-gate:2
+seen:look:The road in runs through a trough, and it can't be walked round.
+text:Nobody came in without washing.
+option:daubed-doors:2
+seen:look:Some doors are daubed red and barred on the outside, with bread on the step.
+text:The houses of the sick were daubed and shut.
+clause:stood-on-the-roofs:platforms:8
+if:prev>fall/kind:=:flood
+text:Their fathers had stood on their own roofs and watched the old city go under.
+clause:boat-within-reach:roof-boats:6
+if:prev>fall/kind:=:flood
+text:Those who got away the last time had been the ones with a boat within reach.
+clause:water-a-street-away:corner-jars:8
+if:prev>fall/kind:=:fire
+text:When the old city burned the water had been a street away, and a street was too far.
+clause:only-after-dark:cold-hearths:7
+if:prev>fall/kind:=:fire
+text:Nobody agreed how the old fire had started, except that it was after dark.
+clause:last-jar-too-soon:sealed-store:8
+if:prev>fall/kind:=:famine
+text:The old city had opened its last jar a month too soon, and children were told so whenever they were hungry.
+clause:how-many-to-feed:counted-mouths:7
+if:prev>fall/kind:=:famine
+text:When the old city's bread ran low, nobody had known how many there were to feed.
+clause:lost-in-an-hour:inner-wall:8
+if:prev>fall/kind:=:invasion
+text:The first wall had been lost in an hour, and everyone knew the hour.
+clause:how-few-it-takes:left-spears:7
+if:prev>fall/kind:=:invasion
+text:Everyone knew how few armed men it takes to hold a gate open from the inside.
+clause:one-jar-of-water:washing-gate:8
+if:prev>fall/kind:=:plague
+text:The tale was that the old sickness had come in on somebody's hands, and that a jar of water would have stopped it.
+clause:went-on-calling:daubed-doors:7
+if:prev>fall/kind:=:plague
+text:In the old sickness nobody had said which houses had it, and the neighbours went on calling.

@@ -5,7 +5,7 @@ This goes through 200 seeds. After a change to the content, also run by hand
     python3 -m histgen.tests.survey 1000
     python3 -m histgen.tests.survey --check 1000
 
-which take over a minute each.
+which take some minutes each.
 """
 import copy
 import unittest
@@ -13,17 +13,40 @@ from collections import Counter
 
 from histgen import rawfile
 from histgen.check import check
-from histgen.chronicle import chronicle
+from histgen.chronicle import chronicle, seen
 from histgen.content import Trait
 from histgen.generate import generate
 from histgen.model import is_number
 from histgen.tests import helpers, walk
-from histgen.tests.survey import Survey
+from histgen.tests.survey import Survey, by_city, facts_of
 
 ROOTS = ["water", "livelihood", "ruler", "openness", "death", "writing",
          "wealth", "arms"]
-DERIVED = ["burial", "money", "walls", "guards", "archive"]
+DERIVED = ["settlers", "size", "loud", "heart", "old-heart", "turned-to",
+           "lesson", "burial", "walls", "guards", "archive", "money"]
+ODD = ["heart", "old-heart", "burial", "guards", "money"]
+SIZES = ["village", "town", "city", "great"]
 FALLS = ["flood", "fire", "famine", "invasion", "plague"]
+# What is done because of each fall. The first of each pair also makes the same
+# fall less likely.
+LESSONS = {"flood": ["platforms", "roof-boats"],
+           "fire": ["corner-jars", "cold-hearths"],
+           "famine": ["sealed-store", "counted-mouths"],
+           "invasion": ["inner-wall", "left-spears"],
+           "plague": ["washing-gate", "daubed-doors"]}
+# Every sentence that claims to remember the old city, so that newcomers, who
+# never knew it, may not tell it. What lies in the ground is there for anyone.
+MEMORIES = [
+    "mud-dried", "ash-cooled", "names-called-there", "left-the-ground",
+    "buying-for-years", "smoke-from-there", "last-hearth-out", "marked-stop",
+    "what-hands-knew", "grandfathers-plot", "fat-priests", "prayers-failed",
+    "king-ran", "lenders-bread", "owed-at-the-same-door", "raiders-songs",
+    "still-armed", "open-mouths", "near-their-own", "same-centre",
+    "same-quay", "same-hall", "in-sight-of-them", "king-came-to-them",
+    "piece-in-a-chest", "helping-themselves", "half-remembered",
+    "waited-for-bread", "forty-men-to-take", "carried-up-carried-down",
+    "way-their-parents-went", "slept-on-top", "washed-at-the-gate",
+    "other-peoples-sons", "old-debts"]
 
 
 class RealContent(unittest.TestCase):
@@ -34,6 +57,9 @@ class RealContent(unittest.TestCase):
         cls.histories = cls.survey.kept
         cls.traits = [t for thing in cls.content.things.values()
                       for t in thing.traits]
+        cls.cities = [{city: facts_of(records) for city, records
+                       in by_city(history).items() if city}
+                      for history in cls.histories]
         cls.derived = [t for t in cls.traits
                        if not (t.root or t.chance or t.fixed)]
 
@@ -45,19 +71,21 @@ class RealContent(unittest.TestCase):
 
     def test_derived_facts(self):
         names = [t.name for t in self.derived if not t.stub]
-        self.assertEqual(names, ["loud"] + DERIVED)
+        self.assertEqual(names, DERIVED)
         for trait in self.derived:
             for option in trait.options:
                 self.assertTrue(any(c.option == option.id and c.weight > 0
                                     for c in trait.clauses),
                                 "%s: %s" % (trait.name, option.id))
 
-    def test_archive_needs_writing(self):
-        history = generate(3, self.content, 2, {"city/1/writing": "none",
-                                                "city/2/writing": "clay"})
-        keys = [r.key for r in history.records]
-        self.assertNotIn("city/1/archive", keys)
-        self.assertIn("city/2/archive", keys)
+    def test_archive_needs_writing_and_more_than_a_village(self):
+        for size, writing, there in (("town", "clay", True),
+                                     ("town", "none", False),
+                                     ("village", "clay", False)):
+            history = generate(3, self.content, 2, {
+                "city/2/size": size, "city/2/writing": writing})
+            self.assertEqual("city/2/archive" in [
+                r.key for r in history.records], there, (size, writing))
 
     def test_falls(self):
         self.assertEqual([o.id for o in self.content.trait(
@@ -105,8 +133,9 @@ class RealContent(unittest.TestCase):
                 self.assertIn(clause.option, read)
 
     def test_oddities(self):
-        self.assertEqual([t.name for t in self.content.odd],
-                         ["burial", "money", "guards"])
+        self.assertEqual([t.name for t in self.content.odd], ODD)
+        for trait in self.content.odd:
+            self.assertGreaterEqual(len(trait.oddities), 3, trait.name)
         self.assertGreaterEqual(len(self.content.oddities), 10)
         before = [o for _, o in self.content.oddities.values() if any(
             p.start == "prev" for p in walk.paths_of(o.conditions))]
@@ -127,22 +156,30 @@ class RealContent(unittest.TestCase):
             less.oddities = [o for o in trait.oddities if o is not oddity]
             self.assertFalse(walk.is_anchor(self.content, less), oddity.id)
 
+    def tally(self, trait):
+        """walk.tally(), or the same by hand where that cannot be used."""
+        if not (trait.repeats or any(c.sure for c in trait.clauses)):
+            return walk.tally(self.content, trait)
+        found = walk.Tally(0, 0, 0, None, {c.id for c in trait.clauses})
+        for values, draw in walk.draws(self.content, trait):
+            found.combinations += 1
+            if draw is None:
+                found.none, found.example = found.none + 1, values
+                continue
+            found.always &= {f.clause.id for row in draw.rows
+                             for f in row.fired}
+            found.single += sum(1 for r in draw.rows if r.weight > 0) == 1
+        return found
+
     def test_walk(self):
-        """Something can happen in every combination, and no reason is always
-        true."""
+        """Something can happen in every combination, mostly more than one
+        thing, and no reason is always true."""
         for trait in self.derived:
-            combinations = 0
-            always = {c.id for c in trait.clauses}
-            for values, draw in walk.draws(self.content, trait):
-                combinations += 1
-                self.assertIsNotNone(draw, (trait.name, values))
-                always &= {f.clause.id for row in draw.rows
-                           for f in row.fired}
-                live = [r for r in draw.rows if r.weight > 0]
-                self.assertGreaterEqual(len(live), 2,
-                                        "%s: %s" % (trait.name, values))
-            self.assertGreater(combinations, 1, trait.name)
-            self.assertEqual(always, set(), trait.name)
+            found = self.tally(trait)
+            self.assertEqual(found.none, 0, (trait.name, found.example))
+            self.assertGreater(found.combinations, 1, trait.name)
+            self.assertLess(5 * found.single, found.combinations, trait.name)
+            self.assertEqual(found.always, set(), trait.name)
 
     def test_walk_with_every_objection_loud(self):
         """The same when all that speaks against an option counts three times
@@ -152,11 +189,20 @@ class RealContent(unittest.TestCase):
             if all(c.weight > 0 for c in trait.clauses):
                 continue    # that is the walk above
             walked.append(trait.name)
-            for values, draw in walk.draws(self.content,
-                                           walk.made_loud(self.content,
-                                                          trait)):
-                self.assertIsNotNone(draw, (trait.name, values))
-        self.assertEqual(walked, ["kind"])
+            found = self.tally(walk.made_loud(self.content, trait))
+            self.assertEqual(found.none, 0, (trait.name, found.example))
+        self.assertEqual(walked, ["burial", "kind"])
+
+    def test_every_root_has_something_left(self):
+        for trait in self.traits:
+            if trait.root:
+                found = walk.tally(self.content, trait)
+                self.assertEqual(found.none, 0, (trait.name, found.example))
+
+    def test_minor_facts(self):
+        """The rest are main facts, and need three ways to be noticed."""
+        self.assertEqual([t.name for t in self.traits if t.minor],
+                         ["loud", "turned-to", "archive"])
 
     def test_the_survey_makes_what_the_generator_makes(self):
         for seed in (0, 57, 199):
@@ -189,10 +235,140 @@ class RealContent(unittest.TestCase):
         self.assertLessEqual(100 * max(survey.oddities.values()),
                              20 * survey.cities)
         self.assertLessEqual(100 * max(survey.odd_traits.values()),
-                             50 * survey.cities)
+                             38 * survey.cities)
         self.assertEqual(set(survey.oddities), set(self.content.oddities))
         single = sum(survey.single.values())
         self.assertLess(4 * single, sum(survey.draws.values()))
+
+    def test_who_settled(self):
+        """Conquerors come only after a sack, and not for a village."""
+        count = Counter()
+        for cities in self.cities:
+            self.assertNotIn("settlers", cities[1])
+            for n in range(2, 16):
+                who, before = cities[n]["settlers"], cities[n - 1]
+                count[who] += 1
+                if who == "conquerors":
+                    self.assertEqual(before["kind"], "invasion")
+                    self.assertNotEqual(before["size"], "village")
+        total = sum(count.values())
+        for who, low in (("returned", 5), ("neighbours", 5),
+                         ("newcomers", 5), ("conquerors", 4)):
+            self.assertTrue(low * total <= 100 * count[who] <= 45 * total,
+                            (who, count[who], total))
+
+    def test_newcomers_remember_nothing(self):
+        for id_ in MEMORIES:
+            self.assertTrue(self.text(id_))
+        for id_ in [c.id for c in self.content.trait("city",
+                                                     "lesson").clauses]:
+            self.assertNotIn(id_, MEMORIES)     # there is no such trait here
+        told = Counter()
+        for history in self.histories:
+            facts = {r.key: r.value for r in history.records}
+            for r in history.records:
+                new = facts.get("city/%d/settlers" % r.city) == "newcomers"
+                if new:
+                    self.assertNotEqual(r.trait, "lesson")
+                for reason in r.why + r.against:
+                    id_ = reason.split(" ")[0]
+                    if id_ in MEMORIES:
+                        told[id_] += 1
+                        self.assertFalse(new, (history.seed, r.key, id_))
+        self.assertEqual(set(told), set(MEMORIES))
+
+    def test_sizes(self):
+        steps = {None: ["village"], "village": ["village", "town"],
+                 "town": ["town", "city"], "city": SIZES[1:],
+                 "great": SIZES[1:]}
+        count = Counter()
+        for cities in self.cities:
+            for n in range(1, 16):
+                size = cities[n]["size"]
+                self.assertIn(size, steps[cities[n - 1]["size"]
+                                          if n > 1 else None])
+                if n > 3:
+                    count[size] += 1
+        for size in SIZES[1:]:
+            self.assertTrue(12 * 2400 <= 100 * count[size] <= 50 * 2400,
+                            (size, count[size]))
+
+    def test_hearts(self):
+        count, alike, kept = Counter(), 0, Counter()
+        for cities in self.cities:
+            for n in range(1, 16):
+                heart = cities[n]["heart"]
+                count[heart] += 1
+                if n > 1 and heart == cities[n - 1]["heart"]:
+                    alike += 1
+                    kept[cities[n]["old-heart"]] += 1
+        for option in self.content.trait("city", "heart").options:
+            self.assertTrue(5 * 3000 <= 100 * count[option.id] <= 25 * 3000,
+                            (option.id, count[option.id]))
+        self.assertLess(100 * alike, 25 * 2800)
+        self.assertGreaterEqual(100 * kept["kept"], 40 * alike)
+
+    def test_old_hearts(self):
+        """Nothing is turned into what it was already."""
+        same = {"fold": "pen", "market": "stalls", "granary": "threshing",
+                "tombs": "graves"}
+        for cities in self.cities:
+            self.assertNotIn("old-heart", cities[1])
+            for n in range(2, 16):
+                self.assertEqual(cities[n]["old-heart"] == "turned",
+                                 "turned-to" in cities[n])
+                self.assertNotEqual(same.get(cities[n - 1]["heart"]),
+                                    cities[n].get("turned-to", ""))
+
+    def test_lessons(self):
+        """They fit the last fall, and those that work are worth having."""
+        again = Counter()
+        for cities in self.cities:
+            self.assertNotIn("lesson", cities[1])
+            for n in range(2, 16):
+                last, city = cities[n - 1]["kind"], cities[n]
+                self.assertEqual(city["settlers"] == "newcomers",
+                                 "lesson" not in city)
+                if "lesson" in city:
+                    self.assertIn(city["lesson"], LESSONS[last])
+                who = ("new" if "lesson" not in city else
+                       city["lesson"] == LESSONS[last][0])
+                again[who] += 1
+                again[who, "same"] += city["kind"] == last
+        # new / its cities >= 1.8 * working / its cities
+        self.assertGreaterEqual(
+            10 * again["new", "same"] * again[True],
+            18 * again[True, "same"] * again["new"])
+
+    def test_the_chain_of_roots_that_favour_each_other(self):
+        long = sum(1 for cities in self.cities for facts in cities.values()
+                   if (facts["water"] == "canal")
+                   + (facts["ruler"] == "temple")
+                   + (facts["openness"] == "closed")
+                   + (facts["death"] == "feared")
+                   + (facts["writing"] == "clay") >= 4)
+        self.assertLessEqual(1000 * long, 75 * 3000)
+
+    def test_oddities_seldom_come_twice_in_a_history(self):
+        repeats = 0
+        for history in self.histories:
+            odd = [r.why[0].split(" ")[0] for r in history.records
+                   if r.how == "anomaly"]
+            repeats += len(odd) - len(set(odd))
+        self.assertLessEqual(10 * repeats, 13 * 200)
+
+    def test_what_can_be_seen_gives_no_reason(self):
+        """Nor a name, a date, what is loud or any placeholder but the fall."""
+        reasons = [c.text for _, c in list(self.content.clauses.values())
+                   + list(self.content.oddities.values())]
+        reasons += [u.text for t in self.content.odd for u in t.usual]
+        hidden = [o.id for o in self.content.trait("city", "name").options]
+        hidden += [o.text for kind, name in (("city", "stood"), (
+            "god", "domain")) for o in self.content.trait(kind, name).options]
+        for history in self.histories:
+            text = " ".join(seen(history, self.content).split())
+            for sentence in reasons + hidden:
+                self.assertNotIn(sentence, text)
 
     def test_200_histories_check_and_tell_their_reasons(self):
         placeholders = {t.name for t in self.traits if t.stub or t.root}
@@ -248,13 +424,23 @@ class RealContent(unittest.TestCase):
             ({"openness": "wary", "ruler": "palace"}, {"guards": "nobody"}),
             ({"death": "feared"}, {"burial": "floor"}),
             ({"writing": "stone"}, {"archive": "house-jars"}),
-            ({"writing": "clay"}, {"archive": "standing-stones"})]
-        for seed, history in enumerate(self.histories):
-            cities = {}
-            for r in history.records:
-                if r.of == "city/%d" % r.city:
-                    cities.setdefault(r.city, {})[r.trait] = r.value
-            for facts in cities.values():
+            ({"writing": "clay"}, {"archive": "standing-stones"}),
+            ({"water": "wells"}, {"livelihood": "fishing"}),
+            ({"water": "wells"}, {"burial": "water"}),
+            ({"water": "wells"}, {"heart": "landing"}),
+            ({"water": "wells"}, {"kind": "flood"}),
+            ({"size": "village"}, {"ruler": "palace"}),
+            ({"size": "village"}, {"ruler": "merchants"}),
+            ({"size": "village"}, {"wealth": "rich"}),
+            ({"size": "village"}, {"heart": "tower"}),
+            ({"size": "village"}, {"heart": "palace"}),
+            ({"size": "village"}, {"heart": "market"}),
+            ({"size": "village"}, {"heart": "tombs"})]
+        for ruler in ("temple", "elders", "merchants"):
+            for fact in ({"heart": "palace"}, {"guards": "spearmen"}):
+                impossible.append(({"ruler": ruler}, fact))
+        for seed in range(200):
+            for facts in self.cities[seed].values():
                 for first, second in impossible:
                     both = dict(first, **second)
                     self.assertFalse(all(facts.get(k) == v
@@ -272,7 +458,6 @@ class RealContent(unittest.TestCase):
         impossible += [
             ("no-footprints", "summer-camps"),
             ("reed-cutters-boats", "summer-camps"),
-            ("other-side-of-a-lid", "summer-camps"),
             ("ready-made", "summer-camps"),
             ("claim-to-a-field", "wet-ground"),
             ("no-ghost-over-furrow", "wet-ground"),
@@ -360,7 +545,8 @@ class RealContent(unittest.TestCase):
         folder = helpers.Folder(self, copy_of=helpers.REAL)
         text = folder.read("30-derived.txt")
         folder.write("30-derived.txt", text + (
-            "\ntrait:dummy:city:sym\nseen:look:Only a test.\n"
+            "\ntrait:dummy:city:sym\nminor:yes\nseen:look:Only a test.\n"
+            "seen:play:Padding.\n"
             "option:one:2\noption:two:2\n"
             "clause:dummy-one:one:4\nif:water:!=:wells\n"
             "text:This sentence is here only so that the test can run.\n"

@@ -1,10 +1,13 @@
-# The eight root facts. They are mostly chance, but lean on the city before
-# and on the roots above them. Everything else about a city follows from these.
+# The eight root facts. They are mostly chance, but lean on the city before,
+# on who settled and on the roots above them. Everything else about a city
+# follows from these. Its size stands among them because rulers and temples lean
+# on it, but it is no root: it always has a reason.
 
 trait:water:city:sym
 root:yes
 seen:look:Landing stages, sluices, well-heads or reed beds.
 seen:play:Where jars can be filled, and what blocks the streets.
+seen:play:What can be crossed, dammed or poured away to be rid of someone who follows.
 option:river:4
 text:It drew its water from the river.
 option:canal:4
@@ -37,6 +40,7 @@ trait:livelihood:city:sym
 root:yes
 seen:look:What fills the storerooms and stinks in the lanes.
 seen:play:What there is to eat, and what can be stolen by the armful.
+seen:look:What people carry on their shoulders when they come home.
 option:barley:5
 text:It lived on barley.
 option:herds:4
@@ -55,7 +59,7 @@ text:A sluice opened at the right hour watered a field that had never seen rain.
 clause:trough-and-bucket:herds:6
 if:water:=:wells
 text:A bucket will fill a trough, but a field drinks more than any arm can lift.
-clause:no-eels:fishing:-3
+clause:no-eels:fishing:-20
 if:water:=:wells
 text:There was no water within a day's walk deep enough to hide an eel.
 clause:night-mooring:trade:5
@@ -69,12 +73,103 @@ if:water:=:marsh
 text:There was no dry ground to plough, and a boat of reeds took one day to make.
 clause:marked-stop:trade:5
 if:prev>openness:=:open
+if:settlers:!=:newcomers
 text:Donkey-drivers' songs still named the old city as a stopping place, and so the drivers stopped.
+clause:behind-their-flocks:herds:7
+if:settlers:=:newcomers
+text:They had come a long way behind their flocks, and knew no better way to live.
+clause:what-hands-knew:@prev>livelihood:6
+if:settlers:=:returned
+text:What their hands knew they had taken away with them, and they brought it back.
+
+trait:size:city:sym
+seen:play:How many districts the Heyday has: none, two, three or four. More to rob, and more ways to be followed.
+seen:look:How long it takes to lose sight of the last houses.
+option:village:2
+seen:look:One well-trodden open space, and every door looks onto it.
+text:It was no more than a village.
+option:town:2
+seen:look:A few dozen lanes, and the fields show at the end of each.
+text:It grew into a town.
+option:city:2
+seen:look:Quarters with their own gates, and people who need to ask the way.
+text:It grew into a city.
+option:great:2
+seen:look:Houses three storeys high, built against the outside of an older city wall.
+text:It grew into a great city.
+clause:first-huts:village:sure
+if:prev:absent
+text:A few huts were put up near each other, and nobody saw a reason to live any further off.
+clause:second-try:town:9
+if:prev>size:=:village
+text:The old village had left cleared ground and a trodden path to the water, and that was half the work.
+clause:handful-more:village:6
+if:prev>size:=:village
+text:There had been a handful of huts there before, and there were hands enough for only a handful more.
+clause:drains-and-cellars:@prev>size:7
+if:prev>size:!=:village
+if:prev>fall/kind:=:fire
+text:The fire had left the drains and cellars as they were, and they would serve just as many houses again.
+clause:room-for-anyone:city:6
+if:prev>size:!=:village
+if:prev>fall/kind:=:invasion
+text:A sack empties houses and leaves most of them standing, so there was room for anyone who came.
+clause:few-children:town:7
+if:prev>size:!=:village
+if:prev>fall/kind:=:famine
+text:Few children for miles around had lived through the hungry years, and lanes are slow to fill.
+clause:daughters-elsewhere:town:6
+if:prev>size:!=:village
+if:prev>fall/kind:=:plague
+text:Families in other valleys would not marry a daughter into a place that had sickened, and it filled slowly.
+clause:grandfathers-plot:@prev>size:7
+if:prev>size:!=:village
+if:settlers:=:returned
+text:Each family wanted its grandfather's plot, and would not hear of a larger or a smaller one.
+clause:army-and-cooks:city:6
+if:settlers:=:conquerors
+text:The army had brought its cooks, its smiths and its creditors, and most of them stayed too.
+clause:carters-families:city:7
+if:prev>size:!=:village
+if:livelihood:=:trade
+text:Every carter who stopped there for good sent for his brothers.
+clause:stayed-for-the-next:city:7
+if:prev>size:!=:village
+if:livelihood:=:barley
+text:There was work for anyone who could reap, and those who came for one harvest stayed for the next.
+clause:too-far-to-drive:town:5
+if:livelihood:=:herds
+text:Every new street put the grass further off, and a flock can be driven only so far in a morning.
+clause:dry-place-to-stand:town:5
+if:water:=:marsh
+text:Every house needs a dry place to stand, and in the marsh there were only so many.
+clause:fish-will-not-keep:town:5
+if:livelihood:=:fishing
+text:Fish will not keep past the second day, so nobody could live far from the boats.
+clause:six-day-market:great:9
+if:prev>size:=:city
+if:livelihood:=:trade
+text:There was buying and selling six days in seven, and people grew tired of walking home between.
+clause:ate-from-the-ditches:great:9
+if:prev>size:=:city
+if:water:=:canal
+text:The ditches fed people for two days' walk around, and most of them wanted to sleep behind one wall.
+clause:proper-size:great:8
+if:prev>size:=:great
+text:The line of the old wall could still be walked, and people took it for the size that a city ought to be.
+clause:outgrew-wall:great:6
+if:prev>size:=:city
+text:Younger sons had been building against the outside of the old wall since their grandfathers' day.
+clause:villages-move-in:city:6
+if:prev>size:!=:village
+if:settlers:=:neighbours
+text:Nine villages moved inside one wall, and each kept to its own quarter.
 
 trait:ruler:city:sym
 root:yes
 seen:look:Whose seal is on the storeroom doors.
 seen:play:Whose officers question a stranger.
+seen:look:Who is let through a crowd without having to ask.
 option:temple:4
 text:The temple ruled it.
 option:palace:5
@@ -85,6 +180,7 @@ option:merchants:3
 text:Its merchants ruled it.
 clause:canal-rota:temple:8
 if:water:=:canal
+if:size:!=:great
 text:The canals had to be dug out every spring, and the temple kept count of who owed days.
 clause:well-shares:elders:7
 if:water:=:wells
@@ -98,17 +194,49 @@ text:Whoever owned the weights settled the quarrels, and in time settled everyth
 clause:oldest-in-boat:elders:5
 if:livelihood:=:fishing
 text:The oldest man in each boat said when to put out, and saw no reason to stop at the shore.
-clause:one-spear-guard:palace:6
-if:prev>fall/kind:=:invasion
-text:Old arrowheads turned up under every spade, and people felt safer behind one man with a spear-guard.
-clause:washed-children:temple:6
+clause:gave-out-houses:palace:9
+if:settlers:=:conquerors
+text:The captain who led them in had given out the houses, and nobody cared to ask for a different one.
+clause:fat-priests:elders:8
+if:prev>ruler:=:temple
+if:prev>fall/kind:=:famine
+if:settlers:!=:newcomers
+text:People remembered that the priests had still been fat when there was no bread, and listened to their uncles instead.
+clause:prayers-failed:palace:7
+if:prev>ruler:=:temple
 if:prev>fall/kind:=:plague
-text:The mound had a name for sickness, so newcomers washed at the shrine first, and the washers began to give orders.
+if:settlers:!=:newcomers
+text:In the old city the priests had prayed and people had died all the same, and a man with soldiers looked more useful.
+clause:king-ran:elders:7
+if:prev>ruler:=:palace
+if:prev>fall/kind:=:invasion
+if:settlers:!=:newcomers
+text:The old city's king had been the first man out by the back gate, and kings were laughed at for years afterwards.
+clause:lenders-bread:temple:7
+if:prev>ruler:=:merchants
+if:prev>fall/kind:=:famine
+if:settlers:!=:newcomers
+text:The old merchants had kept their bread for whoever could pay, and after that people wanted it given out by someone who feared a god.
+clause:owed-at-the-same-door:@prev>ruler:6
+if:settlers:=:returned
+if:prev>fall/kind:=:flood
+text:A flood takes houses and not oaths, and people still owed theirs at the same door.
+clause:not-enough-to-feed:palace:-20
+if:size:=:village
+text:A few dozen huts could not have fed a king's horses, let alone the king.
+clause:one-warehouse:merchants:-20
+if:size:=:village
+text:All that the village owned would not have filled one warehouse, so nobody grew great by trading.
+clause:six-villages:palace:8
+if:water:=:canal
+if:size:=:great
+text:The long canal ran past six villages that hated each other, and somebody had to make them all dig.
 
 trait:openness:city:sym
 root:yes
 seen:look:Foreign pots, or the lack of them.
 seen:play:How soon a stranger is stopped and questioned.
+seen:look:Whether house doors are left standing open in the daytime.
 option:closed:4
 text:It did not want strangers.
 option:wary:5
@@ -123,6 +251,8 @@ if:livelihood:=:herds
 text:A strayed ewe and a stolen one look the same, so people asked a man his business before his name.
 clause:unwashed-feet:closed:6
 if:ruler:=:temple
+if:size:!=:great
+if:settlers:!=:newcomers
 text:Unwashed feet were thought to spoil holy ground, and the priests decided whose feet those were.
 clause:shut-gate-loss:open:5
 if:ruler:=:merchants
@@ -135,12 +265,29 @@ if:water:=:marsh
 text:Only the boatmen knew the channels, and they did not see why anyone else should.
 clause:raiders-songs:closed:6
 if:prev>fall/kind:=:invasion
+if:settlers:!=:newcomers
+if:settlers:!=:conquerors
 text:The oldest songs were about the raiders, and children learned to bar a door before they learned to count.
+clause:first-threshold:closed:6
+if:ruler:=:temple
+if:prev:absent
+text:The god's hut had a swept threshold, and the priest decided whose feet might cross it.
+clause:pilgrims:open:7
+if:ruler:=:temple
+if:size:=:great
+text:People walked for weeks to see the great tower, and somebody had to sell them supper.
+clause:stood-outside:open:6
+if:settlers:=:newcomers
+text:They had stood outside other people's gates themselves, and had not liked it.
+clause:still-armed:closed:6
+if:settlers:=:conquerors
+text:They knew better than anyone how a city is taken, and had no wish to see it done twice.
 
 trait:death:city:sym
 root:yes
 seen:look:What is left at the doors of tombs.
 seen:play:How people take it when a body is touched.
+seen:look:Whether people lower their voices when they speak of a grandfather.
 option:feared:4
 text:Its people feared their dead.
 option:honoured:5
@@ -149,12 +296,15 @@ option:ignored:3
 text:It gave its dead little thought.
 clause:open-mouths:feared:7
 if:prev>fall/kind:=:plague
+if:settlers:!=:newcomers
 text:Every child was told how the old city had sickened, and nobody would sit alone with a body.
 clause:given-back:feared:5
 if:water:=:marsh
 text:Shallow water gives bodies back, and nobody wanted to meet a cousin while cutting reeds.
 clause:winter-names:feared:5
 if:ruler:=:temple
+if:size:!=:great
+if:settlers:!=:returned
 text:Each winter the priests called out the names of the dead, and what each of them still wanted.
 clause:grandfathers-staff:honoured:7
 if:ruler:=:elders
@@ -165,11 +315,29 @@ text:Anyone who dug a cellar in the old mound met somebody's grandmother, laid o
 clause:caravan-funerals:ignored:6
 if:livelihood:=:trade
 text:Traders often died on the road, and a caravan does not stop long for a funeral.
+clause:first-winter:feared:7
+if:ruler:=:temple
+if:prev:absent
+text:The first graves were dug the first winter, close by the huts, and the priest said who was still hungry.
+clause:feast-for-all:honoured:7
+if:ruler:=:temple
+if:size:=:great
+text:The temple fed the whole city on the day of the dead, and people came to think kindly of them.
+clause:near-their-own:honoured:7
+if:settlers:=:returned
+text:They had come back partly to be near their own dead, and could hardly neglect them after that.
+clause:someone-elses:feared:6
+if:settlers:=:newcomers
+text:Every post-hole went through somebody's bones, and nobody could say whose they were.
+clause:none-of-theirs:ignored:6
+if:settlers:=:conquerors
+text:The dead of that place were none of theirs, and they had left their own in another country.
 
 trait:writing:city:sym
 root:yes
 seen:look:Marks on jar stoppers, doorposts and gates, or bare clay.
 seen:play:Tablets to read and take, or none.
+seen:play:Whether an order can be forged, or has to be learned by heart.
 option:clay:5
 text:It wrote on clay.
 option:stone:3
@@ -178,6 +346,7 @@ option:none:4
 text:It wrote nothing down.
 clause:whose-sheep:clay:7
 if:ruler:=:temple
+if:size:!=:great
 text:Somebody had to remember whose offering was late, and a lump of mud was cheaper than a clerk with a good memory.
 clause:held-up-in-court:clay:7
 if:ruler:=:merchants
@@ -194,11 +363,16 @@ text:What a crew knew about the shoals it kept to itself.
 clause:copied-slabs:stone:5
 if:prev>writing:=:stone
 text:Lettered slabs stuck out of the mound, and masons learned their signs by copying them.
+clause:high-letters:stone:7
+if:ruler:=:temple
+if:size:=:great
+text:The god's deeds were cut high on the tower's face, where a crowd could be read to.
 
 trait:wealth:city:sym
 root:yes
 seen:look:Bronze or bone, painted plaster or bare mud.
 seen:play:How much there is to steal.
+seen:look:What is thrown away, and how soon somebody picks it up.
 option:poor:4
 text:It was poor.
 option:middling:5
@@ -224,15 +398,23 @@ if:livelihood:=:barley
 text:The granary took a share of every good year and gave it back in the bad ones.
 clause:raiders-leavings:poor:5
 if:prev>fall/kind:=:invasion
+if:settlers:!=:conquerors
 text:Raiders had picked the old city clean, and nothing in its mound was worth a trader's time.
 clause:hidden-jars:rich:5
 if:prev>wealth:=:rich
 text:Every cellar dug into the mound struck a jar that somebody had hidden and not come back for.
+clause:not-the-first:rich:6
+if:settlers:=:conquerors
+text:It was not the first city that they had taken, and they had brought their carts with them.
+clause:came-to-borrow:rich:-20
+if:size:=:village
+text:Whatever one family had the others knew of, and they came to borrow it.
 
 trait:arms:city:sym
 root:yes
 seen:look:What hangs beside house doors.
 seen:play:How many guards there are, and what they carry.
+seen:look:How many of the men have scars, and what sort.
 option:weak:4
 text:Its soldiers were few.
 option:middling:5
@@ -260,3 +442,6 @@ text:What bronze there was went into knives and needles, and none was left over 
 clause:watch-fires:middling:7
 if:openness:=:closed
 text:Every man took his turn beside the watch-fire, and learned at least which end to hold.
+clause:within-reach:strong:7
+if:settlers:=:conquerors
+text:Nobody who has taken a city by the spear hangs the spear up out of his reach.

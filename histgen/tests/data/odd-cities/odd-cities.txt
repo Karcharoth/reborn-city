@@ -30,6 +30,8 @@ fixed:yes
 trait:water:city:sym
 root:yes
 seen:play:Where jars can be filled, and what blocks the streets.
+seen:look:Something else to look at.
+seen:look:One more thing to look at.
 option:river:5
 text:It drew its water from the river.
 option:canal:5
@@ -46,6 +48,8 @@ text:The old canals only brought more salt, so the settlers dug.
 trait:livelihood:city:sym
 root:yes
 seen:look:What fills the storerooms and stinks in the lanes.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 option:barley:5
 text:It lived on barley.
 option:herds:3
@@ -62,6 +66,7 @@ trait:ruler:city:sym
 root:yes
 seen:look:Whose seal is on the storeroom doors.
 seen:play:Whose officers question a stranger.
+seen:look:Something else to look at.
 option:temple:5
 text:The temple ruled it.
 option:palace:6
@@ -80,6 +85,8 @@ text:A well waters so many head and no more, and the old men did the counting.
 trait:openness:city:sym
 root:yes
 seen:play:How soon a stranger is stopped and questioned.
+seen:look:Something else to look at.
+seen:look:One more thing to look at.
 option:closed:4
 text:It did not want strangers.
 option:wary:5
@@ -93,6 +100,8 @@ text:Drovers came from every valley to sell, and a town that turned them away wo
 trait:death:city:sym
 root:yes
 seen:look:What is left at the doors of tombs.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 option:feared:4
 text:Its people feared their dead.
 option:honoured:5
@@ -103,6 +112,8 @@ text:It gave its dead little thought.
 trait:writing:city:sym
 root:yes
 seen:play:Tablets to read and take, or none.
+seen:look:Something else to look at.
+seen:look:One more thing to look at.
 option:clay:5
 text:It wrote on clay.
 option:stone:2
@@ -116,6 +127,8 @@ text:Old men who knew every ewe by sight had no use for marks on clay.
 trait:wealth:city:sym
 root:yes
 seen:play:How much there is to steal.
+seen:look:Something else to look at.
+seen:look:One more thing to look at.
 option:poor:3
 text:It was poor.
 option:middling:5
@@ -126,6 +139,8 @@ text:It was rich.
 trait:arms:city:sym
 root:yes
 seen:play:How many guards there are, and what they carry.
+seen:look:Something else to look at.
+seen:look:One more thing to look at.
 option:weak:3
 text:Its soldiers were few.
 option:middling:4
@@ -139,6 +154,8 @@ text:Boys who had kept wolves off with a sling could keep off men.
 trait:loud:city:sym
 repeats:2:2
 seen:look:What its songs, seals and gate carvings keep coming back to.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 option:water:1
 option:livelihood:1
 option:ruler:1
@@ -174,6 +191,8 @@ text:Nobody had enough to be envied, so there was only the one thing to talk abo
 trait:burial:city:sym
 may-be-odd:yes
 seen:look:Coffins, graves, or bones under the floor.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 option:floor:4
 text:It buried its dead under the floors of their houses.
 option:field:4
@@ -209,6 +228,8 @@ text:The wells went down through the old city's graves, and a whole coffin was t
 
 trait:money:city:sym
 seen:play:What the shades of merchants will take.
+seen:look:Something else to look at.
+seen:look:One more thing to look at.
 option:barley:2
 text:It paid in barley.
 option:silver:2
@@ -237,6 +258,8 @@ text:Drovers from five valleys agreed on nothing except a pair of scales.
 
 trait:walls:city:sym
 seen:play:What can be dug through, dissolved or burnt.
+seen:look:Something else to look at.
+seen:look:One more thing to look at.
 option:mudbrick:4
 text:It was built of mudbrick.
 option:stone:1
@@ -261,6 +284,8 @@ text:The mound under it was a hill of bricks already made.
 trait:guards:city:sym
 may-be-odd:yes
 seen:play:Who stands at the gate, and how they can be got round.
+seen:look:Something else to look at.
+seen:look:One more thing to look at.
 option:porters:2
 text:Temple porters kept its gates.
 option:hired:2
@@ -293,6 +318,8 @@ text:In a city shut to strangers every porter was somebody's cousin, and the hil
 trait:archive:city:sym
 when:writing:!=:none
 seen:play:Where the tablets are, and who is near them.
+seen:look:Something else to look at.
+seen:look:One more thing to look at.
 option:temple-store:2
 text:It kept its tablets in the temple storerooms.
 option:house-jars:2
@@ -368,6 +395,8 @@ stub:yes
 
 trait:kind:fall:sym
 seen:play:The disaster you arrive in.
+seen:look:Something else to look at.
+seen:look:One more thing to look at.
 option:flood:2
 text:It drowned.
 option:fire:2

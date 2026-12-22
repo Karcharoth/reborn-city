@@ -8,9 +8,9 @@ import unittest
 from histgen import content as content_module
 from histgen import rawfile
 from histgen.__main__ import main
-from histgen.chronicle import chronicle
+from histgen.chronicle import chronicle, seen
 from histgen.generate import generate
-from histgen.model import HistoryError
+from histgen.model import CODE, History, HistoryError, Record
 from histgen.tests import helpers
 from histgen.why import why
 
@@ -39,6 +39,13 @@ class Commands(unittest.TestCase):
                                        "--depth", "1", "--odds")
         self.assertEqual((code, err), (0, ""))
         self.assertTrue(out.startswith("city/4/walls = "))
+
+    def test_seen_on_the_command_line(self):
+        self.run_main("gen", "7", "--out", self.file)
+        history = rawfile.load(self.file)
+        code, out, err = self.run_main("chronicle", self.file, "--seen")
+        self.assertEqual((code, out, err), (
+            0, seen(history, helpers.real_content()), ""))
 
     def test_cities(self):
         for number in ("1", "15"):
@@ -227,6 +234,40 @@ class Why(unittest.TestCase):
 
 
 class Chronicle(unittest.TestCase):
+    def test_seen(self):
+        """What a walk through a city shows: a line for each fact, with what
+        is left of the old city's heart, and none of the rest."""
+        content = helpers.real_content()
+        records = [Record("world", 0, "thing", "world", "fixed")]
+        for city, facts in ((1, {"heart": "landing"}), (2, {
+                "name": "Zarriqat", "late": "3", "settlers": "newcomers",
+                "livelihood": "barley", "loud/1": "livelihood",
+                "heart": "tower", "old-heart": "turned",
+                "turned-to": "graves", "stood": "80"})):
+            own = "city/%d" % city
+            records.append(Record(own, city, "thing", "city", "fixed",
+                                  "world"))
+            records += [Record(own + "/" + name, city, "fact", name.split(
+                "/")[0], "roll", own, value) for name, value in facts.items()]
+            records.append(Record(own + "/fall", city, "thing", "fall",
+                                  "fixed", own))
+            records.append(Record(own + "/fall/kind", city, "fact", "kind",
+                                  "derived", own + "/fall", "invasion"))
+        history = History(CODE, content.rules, content.texts, 0, [], 2,
+                          records)
+        words = " ".join(seen(history, content).split())
+        self.assertEqual(words, (
+            "City 1 Masts or bundled prows above the roofs, and a street that "
+            "ends in water. It was sacked. "
+            "City 2 Houses are built straight across the old streets, and "
+            "bones from the footings lie in a heap by the wall. It lived on "
+            "barley. A stepped tower of brick over the roofs, with smoke at "
+            "the top. The one part of the city that is plainly older than the "
+            "rest. People are at work in it, and the doors are all in the "
+            "wrong places for what they do. A long sloped quay with mooring "
+            "stones, whatever the water has done since. The first families "
+            "buried their dead in the old heart. It was sacked."))
+
     def test_a_missing_sentence_stops_it(self):
         folder = helpers.Folder(self, helpers.DATA + "/two-cities")
         text = folder.read("two-cities.txt")

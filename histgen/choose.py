@@ -15,6 +15,11 @@ from histgen.rng import stream
 # How much more a reason counts if it rests on a loud root of its city.
 LOUDER = 3
 
+# The chance that a city's anomaly is taken at a trait that may be odd: this
+# many in one more than the number of such traits still to come, itself among
+# them.
+ODD_HERE = 3
+
 
 class State:
     """The records so far, and which questions have been answered.
@@ -224,6 +229,11 @@ def _holds(state, asking, condition, candidate, anyone):
     found = _follow(state, asking, path, candidate, anyone)
     if condition.op == "absent":
         return [found.thing] if isinstance(found, _Missing) else None
+    if condition.op == "present":
+        if isinstance(found, _Missing):
+            return None
+        # As for "absent", the thing that was asked and not what it has.
+        return [state.by_key[found[0]].of if path.steps else found[0]]
     if isinstance(found, _Missing):
         return None
     if condition.other:
@@ -414,46 +424,47 @@ def anomaly_key(own):
     return own + "#anomaly"
 
 
-def weigh_oddities(state, own, city, by_hand=()):
-    """Every Odd that is possible in a city, in the order of the files.
-
-    A trait whose fact is set by hand, so that its key is in by_hand, is left
-    out. Raises HistoryError if nothing remains.
-    """
-    found, left_out = [], []
-    for trait in state.content.odd:
-        key = own + "/" + trait.name
-        if key in by_hand:
-            left_out.append(trait.name)
+def weigh_oddities(state, asking, trait):
+    """Every Odd that is possible for a trait here, in the order of the file:
+    its conditions hold, and its option is not the usual one."""
+    found, usual = [], None
+    for oddity in trait.oddities:
+        keys = conditions_hold(state, asking, oddity.conditions)
+        if keys is None:
             continue
-        asking = Asking(key, own, state.by_key[own].of, trait.kind,
-                        trait.name, city)
-        usual = None
-        for oddity in trait.oddities:
-            keys = conditions_hold(state, asking, oddity.conditions)
-            if keys is None:
-                continue
-            if usual is None:
-                draw = weigh(state, asking, trait, trait.options)
-                heaviest = max(row.weight for row in draw.rows)
-                usual = [r for r in draw.rows if r.weight == heaviest][0]
-            if oddity.option != usual.option.id:
-                found.append(Odd(oddity, keys, asking, trait, draw, usual))
-    if not found:
-        why = ", with %s set by hand" % " and ".join(
-            left_out) if left_out else ""
-        raise HistoryError("nothing can be odd in %s%s" % (own, why))
+        if usual is None:
+            draw = weigh(state, asking, trait, trait.options)
+            heaviest = max(row.weight for row in draw.rows)
+            usual = [r for r in draw.rows if r.weight == heaviest][0]
+        if oddity.option != usual.option.id:
+            found.append(Odd(oddity, keys, asking, trait, draw, usual))
     return found
 
 
-def choose_oddity(streams, own, odds, forced=None):
-    """Pick one Odd. forced is the id of an oddity, or None."""
+def choose_oddity(streams, own, trait, odds, left, forced=None):
+    """Pick one Odd for this trait, or None to leave it an ordinary fact.
+
+    left counts the traits of the city that may still be odd, this one
+    included. The last of them has to take the anomaly. Before it the chance
+    is ODD_HERE in left + 1, so that it is certain at the last but one, if
+    anything is possible there. forced is the id of an oddity, or None; the
+    anomaly waits for the trait that it belongs to.
+    """
+    last = left == 1
     if forced is not None:
         for odd in odds:
             if odd.oddity.id == forced:
                 return odd
-        raise HistoryError("%s cannot be '%s': that is not possible there, or "
-                           "its fact is set too" % (anomaly_key(own), forced))
+        if last or any(o.id == forced for o in trait.oddities):
+            raise HistoryError("%s cannot be '%s': that is not possible "
+                               "there, or its fact is set too"
+                               % (anomaly_key(own), forced))
+        return None
+    if not odds:
+        return None
+    if not last and streams.open("%s/%s#odd" % (own, trait.name)).below(
+            left + 1) >= ODD_HERE:
+        return None
     return streams.open(anomaly_key(own)).weighted(
         [(odd, odd.oddity.weight) for odd in odds])
 

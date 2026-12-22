@@ -13,11 +13,15 @@ from histgen.tests.test_content import BASE
 HEAD = BASE + """\
 trait:arms:city:sym
 root:yes
+minor:yes
 seen:look:Spears.
+seen:play:Padding.
 option:weak:5
 option:strong:5
 trait:walls:city:sym
+minor:yes
 seen:look:Bricks.
+seen:play:Padding.
 option:brick:3
 option:stone:2
 option:reed:4
@@ -146,6 +150,35 @@ class Conditions(Making):
         self.assertEqual(self.why("prev:absent"), "a city/1")
         self.assertIsNone(self.why("prev:absent", cities=2))
 
+    def test_prev_present_is_any_later_city(self):
+        self.assertEqual(self.why("prev:present", cities=2), "a city/1")
+        self.assertIsNone(self.why("prev:present"))
+
+    def test_absent_and_present_are_opposites(self):
+        """Both name the thing that was asked, not what it has or lacks."""
+        gate = ("trait:gate:city:sym\nwhen:water:=:wells\nminor:yes\n"
+                "seen:look:Posts.\nseen:play:Padding.\noption:wide:1\n"
+                + clause("g", "wide", 4, "water:=:wells"))
+        head = HEAD[:HEAD.index("trait:walls")] + gate + HEAD[
+            HEAD.index("trait:walls"):]
+        for water, holds in (("wells", "present"), ("canal", "absent")):
+            walls = self.make([
+                clause("there", "brick", "sure", "gate:present"),
+                clause("missing", "stone", "sure", "gate:absent")],
+                {"city/1/water": water}, head=head)["city/1/walls"]
+            self.assertEqual(walls.why, [
+                {"present": "there", "absent": "missing"}[holds] + " city/1"])
+
+    def test_when_with_present(self):
+        head = HEAD.replace("trait:walls:city:sym\n",
+                            "trait:walls:city:sym\nwhen:prev:present\n"
+                            ).replace("option:Elsewhere:1\n",
+                                      "option:Elsewhere:1\noption:Third:1\n")
+        records = self.make([clause("a", "brick", 4, "prev:present")],
+                            cities=3, head=head)
+        self.assertEqual([k for k in records if k.endswith("/walls")],
+                         ["city/2/walls", "city/3/walls"])
+
     def test_two_facts(self):
         self.assertEqual(self.why("water:=:@prev>water", cities=2),
                          "a city/2/water city/1/water")
@@ -174,7 +207,9 @@ range:-5:-1
 option:old:1
 range:0:7
 trait:gate:city:sym
+minor:yes
 seen:look:Posts.
+seen:play:Padding.
 option:wide:1
 option:narrow:1
 """
@@ -252,12 +287,16 @@ no:6
 """ + clause("g", "yes", 9, "water:=:canal") + """\
 trait:domain:god:sym
 root:yes
+minor:yes
 seen:look:Carvings.
+seen:play:Padding.
 option:salt:1
 option:grain:1
 trait:mood:god:sym
 root:yes
+minor:yes
 seen:look:Faces.
+seen:play:Padding.
 option:calm:1
 option:cross:1
 """
@@ -348,12 +387,6 @@ class StreamsAndForcing(unittest.TestCase):
                 del chosen[r.key]
                 chosen[r.of + "#anomaly"] = r.why[0].split(" ")[0]
             again = generate(seed + 1000, self.content, forced=chosen)
-            # A fact set by hand is not among what could have been odd, so
-            # the total there is all that may differ.
-            for r in odd:
-                found = [a for a in again.records if a.key == r.key][0]
-                self.assertTrue(found.won <= found.total <= r.total)
-                found.total = r.total
             self.assertEqual(helpers.lines(again), helpers.lines(free))
 
     def test_refused(self):

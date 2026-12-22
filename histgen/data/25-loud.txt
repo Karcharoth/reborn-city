@@ -6,6 +6,7 @@
 # always be loud; the others only when they are not middling.
 
 trait:loud:city:sym
+minor:yes
 repeats:2:2
 seen:look:What its songs, seals and gate carvings keep coming back to.
 seen:play:What people ask a stranger about first, and what they will not joke about.

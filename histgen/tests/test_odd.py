@@ -172,8 +172,7 @@ class Example(unittest.TestCase):
     def test_content_without_them_still_runs(self):
         """No anomaly is asked for where no trait may be odd."""
         content = helpers.two_content()
-        self.assertEqual((content.loud, content.odd, content.odd_after),
-                         (None, [], None))
+        self.assertEqual((content.loud, content.odd), (None, []))
         self.assertEqual(check(helpers.two_cities(content), [],
                                content).open, [])
 
@@ -181,7 +180,9 @@ class Example(unittest.TestCase):
 LOUD = """\
 trait:loud:city:sym
 repeats:2:2
+minor:yes
 seen:look:Songs.
+seen:play:Padding.
 option:water:1
 option:arms:1
 option:none:1
@@ -252,9 +253,7 @@ class Refused(Loading):
     def test_good(self):
         content = self.load(self.GOOD)
         self.assertEqual([t.name for t in content.odd], ["walls"])
-        self.assertIs(content.odd_after, content.loud)
-        content = self.load(self.GOOD.replace(LOUD + WAKE, ""))
-        self.assertEqual(content.odd_after.name, "arms")
+        self.load(self.GOOD.replace(LOUD + WAKE, ""))
 
     def test_loud(self):
         self.swap("option:none:1", "option:none:1\noption:walls:1",
@@ -268,7 +267,7 @@ class Refused(Loading):
         self.swap("may-be-odd:yes", "may-be-odd:no", "only be 'yes'")
         self.swap("may-be-odd:yes\n", "", "not marked 'may-be-odd'")
         self.swap("may-be-odd:yes", "may-be-odd:yes\nwhen:arms:=:weak",
-                  "cannot have a 'when'")
+                  "the last that may be odd, so it cannot have a 'when'")
         self.swap("may-be-odd:yes", "may-be-odd:yes\nrepeats:2:2",
                   "cannot be odd")
         self.swap("option:strong:5", "option:strong:5\nmay-be-odd:yes",
@@ -276,25 +275,34 @@ class Refused(Loading):
         at = self.GOOD.index("oddity:")
         self.refuse(self.GOOD[:at], "has no oddity")
         self.refuse(self.GOOD + "thing:god:city\nfixed:yes\n"
-                    "trait:mood:god:sym\nmay-be-odd:yes\nseen:look:Faces.\n"
+                    "trait:mood:god:sym\nmay-be-odd:yes\nminor:yes\n"
+                    "seen:look:Faces.\nseen:play:Padding.\n"
                     "option:calm:1\noption:cross:1\n"
                     + clause("m", "calm", 4, "water:=:canal"), "cannot be odd")
 
-    def test_it_reads_only_roots_and_earlier_cities(self):
-        gate = ("trait:gate:city:sym\nseen:look:Posts.\noption:wide:1\n"
-                + clause("g", "wide", 4, "water:=:canal"))
-        text = self.GOOD.replace("trait:walls", gate + "trait:walls")
-        self.load(text)
+    GATE = ("trait:gate:city:sym\nminor:yes\nseen:look:Posts.\n"
+            "seen:play:Padding.\noption:wide:1\n"
+            + clause("g", "wide", 4, "water:=:canal"))
+
+    def test_it_reads_whatever_is_decided_by_then(self):
         for old in ("if:water:=:canal\ntext:The sentence called a ",
                     "if:arms:=:weak\ntext:The sentence called o "):
-            self.assertEqual(text.count(old), 1)
+            self.assertEqual(self.GOOD.count(old), 1)
             rest = old[old.index("\n"):]
-            self.refuse(text.replace(old, "if:gate:=:wide" + rest),
-                        "only roots and earlier cities")
-            self.refuse(text.replace(old, "if:loud/1:=:arms" + rest),
-                        "only roots and earlier cities")
-            self.load(text.replace(old, "if:prev>gate:=:wide" + rest))
-            self.load(text.replace(old, "if:prev:absent" + rest))
+            text = self.GOOD.replace(old, "if:gate:=:wide" + rest)
+            self.load(text.replace("trait:walls", self.GATE + "trait:walls"))
+            self.refuse(text + self.GATE, "'gate' is decided later")
+            self.load(self.GOOD.replace(old, "if:loud/1:=:arms" + rest))
+
+    def test_only_the_last_must_be_there_in_every_city(self):
+        """The one before it may have a 'when'."""
+        odd = self.GATE.replace("minor:yes", "minor:yes\nmay-be-odd:yes\n"
+                                "when:arms:=:weak") + clause(
+            "p", "wide", 4, "arms:=:weak").replace("clause:", "oddity:")
+        content = self.load(self.GOOD.replace("trait:walls",
+                                              odd + "trait:walls"))
+        self.assertEqual([t.name for t in content.odd], ["gate", "walls"])
+        self.refuse(self.GOOD + odd, "'gate' is the last that may be odd")
 
     def test_oddity(self):
         line = "oddity:o:stone:6"
@@ -393,6 +401,141 @@ class Choosing(unittest.TestCase):
             self.make({}, 1, text)
 
 
+class Token(unittest.TestCase):
+    """A city's one anomaly goes down the traits that may be odd."""
+
+    @staticmethod
+    def trait(name, when="", ids="12", root="water:=:canal"):
+        """brick is usual; two oddities, for the other two options."""
+        text = ("trait:%s:city:sym\nmay-be-odd:yes\n%sminor:yes\n"
+                "seen:look:Bricks.\nseen:play:Padding.\noption:brick:2\n"
+                "option:stone:1\noption:reed:1\n" % (name, when))
+        text += clause(name + "-a", "brick", 8, root)
+        for number, option in zip(ids, ("stone", "reed")):
+            text += clause(name + "-" + number, option, 5, root).replace(
+                "clause:", "oddity:")
+        return text
+
+    def content(self, *traits):
+        folder = helpers.Folder(self)
+        names = "".join("option:%s:1\n" % name for name in "ABCDE")
+        folder.write("a.txt", ROOTS.replace("option:Elsewhere:1\n", names)
+                     + "".join(traits))
+        return folder.load()
+
+    def make(self, content, seed, cities=1, **values):
+        forced = {"city/%d/water" % c: "canal" for c in range(1, cities + 1)}
+        forced.update((k.replace("_", "/").replace("/anomaly", "#anomaly"), v)
+                      for k, v in values.items())
+        history = generate(seed, content, cities, forced)
+        history.set = ["%s=%s" % item for item in forced.items()]
+        self.assertEqual(check(history, [], content).open, [])
+        return history
+
+    @staticmethod
+    def odd(history):
+        return [(r.city, r.trait, r.why[0].split(" ")[0])
+                for r in history.records if r.how == "anomaly"]
+
+    def test_the_chance_at_each_trait(self):
+        """3 in 6, 3 in 5 and 3 in 4 of what is left, then all of it."""
+        names = ["ta", "tb", "tc", "td", "te"]
+        content = self.content(*[self.trait(n) for n in names])
+        count = {n: 0 for n in names}
+        for seed in range(2000):
+            (_, name, _), = self.odd(self.make(content, seed))
+            count[name] += 1
+        # Of 2,000: 1/2, 1/2 * 3/5, 1/5 * 3/4, 1/20. Four deviations.
+        for name, share, off in (("ta", 1000, 90), ("tb", 600, 82),
+                                 ("tc", 300, 64), ("td", 100, 39)):
+            self.assertTrue(abs(count[name] - share) <= off, count)
+        self.assertEqual(count["te"], 0)
+
+    def test_a_trait_that_is_missing_or_has_none_is_passed_over(self):
+        content = self.content(
+            self.trait("ta", when="when:arms:=:weak\n"),
+            self.trait("tb"), self.trait("tc"))
+        for seed in range(30):
+            odd = self.odd(self.make(content, seed, city_1_arms="strong"))
+            self.assertEqual(odd[0][1], "tb")
+            self.assertEqual(len(odd), 1)
+        content = self.content(self.trait("ta").replace(
+            "oddity:ta-1:stone:5\nif:water:=:canal",
+            "oddity:ta-1:stone:5\nif:water:=:wells").replace(
+            "oddity:ta-2:reed:5\nif:water:=:canal",
+            "oddity:ta-2:reed:5\nif:water:=:wells"), self.trait("tb"))
+        self.assertEqual(self.odd(self.make(content, 1))[0][1], "tb")
+
+    def test_an_oddity_comes_once_until_the_last_trait_runs_out(self):
+        content = self.content(self.trait("ta"), self.trait("tb"))
+        for seed in range(20):
+            history = self.make(content, seed, 6)
+            odd = self.odd(history)
+            # ta is the last but one, so it is certain while it has any left.
+            self.assertEqual([o[1] for o in odd], ["ta"] * 2 + ["tb"] * 4)
+            self.assertEqual(sorted(o[2] for o in odd[:4]),
+                             ["ta-1", "ta-2", "tb-1", "tb-2"])
+            records = {r.key: r for r in history.records}
+            self.assertEqual([records["city/%d/%s" % o[:2]].total
+                              for o in odd], [10, 5, 10, 5, 10, 10])
+
+    def test_the_record_stands_in_its_own_place(self):
+        content = self.content(self.trait("ta"), self.trait("tb"))
+        keys = [r.key for r in self.make(content, 3).records]
+        self.assertEqual(keys[-2:], ["city/1/ta", "city/1/tb"])
+
+    def test_later_facts_follow_from_the_odd_value(self):
+        later = (self.trait("tb").replace("may-be-odd:yes\n", "").split(
+            "oddity:")[0] + clause("z", "reed", "sure", "ta:!=:brick"))
+        content = self.content(self.trait("ta"), later)
+        records = {r.key: r for r in self.make(content, 3).records}
+        self.assertEqual(records["city/1/tb"].why[0], "z city/1/ta")
+
+    def test_a_forced_oddity_waits_for_its_trait(self):
+        content = self.content(*[self.trait(n) for n in ("ta", "tb", "tc")])
+        for seed in range(20):
+            for id_ in ("ta-1", "tb-2", "tc-1"):
+                self.assertEqual(self.odd(self.make(
+                    content, seed, city_1_anomaly=id_)), [(1, id_[:2], id_)])
+
+    def test_a_forced_oddity_that_is_not_available(self):
+        content = self.content(
+            self.trait("ta", when="when:arms:=:weak\n"), self.trait("tb"))
+        for changes in (
+                {"city_1_anomaly": "ta-1", "city_1_arms": "strong"},
+                {"city_1_anomaly": "ta-1", "city_1_arms": "weak",
+                 "city_1_ta": "brick"},
+                {"city_1_anomaly": "tb-1", "city_1_tb": "brick"},
+                {"city_1_anomaly": "ta-1", "city_1_arms": "weak",
+                 "city_2_anomaly": "ta-1", "city_2_arms": "weak"}):
+            with self.assertRaisesRegex(HistoryError, "cannot be 't[ab]-1'"):
+                self.make(content, 1, 2, **changes)
+
+    def test_setting_the_last_trait_matters_only_if_the_token_gets_there(self):
+        content = self.content(self.trait("ta"), self.trait("tb"))
+        self.assertEqual(self.odd(self.make(content, 1, city_1_tb="brick"))[
+            0][1], "ta")
+        with self.assertRaisesRegex(HistoryError, "nothing can be odd in "
+                                    "city/1, with ta and tb set by hand$"):
+            self.make(content, 1, city_1_ta="brick", city_1_tb="brick")
+
+    def test_check_accepts_either_outcome_before_the_last(self):
+        """But not an oddity that was used already, or one too many."""
+        content = self.content(*[self.trait(n) for n in ("ta", "tb", "tc")])
+        for id_ in ("ta-1", "tb-1", "tc-1"):
+            history = self.make(content, 1, city_1_anomaly=id_)
+            history.set = []
+            self.assertEqual(check(history, [], content).open, [])
+        history = self.make(content, 1, 2, city_1_anomaly="ta-1",
+                            city_2_anomaly="ta-2")
+        history.set = []
+        again = record(history, "city/2/ta")
+        again.value, again.total = "stone", 10
+        again.why = ["ta-1 city/2/water"]
+        self.assertIn(("city/2/ta", "its oddity had no chance"),
+                      check(history, [], content).open)
+
+
 class Damage(unittest.TestCase):
     KEY = "city/4/burial"
     CHANGES = [
@@ -480,43 +623,49 @@ class SetByHand(unittest.TestCase):
                 if r.city == city and r.how == "anomaly"]
 
     def test_a_trait_that_is_set_is_an_ordinary_fact(self):
-        """Set what was odd to what was usual, over 10 seeds. Where nothing
-        else could be odd that is refused."""
-        content = helpers.real_content()
-        made = 0
-        for seed in range(10):
+        """Set what was odd to what was usual, over 20 seeds: the anomaly goes
+        on to a later trait. From the last there is nowhere to go."""
+        order = [t.name for t in helpers.real_content().odd]
+        ends = {True: 0, False: 0}
+        for seed in range(20):
             self.assertEqual(self.gen(seed=str(seed))[0], 0)
             odd = self.odd_of(2)[0]
-            odds = draw_for(rawfile.load(self.file), content, odd.key)
-            others = [o for o in odds if o.trait.name != odd.trait]
+            last = odd.trait == order[-1]
+            ends[last] += 1
             entry = "%s=%s" % (odd.key, odd.expected)
             code, _, err = self.gen(entry, seed=str(seed))
-            self.assertEqual(code, 0 if others else 2)
-            if code:
+            self.assertEqual(code, 2 if last else 0)
+            if last:
                 self.assertIn("nothing can be odd in city/2, with %s set by "
                               "hand" % odd.trait, err)
                 continue
             found = self.records()[odd.key]
             self.assertEqual((found.value, found.how, found.why),
                              (odd.expected, "derived", odd.against))
-            self.assertEqual(len(self.odd_of(2)), 1)
+            now = self.odd_of(2)
+            self.assertEqual(len(now), 1)
+            self.assertGreater(order.index(now[0].trait),
+                               order.index(odd.trait))
             self.assertEqual(self.run_main("check", self.file), (0, "", ""))
-            made += 1
-        self.assertGreater(made, 3)
+        self.assertGreater(min(ends.values()), 1)
 
     def test_refused_if_nothing_can_be_odd(self):
-        content = helpers.real_content()
-        self.assertEqual(self.gen()[0], 0)
-        # Take for each trait that may be odd what its own clauses favour.
-        entries = []
-        for trait in content.odd:
-            key = "city/2/" + trait.name
-            found = self.records()[key]
-            entries.append("%s=%s" % (key, found.expected or found.value))
-        code, out, err = self.gen(*entries)
-        self.assertEqual((code, out), (2, ""))
-        self.assertIn("nothing can be odd in city/2, with %s set by hand"
-                      % " and ".join(t.name for t in content.odd), err)
+        """Every trait that may be odd is set to what its clauses gave."""
+        order = [t.name for t in helpers.real_content().odd]
+        anchor = {}
+        for seed in range(20):
+            self.gen(seed=str(seed))
+            odd = self.odd_of(2)[0]
+            if odd.trait == order[-1]:
+                anchor[seed] = [self.records()["city/2/" + n] for n in order]
+        for seed, records in anchor.items():
+            entries = ["%s=%s" % (r.key, r.expected or r.value)
+                       for r in records]
+            code, out, err = self.gen(*entries, seed=str(seed))
+            self.assertEqual((code, out), (2, ""))
+            self.assertIn("nothing can be odd in city/2, with %s set by hand"
+                          % " and ".join(order), err)
+        self.assertTrue(anchor)
 
     def test_forcing_an_oddity(self):
         """In the example's content only certain cities are possible, so all

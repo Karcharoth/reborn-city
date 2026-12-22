@@ -1,0 +1,63 @@
+# Who built on the mound of the city before. This comes ahead of the roots and
+# leans on them all: it decides what is kept, misread, broken up or done
+# differently.
+#
+# Only those who knew the old city can remember it. A sentence that claims a
+# memory of it (a song, a story, a name, a lesson) asks that the settlers were
+# not newcomers, and conquerors remember its fall from the other side. What
+# lies in the ground is there for anyone to find. A condition on a missing fact
+# is false, so 'settlers:!=:newcomers' also means 'not the first city'.
+
+trait:settlers:city:sym
+when:prev:present
+seen:play:Whose things are holy here, whose are rubbish, and so what may be touched.
+seen:look:Where the new walls run: on the old lines, beside them, or straight across.
+option:returned:2
+seen:look:New walls stand on the stumps of the old ones, and old graves have fresh cups beside them.
+text:The old city's own people came back and built on the mound.
+option:neighbours:2
+seen:look:Old things are used for nearly the right purpose: a temple basin for washing up, a seal as a button.
+text:Neighbours of the old city built on its mound.
+option:newcomers:2
+seen:look:Houses are built straight across the old streets, and bones from the footings lie in a heap by the wall.
+text:Newcomers from far off built on the mound.
+option:conquerors:2
+seen:look:Old door-bosses and broken standards are nailed over the gate, and the porters have the old city's accent.
+text:The people who had sacked the old city built on its mound.
+clause:stayed-to-plant:conquerors:10
+if:prev>fall/kind:=:invasion
+if:prev>size:!=:village
+text:Men who had come for bracelets saw the black soil, and sent home for their wives.
+clause:mud-dried:returned:8
+if:prev>fall/kind:=:flood
+text:They had waited on high ground until the mud dried, and each family could still point to its own doorstep.
+clause:ash-cooled:returned:6
+if:prev>fall/kind:=:fire
+text:A burnt house still has its floor and its drain, and each family knew its own.
+clause:names-called-there:returned:5
+if:prev>death:=:honoured
+text:Their grandfathers' names had to be called on that spot, and calling them from another valley did not count.
+clause:left-the-ground:returned:6
+if:prev>fall/kind:=:invasion
+text:The raiders had gone home with what they could carry, and nobody can carry off the ground.
+clause:buying-for-years:neighbours:6
+if:prev>openness:!=:closed
+text:They had brought their cheese to the old city's gate for years, and knew to the hour when it was empty.
+clause:smoke-from-there:neighbours:6
+if:prev>fall/kind:=:fire
+text:The smoke could be seen from every village round about, and by spring the best land had nobody on it.
+clause:no-one-warned-them:newcomers:9
+if:prev>fall/kind:=:plague
+text:Those who knew why the mound was empty kept away from it, and nobody thought to tell the others.
+clause:nobody-to-ask:newcomers:7
+if:prev>fall/kind:=:famine
+text:Whoever could still walk had walked away, and the next people to come by found nobody to ask.
+clause:kept-to-itself:newcomers:5
+if:prev>openness:=:closed
+text:The old city had let nobody in, so no village near by knew of anything there worth moving for.
+clause:foot-of-silt:neighbours:5
+if:prev>fall/kind:=:flood
+text:The villages on higher ground still had their goats and their seed, and the new silt below them was a foot deep.
+clause:last-hearth-out:neighbours:5
+if:prev>fall/kind:=:famine
+text:The villages had watched its smoke grow thinner, hearth by hearth, and knew when the last one was out.

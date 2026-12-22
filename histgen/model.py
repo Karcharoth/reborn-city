@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 
 # Which generator made a file. Raise it by one whenever a change to the code
 # alters what the same seed and the same content files give.
-CODE = 1
+CODE = 2
 
 MAX_CITIES = 15
 MAX_RECORDS = 16384

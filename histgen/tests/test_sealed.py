@@ -21,13 +21,17 @@ from histgen.why import why
 
 DUMMY = """\
 trait:dummy:city:sym
+minor:yes
 seen:look:Nothing at all.
+seen:play:Padding.
 option:one:1
 option:two:1
 trait:link:city:ref:god
 fixed:yes
 trait:other:fall:sym
+minor:yes
 seen:look:Nothing here either.
+seen:play:Padding.
 option:one:1
 option:two:1
 """

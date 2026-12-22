@@ -117,14 +117,21 @@ class RawFile(unittest.TestCase):
         folder = helpers.Folder(self)
         folder.write("a.txt", "# Not this\n\nthing:world:-\nfixed:yes\n"
                      "thing:city:world\nfixed:yes\ntrait:water:city:sym\n"
-                     "root:yes\nseen:look:Wells.\noption:wells:1\n"
-                     "text:It had wells.\n")
+                     "root:yes\nseen:look:Wells.\nseen:play:Jars.\nminor:yes\n"
+                     "option:wells:1\nseen:look:Ropes.\ntext:It had wells.\n"
+                     "trait:heart:city:sym\nroot:yes\nseen:look:Streets.\n"
+                     "seen:play:Crowds.\noption:well:1\nruin:A ring.\n"
+                     "seen:look:Jars.\n")
         content = folder.load()
         self.assertEqual(content.rules, "%016x" % _fnv1a(
             b"thing:world:-\nfixed:yes\nthing:city:world\nfixed:yes\n"
-            b"trait:water:city:sym\nroot:yes\noption:wells:1\n"))
+            b"trait:water:city:sym\nroot:yes\nminor:yes\noption:wells:1\n"
+            b"trait:heart:city:sym\nroot:yes\noption:well:1\n"))
         self.assertEqual(content.texts, "%016x" % _fnv1a(
-            b"water:seen:look:Wells.\nwells:text:It had wells.\n"))
+            b"water:seen:look:Wells.\nwater:seen:play:Jars.\n"
+            b"water/wells:seen:look:Ropes.\nwells:text:It had wells.\n"
+            b"heart:seen:look:Streets.\nheart:seen:play:Crowds.\n"
+            b"heart/well:ruin:A ring.\nheart/well:seen:look:Jars.\n"))
 
     def test_another_generator_is_refused(self):
         other = self.data.replace(b'"code":%d,' % CODE, b'"code":%d,'
@@ -134,9 +141,10 @@ class RawFile(unittest.TestCase):
         with self.assertRaisesRegex(HistoryError, "another version"):
             rawfile.compare_content(history, self.content)
 
-    # What CODE 1 makes of tests/data/frozen, a copy of the content files that
-    # is never edited, so that only a change to the code can alter this.
-    MADE_BY = (1, ["b7fa65c53fe97636", "3209850a8c085989",
+    # What CODE 2 makes of tests/data/frozen, a copy of the content files that
+    # is never edited, so that only a change to the code can alter this. (Once
+    # it was: 'seen' lines, which decide nothing, when three became the rule.)
+    MADE_BY = (2, ["b7fa65c53fe97636", "3209850a8c085989",
                    "973b8386f1fe897a"])
 
     def test_output_changes_only_with_the_code_number(self):
@@ -151,7 +159,7 @@ class RawFile(unittest.TestCase):
 
     # The same for tests/data/frozen-kinds, which has what that lacks: things
     # that may be absent, repeated facts and references.
-    KINDS_MADE_BY = (1, ["638f65459d580105", "b4fffffda19c964c",
+    KINDS_MADE_BY = (2, ["638f65459d580105", "b4fffffda19c964c",
                          "c30876a3c4e6a801"])
 
     def test_output_of_the_other_kinds_changes_only_with_it(self):
@@ -180,8 +188,8 @@ class RawFile(unittest.TestCase):
                         % ((CODE, made),))
 
     # And for tests/data/frozen-odd: loud roots and anomalies.
-    ODD_MADE_BY = (1, ["abc21ba395b6d7ca", "c3b1f8b3e6f8fcf6",
-                       "03bf5ae9efd769f3"])
+    ODD_MADE_BY = (2, ["12f5b9773c9856d7", "06314a02862b6164",
+                       "67079ccf2097c3ce"])
 
     def test_output_of_loud_and_odd_changes_only_with_it(self):
         content = content_module.load(
@@ -208,8 +216,8 @@ class RawFile(unittest.TestCase):
         good = self.data.decode("utf-8")
         for bad in ("", "{", "[]", "{}", good.replace("-history", ""),
                     good.replace('"version":1', '"version":2'),
-                    good.replace('"code":1,', ''),
-                    good.replace('"code":1,', '"code":"1",'),
+                    good.replace('"code":2,', ''),
+                    good.replace('"code":2,', '"code":"2",'),
                     good.replace('"seed":"8841"', '"seed":8841'),
                     good.replace('"seed":"8841"', '"seed":"08841"'),
                     good.replace('"seed":"8841"', '"seed":"%d"' % (1 << 64)),

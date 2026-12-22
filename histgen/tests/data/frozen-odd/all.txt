@@ -13,16 +13,22 @@ option:Elsewhere:2
 trait:water:city:sym
 root:yes
 seen:look:Trial.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 option:canal:5
 option:wells:4
 trait:arms:city:sym
 root:yes
 seen:look:Trial.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 option:weak:3
 option:strong:4
 trait:loud:city:sym
 repeats:2:2
 seen:look:Trial.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 option:water:1
 option:arms:2
 option:none:1
@@ -41,6 +47,8 @@ text:This sentence says why only one thing is loud in a city.
 trait:walls:city:sym
 may-be-odd:yes
 seen:look:Trial.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 option:brick:2
 option:stone:2
 option:reed:1
@@ -70,6 +78,8 @@ text:This sentence makes walls of stone odd in a weak city.
 trait:gate:city:sym
 may-be-odd:yes
 seen:look:Trial.
+seen:play:What it changes for a visitor.
+seen:look:Something else to look at.
 option:wide:1
 option:narrow:1
 clause:weak-narrow:narrow:4

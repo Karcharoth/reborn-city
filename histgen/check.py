@@ -177,8 +177,8 @@ class _Found(Exception):
 def _replay(history, content, sources, decide, decide_odd):
     """Go through the decisions with the file's records.
 
-    decide_odd is called with a city's key, what could be odd there, and the
-    anomalies that the file has for it.
+    decide_odd is called where the anomaly of a city could have been spent and
+    the file says that it was, with what was possible and the record.
     """
     by_key = {record.key: record for record in history.records}
 
@@ -187,11 +187,12 @@ def _replay(history, content, sources, decide, decide_odd):
         decide(asking, trait, draw, fixed, record)
         return record
 
-    def look_up_odd(own, odds):
-        found = [by_key.get(own + "/" + trait.name) for trait in content.odd]
-        found = [r for r in found if r is not None and r.how == "anomaly"]
-        decide_odd(own, odds, found)
-        return found[0] if found else None
+    def look_up_odd(own, trait, odds, left):
+        record = by_key.get(own + "/" + trait.name)
+        if record is None or record.how != "anomaly":
+            return None
+        decide_odd(own, odds, record)
+        return record
 
     by_hand = [entry.partition("=")[0] for entry in history.set]
     walk = Walk(content, sources or SOURCES, look_up, look_up_odd, by_hand)
@@ -205,7 +206,7 @@ def _replay(history, content, sources, decide, decide_odd):
 def draw_for(history, content, key, sources=None):
     """What decided a key: its Draw, or None if it was not a choice.
 
-    For an anomaly it is the list of what could be odd in its city.
+    For an anomaly it is the list of the oddities that were possible.
     """
     found = []
 
@@ -214,8 +215,8 @@ def draw_for(history, content, key, sources=None):
             found.append(draw)
             raise _Found
 
-    def decide_odd(own, odds, records):
-        if any(record.key == key for record in records):
+    def decide_odd(own, odds, record):
+        if record.key == key:
             found.append(odds)
             raise _Found
 
@@ -255,13 +256,12 @@ def _compare_fields(report, record, should):
                                 "files give" % name))
 
 
-def _compare_odd(report, own, odds, records):
-    """The same for the anomaly of a city. Gives the id of its oddity."""
-    if len(records) != 1:
-        report.open.append((own, "it has %d anomalies and not one"
-                            % len(records)))
-        return None
-    record = records[0]
+def _compare_odd(report, odds, record):
+    """The same for the anomaly of a city. Gives the id of its oddity.
+
+    Whether it was to be spent at this fact was a matter of chance, and that
+    is not worked out again.
+    """
     id_ = split_reason(record.why[0])[0]
     for odd in odds:
         if odd.oddity.id == id_ and odd.asking.key == record.key:
@@ -288,12 +288,18 @@ def _decision_faults(history, content, sources, report):
         if record is not None:
             visited.add(record)
 
-    def decide_odd(own, odds, records):
-        id_ = _compare_odd(report, own, odds, records)
+    def decide_odd(own, odds, record):
+        id_ = _compare_odd(report, odds, record)
         if id_ is not None:
             chosen[anomaly_key(own)] = id_
-        for record in records[:1]:
-            visited.add(record)
+        visited.add(record)
+
+    if content.odd:
+        odd = [r.city for r in history.records if r.how == "anomaly"]
+        for city in range(1, history.cities + 1):
+            if odd.count(city) != 1:
+                report.open.append(("city/%d" % city, "it has %d anomalies "
+                                    "and not one" % odd.count(city)))
 
     try:
         _replay(history, content, sources, decide, decide_odd)

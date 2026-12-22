@@ -152,6 +152,27 @@ text:Below the place where the mourners stood, the women were filling their jars
 clause:gutting-lanes:plague:6
 if:livelihood:=:fishing
 text:The catch was gutted in the lanes, and the flies went from there to the cradles.
+clause:nobody-could-tell-them:@prev>fall/kind:7
+if:settlers:=:newcomers
+text:They made the old city's mistakes over again one by one, and nobody there could have told them.
+clause:nothing-to-rise:flood:-20
+if:water:=:wells
+text:There was no river near enough to rise, and no reeds to show where one had been.
+clause:water-at-the-corner:fire:-5
+if:lesson:=:corner-jars
+text:There was water at every corner, and most fires were out before the next house woke.
+clause:four-steps-up:flood:-5
+if:lesson:=:platforms
+text:The water had four steps to climb before it could reach anyone's bed.
+clause:behind-the-seals:famine:-5
+if:lesson:=:sealed-store
+text:There was one full store behind the seals, and a bad year or two could be waited out.
+clause:second-gate:invasion:-5
+if:lesson:=:inner-wall
+text:Anyone who got through the first gate found himself in a narrow lane, looking for the second.
+clause:left-in-the-trough:plague:-5
+if:lesson:=:washing-gate
+text:Most of what came in on people's hands was left behind in the trough.
 
 trait:fell:city:int
 stub:yes

@@ -7,9 +7,15 @@ the odds in city 2, or, to see a first city, with no city 1 at all.
 Values that nothing here tells apart are tried once: if a trait's clauses ask
 of the ruler only whether it is the temple, then the king, the elders and the
 merchants all give the same odds, and one of them stands for the three.
+
+The fall reads so many facts that even so there are millions of combinations.
+tally() counts them without listing them: reasons that share no fact cannot
+affect each other, so each such part is walked alone and the results are added.
 """
 import copy
 import itertools
+from collections import Counter
+from dataclasses import dataclass
 
 from histgen.choose import Asking, Draw, State, conditions_hold, weigh
 from histgen.model import HistoryError, Record
@@ -106,15 +112,16 @@ def _add(state, content, fact, value, city):
 
 
 def _conditions(trait, facts):
-    """(is it asked of the city before, Condition) for all that matters."""
+    """(is it asked of the city before, Condition, Trait whose it is) for all
+    that matters."""
     for condition in trait.when:
-        yield False, condition
+        yield False, condition, trait
     for clause in trait.clauses:
         for condition in clause.conditions:
-            yield False, condition
+            yield False, condition, trait
     for past, _, fact in facts:
         for condition in fact.when:
-            yield past, condition
+            yield past, condition, fact
 
 
 def groups(content, trait, facts):
@@ -130,7 +137,7 @@ def groups(content, trait, facts):
         # is only like itself.
         whole = any(about(False, c.path) for c in trait.clauses) or any(
             c.other and (about(past, c.path) or about(past, c.other))
-            for past, c in asked)
+            for past, c, _ in asked)
         alike = {}
         for value in _values(fact[2]):
             mark = value
@@ -139,8 +146,8 @@ def groups(content, trait, facts):
                 _add(state, content, fact, value, 2)
                 mark = tuple(
                     conditions_hold(state, _asking(
-                        content, 1 if past else 2, trait), [c]) is not None
-                    for past, c in asked if about(past, c.path))
+                        content, 1 if past else 2, whose), [c]) is not None
+                    for past, c, whose in asked if about(past, c.path))
             alike.setdefault(mark, []).append(value)
         result.append(list(alike.values()))
     return result
@@ -198,25 +205,45 @@ def _copy(state):
     return new
 
 
+def _cases(content, trait):
+    """(facts read, number of the city): a first city, and a later one.
+
+    A later city is another case even if only 'prev:absent' asks about it.
+    """
+    facts = facts_read(content, trait)
+    yield [f for f in facts if not f[0]], 1
+    if any(path.start == "prev" for _, condition, _ in _conditions(
+            trait, facts) for path in paths_of([condition])) or any(
+                c.path and c.path.start == "prev" for c in trait.clauses):
+        yield facts, 2
+
+
+def _whens(content, facts, city):
+    """(place in facts, 'when', Asking) of those that may be missing."""
+    return [(at, fact[2].when, _asking(
+        content, city - 1 if fact[0] else city, fact[2]))
+        for at, fact in enumerate(facts) if fact[2].when]
+
+
+def _possible(state, values, whens):
+    """Whether each fact is there exactly where its own 'when' holds."""
+    return all((conditions_hold(state, asking, when) is None)
+               == (values[at] is None) for at, when, asking in whens)
+
+
 def draws(content, trait, whole=False):
     """(values, Draw) for each combination; None if the draw is empty.
 
     whole: try every value, even those that make no difference. It finds
     nothing more, and is here for a test to prove that.
     """
-    facts = facts_read(content, trait)
     # What is sure, or taken from another number, is not a matter of weights.
     direct = whole or not trait.repeats or any(
         c.sure or (c.path and c.path.trait is trait) for c in trait.clauses)
     asked_of_itself = [[condition] for clause in trait.clauses
                        for condition in clause.conditions if any(
                            p.trait is trait for p in paths_of([condition]))]
-    here = [f for f in facts if not f[0]]
-    # A later city is another case even if only 'prev:absent' asks about it.
-    later = any(path.start == "prev" for _, condition in _conditions(
-        trait, facts) for path in paths_of([condition])) or any(
-            c.path and c.path.start == "prev" for c in trait.clauses)
-    for chosen, city in [(here, 1)] + ([(facts, 2)] if later else []):
+    for chosen, city in _cases(content, trait):
         if whole:
             tried = [_values(f[2]) for f in chosen]
         else:
@@ -224,21 +251,120 @@ def draws(content, trait, whole=False):
                      for group in groups(content, trait, chosen)]
         empty = _state(content, range(1, city + 1))
         asking = _asking(content, city, trait)
-        asked = [(value_at, fact[2].when, _asking(
-            content, city - 1 if fact[0] else city, fact[2]))
-            for value_at, fact in enumerate(chosen) if fact[2].when]
+        asked = _whens(content, chosen, city)
         for values in itertools.product(*tried):
             state = _copy(empty)
             for fact, value in zip(chosen, values):
                 _add(state, content, fact, value, city)
-            # A fact is there exactly where its own 'when' holds.
-            if any((conditions_hold(state, its, when) is None)
-                   != (values[at] is None) for at, when, its in asked):
+            if not _possible(state, values, asked):
                 continue
             if conditions_hold(state, asking, trait.when) is None:
                 continue
             known = None if direct else {"asked": asked_of_itself}
             yield from _numbers(state, asking, trait, values, known)
+
+
+@dataclass
+class Tally:
+    """What a walk found: how many combinations, how many of them left one
+    option or none, one that left none, and the ids of the reasons that hold
+    in all."""
+    combinations: int
+    single: int
+    none: int
+    example: object
+    always: set
+
+
+def _parts(facts, trait):
+    """[(places in facts, clauses, whether the trait's 'when' is here)]: no
+    fact is in two parts, and each clause and each 'when' reads the facts of
+    one part only."""
+    def places(past, conditions, path=None):
+        paths = list(paths_of(conditions)) + ([path] if path else [])
+        return {at for at, fact in enumerate(facts) for p in paths
+                if p.trait is fact[2]
+                and (past or p.start == "prev") == fact[0]}
+
+    parts = []
+    for some, clauses, when in (
+            [(places(False, c.conditions, c.path), [c], False)
+             for c in trait.clauses]
+            + [(places(fact[0], fact[2].when) | {at}, [], False)
+               for at, fact in enumerate(facts)]
+            + [(places(False, trait.when), [], True)]):
+        apart = []
+        for part in parts:
+            if some & part[0]:
+                some, clauses = some | part[0], part[1] + clauses
+                when = when or part[2]
+            else:
+                apart.append(part)
+        parts = apart + [(some, clauses, when)]
+    return [(sorted(some), clauses, when) for some, clauses, when in parts]
+
+
+def tally(content, trait):
+    """Count what draws() would give, for a trait that does not repeat and has
+    no clause that is 'sure'."""
+    if trait.repeats or any(c.sure for c in trait.clauses):
+        raise ValueError("%s has to be walked with draws()" % trait.name)
+    total = Tally(0, 0, 0, None, {c.id for c in trait.clauses})
+    # In this draw every option stays, so that all that fired can be read.
+    options = [copy.copy(o) for o in trait.options]
+    for option in options:
+        option.weight, option.free = 1 << 20, True
+    for facts, city in _cases(content, trait):
+        groups_ = groups(content, trait, facts)
+        empty = _state(content, range(1, city + 1))
+        asking = _asking(content, city, trait)
+        # (weight, whether anything speaks for it) of each option -> how many
+        # combinations come to that, and one of them.
+        sums = {((0, False),) * len(options): (1, ())}
+        always = set()
+        for places, clauses, when in _parts(facts, trait):
+            part = copy.copy(trait)
+            part.clauses = clauses
+            chosen = [facts[at] for at in places]
+            whens = _whens(content, chosen, city)
+            found, holds = {}, {c.id for c in clauses}
+            for values in itertools.product(*[
+                    [alike[0] for alike in groups_[at]] for at in places]):
+                state = _copy(empty)
+                for fact, value in zip(chosen, values):
+                    _add(state, content, fact, value, city)
+                if not _possible(state, values, whens) or when and (
+                        conditions_hold(state, asking, trait.when) is None):
+                    continue
+                rows = weigh(state, asking, part, options).rows
+                holds &= {f.clause.id for row in rows for f in row.fired}
+                mark = tuple((sum(f.weight for f in row.fired),
+                              any(f.weight > 0 for f in row.fired))
+                             for row in rows)
+                many, example = found.get(mark, (0, values))
+                found[mark] = (many + 1, example)
+            always |= holds
+            added = {}
+            for one, (many, example) in sums.items():
+                for other, (times, values) in found.items():
+                    mark = tuple((a[0] + b[0], a[1] or b[1])
+                                 for a, b in zip(one, other))
+                    before, first = added.get(mark, (0, example + values))
+                    added[mark] = (before + many * times, first)
+            sums = added
+        if sums:
+            total.always &= always
+        for mark, (many, example) in sums.items():
+            live = sum(1 for option, (weight, reason) in zip(
+                trait.options, mark) if option.weight + weight > 0
+                and (reason or option.free))
+            total.combinations += many
+            if live == 1:
+                total.single += many
+            elif live == 0:
+                total.none += many
+                total.example = total.example or example
+    return total
 
 
 def is_anchor(content, trait):

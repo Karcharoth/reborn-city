@@ -4,6 +4,7 @@
 trait:burial:city:sym
 seen:look:Coffins, graves, or bones under the floor.
 seen:play:Where digging turns up the dead, and what was left with them.
+seen:look:Something else to look at.
 option:floor:2
 text:It buried its dead under the floors of their houses.
 option:field:1
@@ -61,6 +62,7 @@ text:Boatmen asked to go out at the end the way they had gone out every morning.
 trait:money:city:sym
 seen:look:What lies in purses, jars and offering bowls.
 seen:play:What the shades of merchants will take.
+seen:look:Something else to look at.
 option:barley:2
 text:It paid in barley.
 option:silver:2
@@ -117,6 +119,7 @@ text:The seal of a trusted house was as good as the goods, and a great deal easi
 trait:walls:city:sym
 seen:look:What the houses are made of, and what they leave when they fall.
 seen:play:What can be dug through, dissolved or burnt.
+seen:look:Something else to look at.
 option:mudbrick:2
 text:It was built of mudbrick.
 option:stone:2
@@ -182,6 +185,7 @@ text:The old footings had only to be levered up and dragged to one side.
 trait:guards:city:sym
 seen:look:Who stands at the gate, and in whose colours.
 seen:play:Who has to be got past, and how they can be got round.
+seen:look:Something else to look at.
 option:porters:2
 text:Temple porters kept its gates.
 option:spearmen:2
@@ -238,6 +242,7 @@ trait:archive:city:sym
 when:writing:!=:none
 seen:look:Shelves, jars, or rows of slabs.
 seen:play:Where the records are, and who is near them.
+seen:look:Something else to look at.
 option:temple-store:2
 text:It kept its records in the temple storerooms.
 option:house-jars:2

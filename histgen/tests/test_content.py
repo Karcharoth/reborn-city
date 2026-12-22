@@ -20,7 +20,9 @@ option:Somewhere:1
 option:Elsewhere:1
 trait:water:city:sym
 root:yes
+minor:yes
 seen:look:Wells or canals.
+seen:play:Padding.
 option:canal:5
 option:wells:5
 """
@@ -28,10 +30,14 @@ option:wells:5
 TEXT = "text:Eight words are the least that one reason needs.\n"
 
 
+# What a trait needs besides one 'seen:look'. See refuse_after().
+PAD = "minor:yes\nseen:play:Padding.\n"
+
+
 def derived(*body, name="walls", type_="sym"):
     """A derived trait to put after BASE; body goes after its options."""
-    return ("trait:%s:city:%s\nseen:look:Plain.\noption:brick:2\n"
-            "option:stone:2\n" % (name, type_)) + "".join(body)
+    return ("trait:%s:city:%s\nseen:look:Plain.\n%soption:brick:2\n"
+            "option:stone:2\n" % (name, type_, PAD)) + "".join(body)
 
 
 def clause(*conditions, id_="one", option="brick", weight="8", text=TEXT):
@@ -55,10 +61,13 @@ class Loading(unittest.TestCase):
             self.assertEqual(int(said.split(":")[1]), line, said)
 
     def refuse_after(self, extra, message, offset=None, outside=None):
-        """offset is the line at fault, counted from 1 in extra."""
+        """offset is the line at fault, counted from 1 in extra, without the
+        two lines of each PAD."""
         line = None
         if offset is not None:
-            line = BASE.count("\n") + offset
+            counted = [i for i, text in enumerate(extra.split("\n"), 1)
+                       if text + "\n" not in PAD.splitlines(True)]
+            line = BASE.count("\n") + counted[offset - 1]
         self.refuse(BASE + extra, message, line, outside)
 
 
@@ -115,7 +124,8 @@ class RefusedLines(Loading):
         # The game's reader would take the end of a long comment for a line.
         self.refuse_after("# " + "x" * 897 + "\n", "too long", 1)
         self.load(BASE + "# " + "x" * 896 + "\n")
-        self.load(BASE + "seen:look:" + "x" * 888 + "\n")
+        self.load(BASE + "trait:mood:city:sym\nstub:yes\nseen:look:" + "x" * 888
+                  + "\noption:calm:1\n")
 
     def test_number_of_fields(self):
         self.refuse_after("option:reed\n", "number of fields", 1)
@@ -188,7 +198,7 @@ class RefusedNames(Loading):
 
 class RefusedOrder(Loading):
     GOD = ("thing:god:city\nfixed:yes\ntrait:domain:god:sym\n"
-           "seen:look:Plain.\noption:salt:2\noption:grain:2\n"
+           "seen:look:Plain.\n" + PAD + "option:salt:2\noption:grain:2\n"
            + clause("water:=:canal", id_="god-one", option="salt"))
     OTHER = "text:Another reason of at least eight whole words here.\n"
 
@@ -274,14 +284,16 @@ class RefusedPaths(Loading):
         text = derived(clause("water:=:canal")).replace(
             "seen:look", "repeats:2:2\nseen:look")
         for condition, message in (("walls/*:!=:brick", "'!='"),
-                                   ("walls/*:absent", "'*'")):
+                                   ("walls/*:absent", "'*'"),
+                                   ("walls/*:present", "'*'")):
             self.refuse_after(text + derived(clause(
                 condition, id_="two", text=RefusedOrder.OTHER),
                 name="money"), message, 14)
 
-    def test_absent_has_no_right_side(self):
-        self.refuse_after(derived(clause("prev:absent:yes")),
-                          "no right side", 6)
+    def test_absent_and_present_have_no_right_side(self):
+        for word in ("absent", "present"):
+            self.refuse_after(derived(clause("prev:%s:yes" % word)),
+                              "'%s' has no right side" % word, 6)
 
     def test_comparisons_need_numbers(self):
         self.refuse_after(derived(clause("water:<=:canal")),
@@ -318,10 +330,79 @@ class RefusedPaths(Loading):
                                         "prev>walls:=:brick")))
 
 
+class RefusedSeen(Loading):
+    """Three ways to notice a main fact, and two a detail."""
+    LOOK, MORE = "seen:look:Plain.\n", "seen:look:Plainer.\n"
+    PLAY = "seen:play:Plainest.\n"
+
+    def trait(self, *seen, bricks="", stones="", name="walls"):
+        return ("trait:%s:city:sym\n" % name + "".join(seen)
+                + "option:brick:2\n" + bricks + "option:stone:2\n" + stones
+                + clause("water:=:canal"))
+
+    def test_main_facts(self):
+        look, more, play = self.LOOK, self.MORE, self.PLAY
+        self.load(BASE + self.trait(look, more, play))
+        self.load(BASE + self.trait(play, play, play))
+        self.refuse_after(self.trait(look, play), "needs 3 ways", 1)
+        self.refuse_after(self.trait(look, more, look), "no 'seen:play'", 1)
+        self.refuse_after(self.trait(), "no 'seen'", 1)
+
+    def test_a_line_under_every_option_is_one_way(self):
+        both = {"bricks": "seen:look:Red.\n", "stones": "seen:look:Grey.\n"}
+        self.load(BASE + self.trait(self.LOOK, self.PLAY, **both))
+        self.refuse_after(self.trait(self.PLAY, **both), "needs 3 ways", 1)
+        self.refuse_after(self.trait(self.LOOK, self.MORE, **both),
+                          "no 'seen:play'", 1)
+        self.load(BASE + self.trait("minor:yes\n", self.PLAY, **both))
+
+    def test_all_options_or_none(self):
+        self.refuse_after(self.trait(self.LOOK, self.MORE, self.PLAY,
+                                     bricks="seen:look:Red.\n"),
+                          "'stone' has no 'seen', and others have", 7)
+
+    def test_lines_under_an_option(self):
+        head = (self.LOOK, self.MORE, self.PLAY)
+        self.refuse_after(self.trait(*head, bricks="seen:play:Red.\n"),
+                          "only have 'seen:look'", 6)
+        self.refuse_after(self.trait(*head, bricks="seen:look:Red.\n" * 2),
+                          "given twice", 7)
+        self.refuse_after(self.trait(*head) + "seen:look:Red.\n",
+                          "under a trait or an option", 10)
+
+    def test_minor(self):
+        self.load(BASE + self.trait("minor:yes\n", self.LOOK, self.PLAY))
+        for line, missing in ((self.PLAY, "look"), (self.LOOK, "play")):
+            self.refuse_after("trait:mood:city:sym\nroot:yes\n" + line
+                              + "minor:yes\noption:calm:1\n",
+                              "no 'seen:%s'" % missing, 1)
+
+    def test_placeholders_need_one(self):
+        self.load(BASE + self.trait("stub:yes\n", self.LOOK))
+        self.refuse_after(self.trait("stub:yes\n"), "no 'seen'", 1)
+
+    def test_ruins(self):
+        head = (self.LOOK, self.MORE, self.PLAY)
+        ruins = {"bricks": "ruin:A heap.\n", "stones": "ruin:A ring.\n"}
+        content = self.load(BASE + self.trait(*head, name="heart", **ruins))
+        self.assertEqual([o.ruin for o in content.trait(
+            "city", "heart").options], ["A heap.", "A ring."])
+        self.refuse_after(self.trait(*head, **ruins),
+                          "under an option of 'heart'", 6)
+        self.refuse_after(self.trait("ruin:No.\n", *head, name="heart"),
+                          "under an option of 'heart'", 2)
+        self.refuse_after(self.trait(*head, name="heart",
+                                     stones="ruin:A ring.\n"),
+                          "'brick' has no 'ruin', and others have", 5)
+        self.refuse_after(self.trait(*head, name="heart",
+                                     bricks="ruin:A heap.\n" * 2),
+                          "given twice", 7)
+
+
 class RefusedTraits(Loading):
     def test_no_seen(self):
         text = derived(clause("water:=:canal")).replace(
-            "seen:look:Plain.\n", "")
+            "seen:look:Plain.\n" + PAD, "")
         self.refuse_after(text, "no 'seen'", 1)
 
     def test_clause_without_text(self):
@@ -413,7 +494,8 @@ class ReasonsMustMatter(Loading):
 class SealedFiles(Loading):
     OPEN = BASE + derived(clause("water:=:canal"))
     SECRET = "unmistakable"
-    GOOD = ("trait:dummy:city:sym\nseen:look:Nothing.\noption:unmistakable:1\n"
+    GOOD = ("trait:dummy:city:sym\nminor:yes\nseen:look:Nothing.\n"
+            "seen:play:Nothing.\noption:unmistakable:1\n"
             + clause("water:=:canal", id_="dummy", option=SECRET,
                      text="text:A dummy reason with rather more than eight "
                      "words.\n"))
@@ -444,15 +526,15 @@ class SealedFiles(Loading):
 
     def test_errors_give_only_the_place(self):
         bad = {
-            "unknown line": (self.GOOD + "unmistakable:1\n", 7),
-            "bad number": (self.GOOD.replace(":8", ":unmistakable"), 4),
+            "unknown line": (self.GOOD + "unmistakable:1\n", 9),
+            "bad number": (self.GOOD.replace(":8", ":unmistakable"), 6),
             "unknown name": (self.GOOD.replace("if:water", "if:" +
-                                               self.SECRET), 5),
+                                               self.SECRET), 7),
             "clash with an open name": (
                 self.GOOD.replace("trait:dummy", "trait:walls"), 1),
             "adding to an open trait": ("option:unmistakable:1\n", 1),
             "unknown option": (self.GOOD.replace("option:unmistakable",
-                                                 "option:other"), 4),
+                                                 "option:other"), 6),
         }
         for what, (text, line) in bad.items():
             with self.assertRaises(ContentError) as caught:

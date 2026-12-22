@@ -4,11 +4,13 @@
 # One fact in each city goes against its pattern: an oddity in place of what a
 # clause made usual. The clause is then told as well, under 'usual', so in a
 # trait that may be odd no clause may say that the usual thing was done.
+# 38-money.txt has the last trait that may be odd.
 
 trait:burial:city:sym
 may-be-odd:yes
 seen:look:Coffins, graves, or bones under the floor.
 seen:play:Where digging turns up the dead, and what was left with them.
+seen:look:Where people step round something that is not there.
 option:floor:2
 text:It buried its dead under the floors of their houses.
 option:field:1
@@ -62,6 +64,18 @@ text:Men who died abroad came home in a box, and a box came to seem the decent t
 clause:every-morning:water:7
 if:livelihood:=:fishing
 text:Boatmen asked to go out at the end the way they had gone out every morning.
+clause:way-their-parents-went:@prev>burial:7
+if:settlers:=:returned
+if:death:!=:feared
+text:Old people asked to go the way that their own parents had gone, and their children had been told which way that was.
+clause:slept-on-top:field:8
+if:prev>burial:=:floor
+if:prev>fall/kind:=:plague
+if:settlers:!=:newcomers
+text:The old city had slept on top of its dead and sickened, and people wanted a good walk between the two.
+clause:no-current:water:-20
+if:water:=:wells
+text:There was no current there to carry anyone away, and nobody would put a body down a well.
 usual:floor
 text:Its dead should have lain under the floors of their houses.
 usual:field
@@ -75,11 +89,6 @@ if:prev>burial:=:coffin
 if:death:!=:feared
 if:water:!=:wells
 text:Diggers in the mound kept lifting out the old city's coffins whole, and a good coffin seemed too good to put back.
-oddity:other-side-of-a-lid:coffin:8
-if:prev>fall/kind:=:plague
-if:death:!=:feared
-if:livelihood:!=:herds
-text:Every child knew that the old city had sickened, and a body seemed safest on the other side of a lid.
 oddity:priests-box:coffin:8
 if:ruler:=:temple
 if:death:=:honoured
@@ -112,101 +121,10 @@ if:wealth:=:rich
 if:livelihood:=:barley
 text:The potters sold coffins ready made, and people with money would sooner pay for a thing than think about it.
 
-trait:money:city:sym
-may-be-odd:yes
-seen:look:What lies in purses, jars and offering bowls.
-seen:play:What the shades of merchants will take.
-option:barley:2
-text:It paid in barley.
-option:silver:2
-text:It paid in weighed silver.
-option:wool:2
-text:It paid in wool by weight.
-option:shells:2
-text:It paid in shells.
-option:tokens:2
-text:It paid in stamped lumps of clay.
-clause:ration-jars:barley:7
-if:ruler:=:temple
-text:The temple counted everything in rations, and every house already owned a measuring jar.
-clause:harvest-debt:barley:6
-if:livelihood:=:barley
-text:Debts fell due at harvest, when a full sack was the one thing every debtor had.
-clause:eaten-tonight:barley:5
-if:wealth:=:poor
-text:Nobody had anything saved, and people wanted wages that they could eat that night.
-clause:like-for-like:barley:4
-if:ruler:=:elders
-text:The old families kept the granary between them, and a measure of grain was the one thing they all trusted.
-clause:shearing-day:wool:8
-if:livelihood:=:herds
-text:A fleece was the one thing every family had at shearing.
-clause:two-month-road:silver:7
-if:livelihood:=:trade
-text:Grain spoils on a donkey, and a caravan wants pay that will still be pay in two months.
-clause:pair-of-scales:silver:5
-if:openness:=:open
-text:Traders from five valleys agreed on nothing except a pair of scales.
-clause:cut-bracelets:silver:5
-if:wealth:=:rich
-text:Wives wore the household's savings on their arms, and a bracelet can be cut up and weighed.
-clause:weight-by-gate:silver:5
-if:writing:=:stone
-text:A standard weight stood beside the gate with its measure carved on it, and anyone could test his own.
-clause:forty-on-string:shells:8
-if:livelihood:=:fishing
-text:Children strung them while the nets dried, and forty on a string was always forty.
-clause:round-the-neck:shells:6
-if:writing:=:none
-text:A debt is hard to deny when it hangs on a string round the neck, where both sides can count it.
-clause:clerks-lumps:tokens:6
-if:writing:=:clay
-text:Every clerk had wet clay and a seal to hand, and a stamped lump is easier to pass on than a goat.
-clause:kings-kitchen:tokens:6
-if:ruler:=:palace
-text:The king's kitchen gave labourers their supper, and a stamped pledge is easy to check at a kitchen door.
-clause:trusted-seal:tokens:5
-if:ruler:=:merchants
-text:The seal of a trusted house was as good as the goods, and a great deal easier to carry.
-usual:barley
-text:It should have paid in barley.
-usual:silver
-text:It should have paid in weighed silver.
-usual:wool
-text:It should have paid in wool by weight.
-usual:shells
-text:It should have paid in shells.
-usual:tokens
-text:It should have paid in stamped lumps of clay.
-# In every city at least two of the six that follow are possible, and they are
-# for different options, so that one is always left. A test makes sure of it.
-oddity:only-counted:shells:2
-if:openness:=:closed
-text:Shells need only be counted, and a man was paid in front of people who had known him all his life and could count along.
-oddity:every-seal-known:tokens:2
-if:openness:=:closed
-text:Everyone inside knew every seal, so a stamped lump was as good as a witness.
-oddity:strangers-silver:silver:2
-if:openness:=:wary
-text:Strangers brought their silver in and carried it out again, and it was the one thing of theirs that could be weighed and believed.
-oddity:hard-to-hide:wool:2
-if:openness:=:wary
-text:A fleece is hard to hide under a cloak, and people liked to see what a stranger was carrying.
-oddity:too-many-purities:barley:2
-if:openness:=:open
-text:Foreign silver came in so many purities that people would sooner be paid in something they could eat.
-oddity:spent-before-leaving:tokens:2
-if:openness:=:open
-text:A stranger could be paid with a lump that only local houses would honour, so he spent it before he left.
-oddity:dug-up-silver:silver:8
-if:prev>money:=:silver
-if:prev>fall/kind:!=:invasion
-if:wealth:!=:poor
-text:Spades kept turning up the old city's cut silver, and people spent what they found.
-
 trait:walls:city:sym
 seen:look:What the houses are made of, and what they leave when they fall.
 seen:play:What can be dug through, dissolved or burnt.
+seen:look:What lies along the foot of a wall after rain.
 option:mudbrick:2
 text:It was built of mudbrick.
 option:stone:2
@@ -268,11 +186,20 @@ text:The same bricks came up again, greyer, with two sets of thumbprints in them
 clause:levered-up:stone:6
 if:prev>walls:=:stone
 text:The old footings had only to be levered up and dragged to one side.
+clause:black-beams:mudbrick:7
+if:prev>walls:=:timber
+if:prev>fall/kind:=:fire
+text:Black ends of beams came up wherever anyone dug, and clay does not burn.
+clause:melted-like-salt:stone:7
+if:prev>walls:=:mudbrick
+if:prev>fall/kind:=:flood
+text:Every pit went down through old walls that had melted like salt, and nobody wanted to sleep inside another.
 
 trait:guards:city:sym
 may-be-odd:yes
 seen:look:Who stands at the gate, and in whose colours.
 seen:play:Who has to be got past, and how they can be got round.
+seen:look:How the watch is changed, and what the new men bring to sit on.
 option:porters:2
 text:Temple porters kept its gates.
 option:spearmen:2
@@ -324,6 +251,10 @@ if:wealth:=:poor
 if:openness:!=:closed
 if:ruler:!=:palace
 text:No house there held anything that a thief would have carried past the first hill.
+clause:old-accent:spearmen:7
+if:settlers:=:conquerors
+if:ruler:=:palace
+text:The servants still spoke like the old city, and the king did not want one of them near the bar of the gate.
 usual:porters
 text:Temple porters should have kept its gates.
 usual:spearmen
@@ -346,14 +277,14 @@ if:openness:!=:closed
 text:The dead left by the same gate, and nobody but a hillman would stand there after dark.
 oddity:other-peoples-sons:levy:8
 if:prev>guards:=:hired
-if:prev>fall/kind:=:invasion
+if:lesson:=:left-spears
 if:ruler:!=:merchants
 text:The old city had paid other people's sons to stand at its gate, and songs still told how that ended.
 oddity:washed-at-the-gate:porters:8
-if:prev>fall/kind:=:plague
+if:lesson:=:washing-gate
 if:ruler:!=:temple
 if:openness:!=:closed
-text:Newcomers had to be washed against the old city's sickness, and only the shrine's people would touch them.
+text:Anyone who came in had to be washed against the old city's sickness, and only the shrine's people would touch them.
 oddity:own-servants:levy:8
 if:ruler:=:merchants
 if:wealth:=:rich
@@ -380,6 +311,8 @@ text:The shrine's doorkeepers were the only men in the city who had sworn never 
 
 trait:archive:city:sym
 when:writing:!=:none
+when:size:!=:village
+minor:yes
 seen:look:Shelves, jars, or rows of slabs.
 seen:play:Where the records are, and who is near them.
 option:temple-store:2

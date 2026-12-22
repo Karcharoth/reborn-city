@@ -63,10 +63,13 @@ text:A fisherman will lend his wife's brother anything but his boat, so each of 
 clause:spoiled-cloth-sells:dyes:7
 if:livelihood:=:trade
 text:Shellfish and madder came in with the bales, and spoiled cloth sells if it is red.
-clause:asked-for-by-name:@prev>craft:8
+clause:asked-for-by-name:@prev>craft:20
 if:settlers:=:returned
 text:The old city's work was still asked for by name in other valleys, and nobody else had been taught how it was done.
-clause:tin-from-far-off:bronze:-40
+clause:kept-the-makers:@prev>craft:20
+if:settlers:=:conquerors
+text:They had killed the men who fought, and kept the men who could make things.
+clause:tin-from-far-off:bronze:-60
 if:wealth:=:poor
 text:Tin comes from a long way off, and nobody there could have paid the carter for it.
 clause:no-shellfish-there:dyes:-40
@@ -74,7 +77,7 @@ if:wealth:=:poor
 if:openness:=:closed
 if:livelihood:!=:trade
 text:Shellfish and madder come from far off, and nobody who sold them was let in.
-clause:water-in-a-trough:boats:-20
+clause:water-in-a-trough:boats:-60
 if:water:=:wells
 text:There was nothing there to float a boat on but the water in a trough.
 
@@ -149,6 +152,16 @@ text:There was nobody even to shut the gate, let alone to send people home at du
 clause:no-emptying-a-market:emptied:-40
 if:heart:=:market
 text:A city with a market in the middle of it is never empty while there is light to see by.
+clause:whose-cousin-is-coming:packed:-40
+if:size:=:town
+if:heart:!=:market
+text:A few dozen lanes are never so full that a man can't see whose cousin is coming.
+clause:lane-ends-in-the-open:emptied:5
+if:size:=:town
+text:The last lane ended in open ground, and by sunrise most people were out there at work.
+clause:shutters-at-dusk:curfew:4
+if:size:=:town
+text:In a town one horn reaches every door, and nobody can say that he did not hear it.
 usual:packed
 text:Its streets should have been packed all day.
 usual:emptied
@@ -281,7 +294,7 @@ text:Its dead went about as bare bones.
 seen:look:Bones of its dead lie in drifts in odd corners, and have not stayed as they were swept.
 option:dried:2
 text:Its dead went about dry and whole.
-seen:look:Its dead are dry, brown and whole, and still wear their best.
+seen:look:Its dead are dry, brown and whole, and turn their heads.
 option:drowned:2
 text:Its dead went about dripping wet.
 seen:look:Its dead leave wet footprints, and they begin at the water.
@@ -301,9 +314,11 @@ if:size:!=:town
 text:Families asked their dead for advice, and liked to have a face to ask.
 clause:digs-for-onions:images:5
 if:burial:=:floor
+if:death:!=:ignored
 text:A figure has to be set over the place, or sooner or later somebody digs there to bury onions.
 clause:kiln-half-empty:images:5
 if:craft:=:pots
+if:death:!=:ignored
 text:A potter whose kiln is half empty will fill it up with other people's grandfathers.
 clause:which-was-which:images:5
 if:writing:=:none
@@ -311,7 +326,12 @@ if:death:!=:ignored
 text:With nothing written down, a painted face was the only way to remember which grandfather was which.
 clause:seldom-disappointed:specters:7
 if:death:=:feared
+if:heart:!=:tombs
 text:People who lie awake listening for their dead are seldom disappointed.
+clause:from-its-own-door:specters:7
+if:death:=:feared
+if:heart:=:tombs
+text:People who had to walk home past the tombs always had something to tell when they got there.
 clause:nobody-speaks-of-him:specters:6
 if:death:=:ignored
 text:A dead man whom nobody speaks of has nothing to do but walk about until somebody looks at him.
@@ -335,6 +355,12 @@ clause:tight-lids:dried:6
 if:burial:=:coffin
 if:water:!=:wells
 text:Good coffins with tight lids keep out everything, air too.
+clause:moved-up:bones:6
+if:heart:=:tombs
+text:Room had to be made for each new grandfather, and those who had been moved up too often came apart.
+clause:nobody-put-them-back:bones:5
+if:death:=:ignored
+text:Whatever a dog or a drain-digger turned up was left where it lay, since it was nobody's business.
 clause:seen-lower-down:drowned:8
 if:burial:=:water
 text:Those who were let go upstream were seen again lower down.
@@ -358,9 +384,8 @@ if:burial:!=:water
 text:A canal takes somebody every summer, and those were the ones who would not stay where they had been put.
 oddity:dry-as-an-oven:dried:8
 if:heart:=:tombs
-if:burial:!=:coffin
 if:water:!=:marsh
-text:The tombs in the middle of the city were as dry as an oven, and the great families in them kept better than their bread did.
+text:The tombs in the middle of the city were as dry as an oven, and people's grandfathers kept better in them than bread did at home.
 oddity:something-to-sit-there:images:8
 if:death:=:ignored
 if:wealth:=:rich

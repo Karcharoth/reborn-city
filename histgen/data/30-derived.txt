@@ -5,9 +5,12 @@
 # clause made usual. The clause is then told as well, under 'usual', so in a
 # trait that may be odd no clause may say that the usual thing was done.
 # 38-money.txt has the last trait that may be odd.
+#
+# A city laid out round its tombs has no 'burial': all its dead lie in them.
 
 trait:burial:city:sym
 may-be-odd:yes
+when:heart:!=:tombs
 seen:look:Coffins, graves, or bones under the floor.
 seen:play:Where digging turns up the dead, and what was left with them.
 seen:look:Where people step round something that is not there.
@@ -25,13 +28,8 @@ text:People thought the dead walked home, and that a lid stamped with the family
 clause:crooked-path:field:5
 if:death:=:feared
 text:It was thought that a body carried out by a crooked path would not learn the way home.
-clause:rest-made-do:floor:8
-if:death:=:honoured
-if:heart:=:tombs
-text:Only the great families had tombs to walk to, and everyone else wanted an ancestor within call too.
 clause:near-hearth:floor:8
 if:death:=:honoured
-if:heart:!=:tombs
 text:Every marriage was talked over with the ancestors, and nobody cared to walk far to ask.
 clause:painted-box:coffin:5
 if:death:=:honoured
@@ -69,21 +67,21 @@ text:Men who died abroad came home in a box, and a box came to seem the decent t
 clause:every-morning:water:7
 if:livelihood:=:fishing
 text:Boatmen asked to go out at the end the way they had gone out every morning.
-clause:way-their-parents-went:@prev>burial:7
+clause:way-their-parents-went:@prev>burial:20
 if:settlers:=:returned
 if:death:!=:feared
 text:Old people asked to go the way that their own parents had gone, and their children had been told which way that was.
+clause:like-those-below:@prev>burial:-20
+if:settlers:=:newcomers
+text:They had met the old city's dead while they dug, and did not mean to be met like that themselves.
 clause:slept-on-top:field:8
 if:prev>burial:=:floor
 if:prev>fall/kind:=:plague
 if:settlers:!=:newcomers
 text:The old city had slept on top of its dead and sickened, and people wanted a good walk between the two.
-clause:no-current:water:-20
+clause:no-current:water:-60
 if:water:=:wells
 text:There was no current there to carry anyone away, and nobody would put a body down a well.
-clause:where-he-was-put:water:-60
-if:heart:=:tombs
-text:People who walked past tombs every day wanted a grandfather to stay where he had been put.
 usual:floor
 text:Its dead should have lain under the floors of their houses.
 usual:field
@@ -202,6 +200,15 @@ clause:melted-like-salt:stone:7
 if:prev>walls:=:mudbrick
 if:prev>fall/kind:=:flood
 text:Every pit went down through old walls that had melted like salt, and nobody wanted to sleep inside another.
+clause:sank-on-the-way:stone:-60
+if:water:=:marsh
+text:A block on a sledge went into the marsh at the first soft place, and the sledge went with it.
+clause:out-of-the-channel:mudbrick:5
+if:water:=:marsh
+text:Every channel that was cut for a boat left a bank of mud beside it, and the sun did the rest.
+clause:no-second-storey:reed:-60
+if:size:=:great
+text:Nobody has yet put a second storey on a bundle of reeds.
 
 trait:guards:city:sym
 may-be-odd:yes

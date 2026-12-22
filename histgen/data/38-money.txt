@@ -26,7 +26,7 @@ text:Debts fell due at harvest, when a full sack was the one thing every debtor 
 clause:eaten-tonight:barley:5
 if:wealth:=:poor
 text:Nobody had anything saved, and people wanted wages that they could eat that night.
-clause:like-for-like:barley:4
+clause:like-for-like:barley:5
 if:ruler:=:elders
 text:The old families kept the granary between them, and a measure of grain was the one thing they all trusted.
 clause:shearing-day:wool:8
@@ -62,6 +62,14 @@ text:The seal of a trusted house was as good as the goods, and a great deal easi
 clause:old-debts:@prev>money:6
 if:settlers:=:returned
 text:Old debts had been reckoned in it, and the families who were owed had kept count.
+clause:brought-some-with-him:@prev>money:20
+if:settlers:=:neighbours
+if:openness:=:open
+text:Every stranger who came to the gate had brought some of it with him.
+clause:more-than-they-said:@prev>money:20
+if:settlers:=:neighbours
+if:openness:!=:open
+text:The villages had always been paid in it, and had more of it put by than they cared to say.
 usual:barley
 text:It should have paid in barley.
 usual:silver
@@ -95,10 +103,6 @@ text:A stranger could be paid with a lump that only local houses would honour, s
 oddity:reckoned-in-fleeces:wool:8
 if:settlers:=:newcomers
 text:They had reckoned everything in fleeces on the way there, and did not mean to learn other people's sums.
-oddity:size-of-a-measure:barley:8
-if:settlers:=:neighbours
-if:livelihood:!=:barley
-text:Each of the villages that built it had its own weights and its own way of counting, and only a barley measure was the same in all of them.
 oddity:owed-to-the-army:silver:8
 if:settlers:=:conquerors
 text:The army had been promised silver, and would not hear of being paid in goats.

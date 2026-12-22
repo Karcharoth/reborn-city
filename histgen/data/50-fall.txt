@@ -59,6 +59,10 @@ clause:untended-graves:long:5
 if:death:=:honoured
 if:burial:!=:water
 text:Nobody wanted to be the son who left the family graves untended.
+clause:shut-the-small-door:long:5
+if:death:=:honoured
+if:heart:=:tombs
+text:Whoever moved away would have had to shut his father's door behind him.
 clause:nobody-to-leave:short:5
 if:death:=:ignored
 text:No household there had an ancestor whom it minded leaving behind.

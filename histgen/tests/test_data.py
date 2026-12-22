@@ -26,7 +26,8 @@ ROOTS = ["water", "livelihood", "ruler", "openness", "death", "writing",
 DERIVED = ["settlers", "size", "loud", "heart", "old-heart", "turned-to",
            "lesson", "burial", "walls", "guards", "archive", "craft",
            "streets", "insider", "shades", "steps", "court", "wares",
-           "boats", "dole", "flock", "turns", "tomb-rule", "money"]
+           "boats", "dole", "flock", "turns", "tomb-rule", "prize",
+           "money"]
 ODD = ["heart", "old-heart", "burial", "guards", "streets", "insider",
        "shades", "money"]
 # The one question that is asked only about each heart.
@@ -56,7 +57,9 @@ MEMORIES = [
     "way-their-parents-went", "slept-on-top", "washed-at-the-gate",
     "other-peoples-sons", "old-debts", "donkeys-knew-the-way",
     "wintered-side-by-side", "came-for-dried-fish", "which-were-sweet",
-    "asked-for-by-name", "grain-stays-at-home"]
+    "asked-for-by-name", "grain-stays-at-home", "same-well",
+    "kept-the-makers", "brought-some-with-him", "more-than-they-said",
+    "out-and-in-again"]
 
 
 class RealContent(unittest.TestCase):
@@ -210,8 +213,8 @@ class RealContent(unittest.TestCase):
             walked.append(trait.name)
             found = self.tally(walk.made_loud(self.content, trait))
             self.assertEqual(found.none, 0, (trait.name, found.example))
-        self.assertEqual(walked, ["burial", "guards", "craft", "streets",
-                                  "boats", "kind"])
+        self.assertEqual(walked, ["burial", "walls", "guards", "craft",
+                                  "streets", "boats", "prize", "kind"])
 
     def test_every_root_has_something_left(self):
         for trait in self.traits:
@@ -241,6 +244,8 @@ class RealContent(unittest.TestCase):
                 low, high = 0, 60
                 if trait.name in ("craft", "streets", "insider", "shades"):
                     low, high = 5, 45
+                if trait.name == "prize":
+                    low, high = 5, 30
                 if trait.root:
                     low = 3
                 elif trait.name == "kind":
@@ -394,6 +399,8 @@ class RealContent(unittest.TestCase):
                 more = facts["size"] != "village"
                 self.assertEqual("craft" in facts, more)
                 self.assertEqual("streets" in facts, more)
+                self.assertEqual("prize" in facts, more)
+                self.assertEqual("burial" in facts, facts["heart"] != "tombs")
                 self.assertEqual("insider" in facts,
                                  facts["openness"] != "open")
                 self.assertIn("shades", facts)
@@ -496,7 +503,13 @@ class RealContent(unittest.TestCase):
             ({"streets": "curfew"}, {"guards": "nobody"}),
             ({"streets": "all-hours"}, {"lesson": "cold-hearths"}),
             ({"streets": "emptied"}, {"heart": "market"}),
-            ({"shades": "drowned"}, {"water": "wells"})]
+            ({"shades": "drowned"}, {"water": "wells"}),
+            ({"heart": "well"}, {"water": "river"}),
+            ({"heart": "well"}, {"water": "canal"}),
+            ({"heart": "well"}, {"water": "marsh"}),
+            ({"walls": "stone"}, {"water": "marsh"}),
+            ({"walls": "reed"}, {"size": "great"}),
+            ({"prize": "silver"}, {"wealth": "poor"})]
         for livelihood in ("barley", "herds", "fishing"):
             impossible.append(({"livelihood": livelihood, "wealth": "poor",
                                 "openness": "closed"}, {"craft": "dyes"}))
@@ -511,18 +524,39 @@ class RealContent(unittest.TestCase):
                                          for k, v in both.items()),
                                      (seed, both))
 
-    def test_a_city_round_its_tombs_gives_no_dead_to_the_water(self):
-        """Only an anomaly may, which has its own reason."""
-        round_tombs = 0
+    def test_what_only_an_anomaly_may_give(self):
+        """Facts that need a reason of their own: a town where a crowd hides
+        people without a market, and figures of dead who get little thought."""
+        found = Counter()
         for seed, history in enumerate(self.histories):
             for city, records in by_city(history).items():
-                if not city or self.cities[seed][city]["heart"] != "tombs":
-                    continue
-                round_tombs += 1
-                for r in records:
-                    if r.trait == "burial" and r.value == "water":
-                        self.assertEqual(r.how, "anomaly", (seed, city))
-        self.assertGreater(round_tombs, 100)
+                facts = facts_of(records)
+                for name, there in (
+                        ("streets", facts.get("size") == "town"
+                         and facts["heart"] != "market"
+                         and facts["streets"] == "packed"),
+                        ("shades", facts.get("death") == "ignored"
+                         and facts["shades"] == "images")):
+                    if there:
+                        found[name] += 1
+                        self.assertEqual(
+                            [r.how for r in records if r.trait == name],
+                            ["anomaly"], (seed, city))
+        self.assertEqual(len(found), 2)
+
+    def test_a_lesson_that_failed_is_seldom_tried_again(self):
+        """If the old city had one and still fell to that very thing, the next
+        one mostly takes the other of the pair."""
+        failed = again = 0
+        for cities in self.cities:
+            for n in range(3, 16):
+                before, city = cities[n - 1], cities[n]
+                if ("lesson" in city and before.get("lesson")
+                        in LESSONS[before["kind"]]):
+                    failed += 1
+                    again += city["lesson"] == before["lesson"]
+        self.assertGreater(failed, 100)
+        self.assertLess(3 * again, failed)
 
     def test_reasons_that_would_contradict_each_other(self):
         """The same for pairs of reasons: no city may give both."""

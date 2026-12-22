@@ -260,13 +260,13 @@ class Chronicle(unittest.TestCase):
             "City 1 Masts or bundled prows above the roofs, and a street that "
             "ends in water. It was sacked. "
             "City 2 Houses are built straight across the old streets, and "
-            "bones from the footings lie in a heap by the wall. It lived on "
+            "the tops of old walls show through the floors. It lived on "
             "barley. A stepped tower of brick over the roofs, with smoke at "
             "the top. The one part of the city that is plainly older than the "
-            "rest. People are at work in it, and the doors are all in the "
-            "wrong places for what they do. A long sloped quay with mooring "
-            "stones, whatever the water has done since. The first families "
-            "buried their dead in the old heart. It was sacked."))
+            "rest. It is older than anything round it, and is in use, though "
+            "it was plainly built for something else. A long sloped quay with "
+            "mooring stones, whatever the water has done since. The first "
+            "families buried their dead in the old heart. It was sacked."))
 
     def test_a_missing_sentence_stops_it(self):
         folder = helpers.Folder(self, helpers.DATA + "/two-cities")

@@ -1,0 +1,125 @@
+# The best thing to steal in the city. It lies in the city's heart.
+
+trait:prize:city:sym
+when:size:!=:village
+seen:play:What the best loot of the layer is; it lies in the city's heart, and nowhere else.
+seen:look:What there is at the heart of the city that people keep an eye on.
+option:silver:1
+seen:look:Silver is kept there, bowl inside bowl, and somebody counts the bowls at dusk.
+text:The best of what it had was silver.
+option:bronze:1
+seen:look:Good bronze is laid up there, oiled, with every blade facing the same way.
+text:The best of what it had was bronze.
+option:cloth:1
+seen:look:Bales of dyed cloth are kept there, and a loose thread would pay for supper.
+text:The best of what it had was cloth.
+option:oil:1
+seen:look:Small stoppered jars stand there in sand, and the air is sweet with what is in them.
+text:The best of what it had was scented oil.
+option:grain:1
+seen:look:Sound seed corn is kept there, sack on sack, and people look at the door as they go by.
+text:The best of what it had was grain.
+option:pledges:1
+seen:look:Rings, knives and good cloaks lie there in pledge, each with its owner's knot of string.
+text:The best of what it had was what people had left in pledge.
+option:beads:1
+seen:look:Blue and red beads are kept there by the string, and no two strings are alike.
+text:The best of what it had was beads.
+option:relics:1
+seen:look:Things out of the old city stand there in a row, and people touch them for luck.
+text:The best of what it had had come out of the old city.
+clause:left-for-the-god:silver:6
+if:heart:=:tower
+text:Whoever had asked the god for something left silver there, and the god never gave any back.
+clause:gods-old-robes:cloth:5
+if:heart:=:tower
+text:The god had a new robe every year, and the old ones were too holy to wear and too good to burn.
+clause:where-he-can-see-it:bronze:5
+if:heart:=:palace
+text:A king gives bronze to the men he trusts, and keeps the rest where he can see it.
+clause:taxes-into-silver:silver:5
+if:heart:=:palace
+text:Taxes came in alive or going bad, and the king had them turned into something that would keep.
+clause:too-good-for-damp:cloth:5
+if:heart:=:market
+text:Cloth takes the damp, so what had not been sold was never carried home at night.
+clause:takings-left-there:silver:5
+if:heart:=:market
+text:No stallkeeper cared to walk home with his takings on him, so there was one strong house for all of them.
+clause:off-the-last-boat:oil:6
+if:heart:=:landing
+text:What came off the last boat had to wait there until morning, and only oil was worth the price of a watchman.
+clause:dues-in-silver:silver:5
+if:heart:=:landing
+text:Every boat paid its dues there before it might untie, and what was paid in silver was never let out again.
+clause:spare-anything-sooner:grain:6
+if:heart:=:granary
+text:Next year's seed was in there, and a city can spare anything sooner than that.
+clause:left-for-a-loan:pledges:5
+if:heart:=:granary
+text:Grain was lent out from there, and whoever borrowed it had to leave something that he would want back.
+clause:finest-of-the-wool:cloth:5
+if:heart:=:fold
+text:The shearing was done there, and the finest wool was locked up before it could go home under somebody's shirt.
+clause:harness:bronze:5
+if:heart:=:fold
+if:wealth:!=:poor
+text:Bits, bells and buckles were hung up there out of the dung, and all of them were good bronze.
+clause:one-bead-a-wish:beads:6
+if:heart:=:well
+text:People dropped a bead in before they asked for anything, and once a year a boy was let down to fetch them up.
+clause:bargains-at-the-well:pledges:5
+if:heart:=:well
+text:Bargains were sworn over the water, and what had been pledged stayed there until they were kept.
+clause:lie-without-her-beads:beads:7
+if:heart:=:tombs
+text:People would go short themselves sooner than let a grandmother lie there without her beads.
+clause:his-best-knife:bronze:5
+if:heart:=:tombs
+text:A man was given his own knife and razor to take with him, and nobody dared to give him the second-best ones.
+clause:own-smiths-best:bronze:7
+if:craft:=:bronze
+text:The smiths were judged by their best piece, and that one was never sold.
+clause:own-looms-best:cloth:7
+if:craft:=:weaving
+text:Every weaver owed the city one length a year, and none of them wanted hers to be the worst there.
+clause:red-that-stays-red:cloth:7
+if:craft:=:dyes
+text:A red that stays red is worth its weight in anything, and it was not left lying about in the dyers' lanes.
+clause:jar-worth-filling:oil:5
+if:craft:=:pots
+text:A potter's best jars are small ones, and nobody buys one of those to keep onions in.
+clause:stopper-and-seal:pledges:5
+if:craft:=:seals
+text:With seals like theirs a thing could be shut up for ten years, and everyone would know that it had not been touched.
+clause:sound-barley:grain:5
+if:craft:=:beer
+text:One mouldy sack will spoil a brewing, so the sound barley was kept apart and watched.
+clause:from-the-best-stalls:bronze:12
+if:wares:=:metal
+text:The metal stalls had the best corner of the market, and the strongest shutters.
+clause:from-the-sweet-stalls:oil:12
+if:wares:=:oils
+text:The oil sellers had the best corner of the market, and slept across the door of it.
+clause:all-of-it-in-there:bronze:10
+if:court:=:armoury
+text:There was no better bronze outside the king's own armoury, and he had seen to that.
+clause:never-called-for:pledges:6
+if:ruler:=:merchants
+text:Every loan had a ring or a good knife behind it, and a surprising number were never called for.
+clause:owned-by-the-shelf:pledges:5
+if:wealth:=:poor
+text:Most people owed something to somebody, and the best that they had was on a shelf until they paid.
+clause:under-everyones-eye:grain:20
+if:lesson:=:sealed-store
+text:The sealed store was put where the most people would walk past it, so that nobody could be alone with the door.
+clause:would-not-fill-a-bowl:silver:-40
+if:wealth:=:poor
+text:All the silver in the place would not have filled one bowl.
+clause:out-of-the-footings:relics:8
+if:settlers:=:newcomers
+if:prev>size:!=:village
+text:Every footing that they dug had something in it, and nobody could say what the things were for, so nobody liked to throw them out.
+clause:out-and-in-again:relics:10
+if:settlers:=:conquerors
+text:They had carried the old city's best things out through its gate, and now they carried them in again.

@@ -13,13 +13,13 @@ when:prev:present
 seen:play:Whose things are holy here, whose are rubbish, and so what may be touched.
 seen:look:Where the new walls run: on the old lines, beside them, or straight across.
 option:returned:2
-seen:look:New walls stand on the stumps of the old ones, and old graves have fresh cups beside them.
+seen:look:New walls stand on the stumps of the old ones, and nobody has to ask where the drains run.
 text:The old city's own people came back and built on the mound.
 option:neighbours:2
 seen:look:Old things are used for nearly the right purpose: a temple basin for washing up, a seal as a button.
 text:Neighbours of the old city built on its mound.
 option:newcomers:2
-seen:look:Houses are built straight across the old streets, and bones from the footings lie in a heap by the wall.
+seen:look:Houses are built straight across the old streets, and the tops of old walls show through the floors.
 text:Newcomers from far off built on the mound.
 option:conquerors:2
 seen:look:Old door-bosses and broken standards are nailed over the gate, and the porters have the old city's accent.

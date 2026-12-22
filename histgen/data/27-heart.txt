@@ -2,8 +2,8 @@
 # what the last fall taught. A city's heart is what somebody walking in notices
 # first, so most questions about a city hang on it.
 #
-# There is no landing where the water comes from wells, no palace without a
-# king, and no tower, palace, market or street of tombs in a village. Nor are
+# There is no landing where the water comes from wells, no well where it comes
+# from elsewhere, no palace without a king, and no tower, palace, market or street of tombs in a village. Nor are
 # there tombs in the middle where the dead are given little thought.
 
 trait:heart:city:sym
@@ -41,7 +41,7 @@ text:It was laid out round a well of sweet water.
 option:tombs:2
 seen:look:A street of small doors with cups beside them, better kept than the houses.
 ruin:A street of small doors that nobody could stand up in.
-text:It was laid out round the tombs of its great families.
+text:It was laid out round the tombs, where all its dead lay.
 clause:raised-each-year:tower:8
 if:ruler:=:temple
 if:size:!=:village
@@ -89,16 +89,17 @@ text:There had been hunger all over that country, and the first thing that anyon
 clause:lambs-inside:fold:8
 if:livelihood:=:herds
 text:Wolves came down as far as the doorsteps, so the lambs were brought inside at dusk.
-clause:dozen-doors:well:5
+clause:three-beasts-each:fold:5
 if:size:=:village
-text:Nobody wants to carry a full jar past more than a dozen doors.
+if:livelihood:!=:herds
+text:No family had more than three beasts, and it took one boy to mind all of them if they were shut in together.
 clause:queue-round-it:well:8
 if:water:=:wells
 text:There was a queue at it every morning and every evening, and anything worth selling was sold to the queue.
 clause:grandfathers-street:tombs:8
 if:death:=:honoured
 if:size:!=:village
-text:The great families wanted their own dead within call, and everyone else wanted to live near the great families.
+text:Every family wanted its own dead within call, and the street for them was marked out before the houses were.
 clause:council-at-graves:tombs:6
 if:ruler:=:elders
 if:size:!=:village
@@ -113,6 +114,7 @@ clause:same-centre:@prev>heart:8
 if:prev>heart:!=:tombs
 if:prev>heart:!=:landing
 if:prev>heart:!=:palace
+if:prev>heart:!=:well
 if:settlers:=:returned
 if:size:!=:village
 text:They came of people who had told each other the way by it, and could not have found their way about without one.
@@ -121,6 +123,11 @@ if:prev>heart:=:landing
 if:settlers:=:returned
 if:water:!=:wells
 text:They had always known what time it was by the boats, and could not get used to doing without.
+clause:same-well:well:8
+if:prev>heart:=:well
+if:settlers:=:returned
+if:water:=:wells
+text:Their mothers had told them how sweet that water was, and they would not hear of any other.
 clause:same-hall:palace:8
 if:prev>heart:=:palace
 if:settlers:=:returned
@@ -141,7 +148,7 @@ text:It should have been laid out round the pens for its animals.
 usual:well
 text:It should have been laid out round a well of sweet water.
 usual:tombs
-text:It should have been laid out round the tombs of its great families.
+text:It should have been laid out round the tombs of its dead.
 oddity:in-sight-of-them:tombs:8
 if:settlers:=:returned
 if:prev>fall/kind:=:plague
@@ -150,6 +157,7 @@ text:Every household that came back had lost people there in the sickness, and w
 oddity:king-came-to-them:well:8
 if:ruler:=:palace
 if:settlers:=:neighbours
+if:water:=:wells
 text:The villages had always settled their quarrels beside a well, and it was the king who had to come to them.
 oddity:nothing-lower:tower:8
 if:ruler:=:elders
@@ -175,13 +183,13 @@ option:kept:2
 seen:look:It is roofed and swept, and everything round it is newer.
 text:The heart of the old city was kept in use.
 option:quarried:2
-seen:look:It has been cut into like a loaf, and cart ruts lead away from it.
+seen:look:It is older than the houses, and has been cut into like a loaf to build them.
 text:The heart of the old city was broken up for building.
 option:shunned:2
-seen:look:The streets bend round it, and no door faces it.
+seen:look:It is older than the streets, which bend round it, and no door faces it.
 text:The heart of the old city was left alone.
 option:turned:2
-seen:look:People are at work in it, and the doors are all in the wrong places for what they do.
+seen:look:It is older than anything round it, and is in use, though it was plainly built for something else.
 text:The heart of the old city was put to another use.
 clause:same-need:kept:12
 if:heart:=:@prev>heart
@@ -300,7 +308,7 @@ option:cold-hearths:2
 seen:look:A man goes round at dusk with a pot of wet ash, and every hearth behind him is out.
 text:No hearth was lit after the evening horn.
 option:sealed-store:2
-seen:look:One store has nine seals on its door, and a notch for every year it has stayed shut.
+seen:look:One store of grain has nine seals on its door, and a notch for every year it has stayed shut.
 text:One full store was sealed, and nobody might open it.
 option:counted-mouths:2
 seen:look:Beside each door are marks for the people who eat there, and some are scratched out.
@@ -309,7 +317,7 @@ option:inner-wall:2
 seen:look:A second wall runs inside the first, with a gate that never faces the outer one.
 text:A second wall was built inside the first.
 option:left-spears:2
-seen:look:Racks stand inside the gate, with a clay tag on every spear.
+seen:look:Racks stand inside the gate, with a different knot on every spear.
 text:Every visitor left his spear at the gate.
 option:washing-gate:2
 seen:look:The road in runs through a trough, and it can't be walked round.
@@ -347,3 +355,43 @@ text:The tale was that the old sickness had come in on somebody's hands, and tha
 clause:went-on-calling:daubed-doors:7
 if:prev>fall/kind:=:plague
 text:In the old sickness nobody had said which houses had it, and the neighbours went on calling.
+clause:tried-platforms:roof-boats:24
+if:prev>lesson:=:platforms
+if:prev>fall/kind:=:flood
+text:The old city had stood on platforms, and the water had come up the steps like anyone else.
+clause:tried-roof-boats:platforms:24
+if:prev>lesson:=:roof-boats
+if:prev>fall/kind:=:flood
+text:Every house in the old city had had a boat on its roof, and nobody to help lift it down.
+clause:tried-corner-jars:cold-hearths:24
+if:prev>lesson:=:corner-jars
+if:prev>fall/kind:=:fire
+text:The old city had had water at every corner, and it had boiled.
+clause:tried-cold-hearths:corner-jars:24
+if:prev>lesson:=:cold-hearths
+if:prev>fall/kind:=:fire
+text:The old city had put its hearths out every evening, and one lamp had been enough to burn it.
+clause:tried-sealed-store:counted-mouths:24
+if:prev>lesson:=:sealed-store
+if:prev>fall/kind:=:famine
+text:The old city had kept its seals whole to the end, since nobody could agree which day was bad enough.
+clause:tried-counted-mouths:sealed-store:24
+if:prev>lesson:=:counted-mouths
+if:prev>fall/kind:=:famine
+text:The old city had known to a head how many people it could not feed.
+clause:tried-inner-wall:left-spears:24
+if:prev>lesson:=:inner-wall
+if:prev>fall/kind:=:invasion
+text:The old city had had a wall inside its wall, and one man had opened both gates.
+clause:tried-left-spears:inner-wall:24
+if:prev>lesson:=:left-spears
+if:prev>fall/kind:=:invasion
+text:The old city had taken the spear of every visitor, and those who sacked it had not come as visitors.
+clause:tried-washing-gate:daubed-doors:24
+if:prev>lesson:=:washing-gate
+if:prev>fall/kind:=:plague
+text:The old city had washed all hands at the gate, and it had not been a matter of hands.
+clause:tried-daubed-doors:washing-gate:24
+if:prev>lesson:=:daubed-doors
+if:prev>fall/kind:=:plague
+text:The old city had shut up its sick, and had always found out a day too late who they were.

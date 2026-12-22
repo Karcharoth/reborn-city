@@ -76,6 +76,9 @@ text:The old city had slept on top of its dead and sickened, and people wanted a
 clause:no-current:water:-20
 if:water:=:wells
 text:There was no current there to carry anyone away, and nobody would put a body down a well.
+clause:where-he-was-put:water:-60
+if:heart:=:tombs
+text:People who walked past tombs every day wanted a grandfather to stay where he had been put.
 usual:floor
 text:Its dead should have lain under the floors of their houses.
 usual:field

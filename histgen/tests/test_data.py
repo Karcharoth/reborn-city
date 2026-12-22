@@ -38,14 +38,14 @@ LESSONS = {"flood": ["platforms", "roof-boats"],
 # Every sentence that claims to remember the old city, so that newcomers, who
 # never knew it, may not tell it. What lies in the ground is there for anyone.
 MEMORIES = [
-    "down-to-their-knees", "ash-cooled", "names-called-there", "left-the-ground",
+    "only-wet", "ash-cooled", "names-called-there", "left-the-ground",
     "buying-for-years", "smoke-from-there", "last-hearth-out", "marked-stop",
     "what-hands-knew", "grandfathers-plot", "fat-priests", "prayers-failed",
     "king-ran", "lenders-bread", "owed-at-the-same-door", "raiders-songs",
     "still-armed", "open-mouths", "near-their-own", "same-centre",
     "same-tombs", "same-quay", "same-hall", "in-sight-of-them", "king-came-to-them",
     "piece-in-a-chest", "helping-themselves", "half-remembered",
-    "waited-for-bread", "forty-men-to-take", "carried-up-carried-down",
+    "waited-for-bread", "forty-men-to-take", "grandfathers-built-it",
     "way-their-parents-went", "slept-on-top", "washed-at-the-gate",
     "other-peoples-sons", "old-debts"]
 
@@ -466,6 +466,19 @@ class RealContent(unittest.TestCase):
                     self.assertFalse(all(facts.get(k) == v
                                          for k, v in both.items()),
                                      (seed, both))
+
+    def test_a_city_round_its_tombs_gives_no_dead_to_the_water(self):
+        """Only an anomaly may, which has its own reason."""
+        round_tombs = 0
+        for seed, history in enumerate(self.histories):
+            for city, records in by_city(history).items():
+                if not city or self.cities[seed][city]["heart"] != "tombs":
+                    continue
+                round_tombs += 1
+                for r in records:
+                    if r.trait == "burial" and r.value == "water":
+                        self.assertEqual(r.how, "anomaly", (seed, city))
+        self.assertGreater(round_tombs, 100)
 
     def test_reasons_that_would_contradict_each_other(self):
         """The same for pairs of reasons: no city may give both."""

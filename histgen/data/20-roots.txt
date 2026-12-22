@@ -236,7 +236,7 @@ trait:openness:city:sym
 root:yes
 seen:look:Foreign pots, or the lack of them.
 seen:play:How soon a stranger is stopped and questioned.
-seen:look:Whether house doors are left standing open in the daytime.
+seen:look:Whether people sit out in front of their houses when strangers go by, or watch them from indoors.
 option:closed:4
 text:It did not want strangers.
 option:wary:5

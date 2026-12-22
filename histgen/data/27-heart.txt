@@ -45,7 +45,7 @@ text:It was laid out round the tombs of its great families.
 clause:raised-each-year:tower:8
 if:ruler:=:temple
 if:size:!=:village
-text:Each priest added a course of brick, and in time the top of it could be seen from every street.
+text:Each priest added a course of brick, and wanted the whole city watching when he laid it.
 clause:furrows-set-by-it:tower:6
 if:livelihood:=:barley
 if:size:!=:village
@@ -69,7 +69,7 @@ text:Anyone might come in and sell, and they all wanted the same flat place to u
 clause:hauled-up:landing:8
 if:livelihood:=:fishing
 if:water:!=:wells
-text:Boats have to be hauled out at night, and nobody lived further off than he could drag one.
+text:Boats have to be hauled out at night, and no fisherman wanted to live further off than he could drag one.
 clause:barges-wait:landing:7
 if:livelihood:=:trade
 if:water:!=:wells
@@ -197,7 +197,7 @@ if:settlers:=:conquerors
 text:To them it was a heap of good building stuff with somebody else's pride in it.
 clause:helping-themselves:quarried:6
 if:settlers:=:neighbours
-text:Their villages had been helping themselves to its bricks since long before anyone moved in.
+text:Their villages had been helping themselves to it since long before anyone moved in.
 clause:no-idea-what:turned:8
 if:settlers:=:newcomers
 text:Nobody could tell what it had been for, so nobody minded what was done with it.
@@ -229,9 +229,9 @@ oddity:dogs-would-not:shunned:8
 if:settlers:=:newcomers
 if:death:!=:feared
 text:Their dogs would not cross it, and newcomers go by what their dogs think of a place.
-oddity:carried-up-carried-down:quarried:8
+oddity:grandfathers-built-it:quarried:8
 if:settlers:=:returned
-text:Their own grandfathers had carried every brick of it up there, so they thought themselves entitled to carry them down again.
+text:Their own grandfathers had built it, and they thought that this gave them every right to pull it apart.
 
 # Nothing is turned into what it was already.
 trait:turned-to:city:sym

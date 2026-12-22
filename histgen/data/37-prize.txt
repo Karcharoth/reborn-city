@@ -12,7 +12,7 @@ option:silver:1
 seen:look:silver is kept bowl inside bowl, and somebody counts the bowls at dusk.
 text:The best of what it had was silver.
 option:bronze:1
-seen:look:good bronze is laid up, oiled, with every blade facing the same way.
+seen:look:good bronze is kept, every piece of it oiled and wrapped in a rag.
 text:The best of what it had was bronze.
 option:cloth:1
 seen:look:bales of dyed cloth are stacked, and a loose thread would pay for supper.
@@ -21,7 +21,7 @@ option:oil:1
 seen:look:small stoppered jars stand in sand, and the air is sweet with what is in them.
 text:The best of what it had was scented oil.
 option:grain:1
-seen:look:sound seed corn is kept, sack on sack, and nobody passes the door without a look at it.
+seen:look:sound grain is kept back, sack on sack, and nobody passes the door without a look at it.
 text:The best of what it had was grain.
 option:pledges:1
 seen:look:rings, knives and good cloaks lie in pledge, each with its owner's knot of string.

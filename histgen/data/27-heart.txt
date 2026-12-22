@@ -27,7 +27,7 @@ text:It was laid out round the king's palace.
 option:market:2
 seen:look:Awnings, rows of scales, and a hum that carries four streets.
 ruin:A wide paving full of post-holes, with a lost weight in every other crack.
-inside:In a house in the middle of the market,
+inside:In the strong house at the market,
 text:It was laid out round its market.
 option:landing:2
 seen:look:Masts or bundled prows above the roofs, and a street that ends in water.

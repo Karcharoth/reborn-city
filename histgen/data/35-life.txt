@@ -98,7 +98,7 @@ text:Its streets were packed all day.
 seen:look:There is hardly room to turn round, and nobody looks at a face twice.
 option:emptied:2
 text:Its streets were empty by day.
-seen:look:The old, the children and the dogs sit in the doorways, and one shout carries to the wall.
+seen:look:By day only the old, the children and the dogs sit in the doorways, and one shout is taken up from door to door.
 option:curfew:2
 text:Nobody was allowed out in its streets after dark.
 seen:look:A horn sounds, shutters close all down the street, and then there are only men with staves.

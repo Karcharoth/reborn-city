@@ -464,6 +464,23 @@ class RealContent(unittest.TestCase):
         self.assertLessEqual({(heart, "grain") for heart in self.PLACES},
                              found)
 
+    def test_what_is_seen_fits_all_that_it_can_meet(self):
+        """Words that some reason or another line for the same city denies."""
+        def option(trait, id_):
+            return self.content.trait("city", trait).option_for(id_)
+
+        for line, word in (
+                # goods that the best corner of the market holds
+                (option("heart", "market").inside, "middle"),
+                # a sealed store, shut for years, whose grain nobody sows
+                (option("prize", "grain").seen, "seed"),
+                # bits, bells and buckles
+                (option("prize", "bronze").seen, "blade"),
+                # cities so large that people have to ask the way
+                (option("streets", "emptied").seen, "wall")):
+            self.assertTrue(line)
+            self.assertNotIn(word, line)
+
     def test_what_became_of_the_old_heart_says_what_it_speaks_of(self):
         for option in self.content.trait("city", "old-heart").options:
             self.assertTrue(option.seen.startswith(

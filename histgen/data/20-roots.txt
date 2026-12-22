@@ -23,8 +23,13 @@ text:The old canals only brought more salt, so the settlers dug.
 clause:old-ditches:canal:5
 if:prev>water:=:canal
 text:The old ditches needed only a spade and a bad temper to run again.
+clause:which-were-sweet:wells:5
+if:prev>water:=:wells
+if:settlers:=:returned
+text:They had been told as children which of the old wells were sweet, and which only looked it.
 clause:worn-well-heads:wells:5
 if:prev>water:=:wells
+if:settlers:!=:returned
 text:Rope-worn stones still showed through the dust, and the settlers knew to dig beside them.
 clause:burst-bank:marsh:6
 if:prev>fall/kind:=:flood
@@ -246,8 +251,13 @@ text:It welcomed strangers.
 clause:spare-bed:open:7
 if:livelihood:=:trade
 text:Anyone at the gate might be a customer, so every inn kept a bed made up.
+clause:walking-up-from-there:wary:6
+if:livelihood:=:herds
+if:size:=:town
+text:The last houses looked out on the grazing, and a man who came walking in from there was asked what he had been looking at.
 clause:strayed-ewes:wary:6
 if:livelihood:=:herds
+if:size:!=:town
 text:A strayed ewe and a stolen one look the same, so people asked a man his business before his name.
 clause:unwashed-feet:closed:6
 if:ruler:=:temple
@@ -306,8 +316,13 @@ if:ruler:=:temple
 if:size:!=:great
 if:settlers:!=:returned
 text:Each winter the priests called out the names of the dead, and what each of them still wanted.
+clause:dead-uncle-quoted:honoured:7
+if:ruler:=:elders
+if:size:=:town
+text:Every family in council had a dead uncle whom it quoted, and it was bad manners to say that he had been wrong.
 clause:grandfathers-staff:honoured:7
 if:ruler:=:elders
+if:size:!=:town
 text:A man spoke in council with his grandfather's staff in his hand, and in his grandfather's name.
 clause:cellar-bones:honoured:7
 if:prev>burial:=:floor
@@ -358,8 +373,13 @@ text:Partners who did not trust each other wanted something to hold up in front 
 clause:rain-proof-name:stone:6
 if:ruler:=:palace
 text:The king wanted his name where people queued for water, in something that rain would not wash off.
+clause:every-ewes-mother:none:6
+if:ruler:=:elders
+if:livelihood:=:herds
+text:The old men could name every ewe and her mother before her, and saw nothing in that worth paying a clerk for.
 clause:known-by-heart:none:6
 if:ruler:=:elders
+if:livelihood:!=:herds
 text:Old men who knew every family's business by heart had no use for a clerk.
 clause:crew-secrets:none:5
 if:livelihood:=:fishing

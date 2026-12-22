@@ -40,9 +40,23 @@ text:Their grandfathers' names had to be called on that spot, and calling them f
 clause:left-the-ground:returned:6
 if:prev>fall/kind:=:invasion
 text:The raiders had gone home with what they could carry, and nobody can carry off the ground.
+# These four are one cause, told by what the old city had to offer them.
 clause:buying-for-years:neighbours:6
 if:prev>openness:!=:closed
+if:prev>livelihood:=:barley
 text:They had brought their cheese to the old city's gate for years, and knew to the hour when it was empty.
+clause:donkeys-knew-the-way:neighbours:6
+if:prev>openness:!=:closed
+if:prev>livelihood:=:trade
+text:Their donkeys had carried so much to the old city that they still turned in at its gate, whether anyone led them or not.
+clause:wintered-side-by-side:neighbours:6
+if:prev>openness:!=:closed
+if:prev>livelihood:=:herds
+text:They had always wintered their flocks beside the old city's, and one winter they had the grass to themselves.
+clause:came-for-dried-fish:neighbours:6
+if:prev>openness:!=:closed
+if:prev>livelihood:=:fishing
+text:They had gone to the old city for dried fish every autumn, and the year that nobody was selling any they stayed to see who would.
 clause:smoke-from-there:neighbours:6
 if:prev>fall/kind:=:fire
 text:The smoke could be seen from every village round about, and by spring the best land had nobody on it.

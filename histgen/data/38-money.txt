@@ -92,6 +92,23 @@ text:Foreign silver came in so many purities that people would sooner be paid in
 oddity:spent-before-leaving:tokens:2
 if:openness:=:open
 text:A stranger could be paid with a lump that only local houses would honour, so he spent it before he left.
+oddity:reckoned-in-fleeces:wool:8
+if:settlers:=:newcomers
+text:They had reckoned everything in fleeces on the way there, and did not mean to learn other people's sums.
+oddity:size-of-a-measure:barley:8
+if:settlers:=:neighbours
+if:livelihood:!=:barley
+text:Each of the villages that built it had its own weights and its own way of counting, and only a barley measure was the same in all of them.
+oddity:owed-to-the-army:silver:8
+if:settlers:=:conquerors
+text:The army had been promised silver, and would not hear of being paid in goats.
+oddity:grain-stays-at-home:shells:8
+if:prev>fall/kind:=:famine
+if:settlers:!=:newcomers
+text:After what they had heard of the old city's last year, nobody would let grain or a sheep out of the house to pay for anything.
+oddity:drop-it-in-hot-water:silver:8
+if:lesson:=:washing-gate
+text:Silver can be dropped in hot water before anyone picks it up, and a fleece or a sack of grain cannot.
 oddity:dug-up-silver:silver:8
 if:prev>money:=:silver
 if:prev>fall/kind:!=:invasion

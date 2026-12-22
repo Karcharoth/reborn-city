@@ -1,0 +1,638 @@
+# How the city lives: what it is known for, who is about in its streets, how it
+# tells its own people from strangers, and how its dead go about. Then one more
+# fact that belongs to its heart, and is there only with it.
+#
+# A village has no specialty and no streets to speak of, and a city where
+# strangers are welcome has no need to tell them apart.
+
+trait:craft:city:sym
+when:size:!=:village
+seen:look:What is stacked in the lanes to dry or cool, and what the lanes smell of.
+seen:play:What the workshops hold that is worth carrying off, and what it weighs.
+seen:play:What makes a likely present, bribe or disguise here, because everybody has some.
+option:bronze:2
+text:It was known for its bronze.
+option:weaving:2
+text:It was known for its cloth.
+option:pots:2
+text:It was known for its pots.
+option:seals:2
+text:It was known for its carved seals.
+option:beer:2
+text:It was known for its beer.
+option:boats:2
+text:It was known for its boats.
+option:dyes:2
+text:It was known for its dyes.
+clause:smith-in-every-lane:bronze:6
+if:arms:=:strong
+text:Every grown man wanted a spearhead of his own, so there was work for a smith in every lane.
+clause:pins-paid-better:bronze:6
+if:settlers:=:conquerors
+text:The army's smiths had come with it, and they found that pins paid better than spearheads.
+clause:rest-was-spun:weaving:8
+if:livelihood:=:herds
+text:There was more wool than anyone could sleep on, so the rest of it was spun.
+clause:clay-at-every-door:pots:7
+if:water:=:canal
+text:The dredgers left good clay at every door, and a kiln will burn straw.
+clause:jars-get-broken:pots:5
+if:water:=:wells
+text:Whoever carries water home from a well breaks a jar sooner or later.
+clause:better-than-his:seals:6
+if:writing:=:clay
+text:Everyone who put his mark to a tablet wanted it to be a better mark than his neighbour's.
+clause:face-in-far-towns:seals:5
+if:ruler:=:merchants
+text:A merchant is known by his seal in towns that have never seen his face, and he will pay well for a good one.
+clause:cut-them-small:seals:5
+if:writing:=:stone
+text:A mason who has learned to cut letters in a slab can learn to cut them small.
+clause:sprouted-in-the-sack:beer:8
+if:livelihood:=:barley
+text:Barley that sprouts in the sack is no good for bread, and nobody likes to waste it.
+clause:fresh-jar-each-dawn:beer:5
+if:ruler:=:temple
+text:The god was given a fresh jar every morning, and no brewer wanted his to be the one that was sent back.
+clause:no-other-way-there:boats:7
+if:water:=:marsh
+text:A household without a boat could not get to its own garden.
+clause:wifes-brother:boats:7
+if:livelihood:=:fishing
+text:A fisherman will lend his wife's brother anything but his boat, so each of them wanted one of his own.
+clause:spoiled-cloth-sells:dyes:7
+if:livelihood:=:trade
+text:Shellfish and madder came in with the bales, and spoiled cloth sells if it is red.
+clause:asked-for-by-name:@prev>craft:8
+if:settlers:=:returned
+text:The old city's work was still asked for by name in other valleys, and nobody else had been taught how it was done.
+clause:tin-from-far-off:bronze:-40
+if:wealth:=:poor
+text:Tin comes from a long way off, and nobody there could have paid the carter for it.
+clause:no-shellfish-there:dyes:-40
+if:wealth:=:poor
+if:openness:=:closed
+if:livelihood:!=:trade
+text:Shellfish and madder come from far off, and nobody who sold them was let in.
+clause:water-in-a-trough:boats:-20
+if:water:=:wells
+text:There was nothing there to float a boat on but the water in a trough.
+
+trait:streets:city:sym
+may-be-odd:yes
+when:size:!=:village
+seen:play:Whether a crowd hides you, sees you, or isn't there.
+seen:look:How far off a footstep can be heard.
+option:packed:2
+text:Its streets were packed all day.
+seen:look:There is hardly room to turn round, and nobody looks at a face twice.
+option:emptied:2
+text:Its streets were empty by day.
+seen:look:The old, the children and the dogs sit in the doorways, and one shout carries to the wall.
+option:curfew:2
+text:Nobody was allowed out in its streets after dark.
+seen:look:A horn sounds, shutters close all down the street, and then there are only men with staves.
+option:all-hours:2
+text:Its streets were busy at all hours.
+seen:look:Lamps burn in the lanes, and somebody is always coming home from work.
+clause:out-by-one-lane:packed:7
+if:size:=:great
+text:Three households share every stair in a great city, and they all have to get out by the same lane.
+clause:stopped-to-look-up:packed:5
+if:openness:=:open
+text:Strangers stop in the middle of a street to look up, and everyone else has to go round them.
+clause:fills-from-one-end:packed:5
+if:heart:=:market
+text:A street that ends in a market is a queue with houses on both sides.
+clause:own-doorstep:packed:5
+if:ruler:=:merchants
+text:Every great house did its business on its own doorstep.
+clause:cousins-to-listen:packed:5
+if:ruler:=:elders
+text:Old men settle things out of doors, where both sides can bring their cousins to listen.
+clause:supper-before-the-horn:packed:5
+if:lesson:=:cold-hearths
+text:Whatever had to be cooked, sold or fetched had to be done before the horn, and everyone was at it together.
+clause:whoever-holds-a-sickle:emptied:7
+if:livelihood:=:barley
+text:Barley wants everyone who can hold a sickle or a hoe, and wants them from first light.
+clause:walked-to-the-grass:emptied:7
+if:livelihood:=:herds
+text:Sheep have to be walked to the grass and walked home again, and it takes most of a family to do it.
+clause:before-it-turns:all-hours:7
+if:livelihood:=:fishing
+text:A catch has to be split and salted before it turns, whatever the hour, and that wants everyone's hands.
+clause:carters-want-supper:all-hours:6
+if:livelihood:=:trade
+text:The road lets a cart in at whatever hour it likes, and a carter wants hot food when he gets there.
+clause:up-by-lamplight:all-hours:5
+if:heart:=:market
+text:The stalls went up by lamplight and came down by lamplight, and somebody was always leading a donkey home from them.
+clause:men-with-staves:curfew:6
+if:ruler:=:temple
+text:The priests had men with staves out from dusk, who asked everyone the same question.
+clause:abroad-at-night:curfew:6
+if:ruler:=:palace
+text:The king counted who was abroad at night, and liked the number to be small.
+clause:easiest-to-find:curfew:5
+if:openness:=:closed
+text:A stranger who has slipped in by day is easiest to find when nobody else is out.
+clause:nothing-to-stay-up-for:curfew:8
+if:lesson:=:cold-hearths
+text:With every hearth out after the horn, there was nothing to stay up for but trouble.
+clause:no-hot-food:all-hours:-40
+if:lesson:=:cold-hearths
+text:Nobody works through the night in a city where he cannot get a hot supper.
+clause:nobody-to-send-home:curfew:-40
+if:guards:=:nobody
+text:There was nobody even to shut the gate, let alone to send people home at dusk.
+clause:no-emptying-a-market:emptied:-40
+if:heart:=:market
+text:A city with a market in the middle of it is never empty while there is light to see by.
+usual:packed
+text:Its streets should have been packed all day.
+usual:emptied
+text:Its streets should have been empty by day.
+usual:curfew
+text:Its streets should have been cleared after dark.
+usual:all-hours
+text:Its streets should have been busy at all hours.
+oddity:thief-or-customer:curfew:8
+if:livelihood:=:trade
+if:openness:=:open
+if:guards:!=:nobody
+text:The city had so many strangers in it that after dark nobody could tell a thief from a customer.
+oddity:past-the-grandfathers:emptied:8
+if:size:=:great
+if:heart:=:tombs
+if:livelihood:!=:trade
+text:Every wide street ran past somebody's grandfather, and nobody liked to be seen idling in front of him.
+oddity:looked-at-the-seals:all-hours:8
+if:ruler:=:temple
+if:lesson:=:sealed-store
+text:The seals on the store were looked at every hour of the night, and whoever had looked at them wanted company on the way home.
+oddity:feast-every-day:packed:8
+if:livelihood:=:herds
+if:death:=:honoured
+if:burial:!=:field
+text:It was some grandfather's feast nearly every day of the year, and the herdsmen came in for all of them.
+oddity:whose-dead-they-were:all-hours:8
+if:settlers:=:newcomers
+if:death:=:feared
+text:They did not know whose dead those were, and nobody cared to sit at home in the dark and find out.
+
+trait:insider:city:sym
+may-be-odd:yes
+when:openness:!=:open
+seen:play:What has to be stolen, worn or copied to pass for a local.
+seen:look:The first place that people look when they meet.
+option:seal:2
+text:Its people knew their own by the seal at the neck.
+seen:look:Everyone has a seal on a cord at the neck, and touches it when spoken to.
+option:hem:2
+text:Its people knew their own by the border of the cloak.
+seen:look:Every cloak has a woven border, and people read it as they pass.
+option:ash:2
+text:Its people knew their own by a mark of ash on the brow.
+seen:look:Every brow has a thumb-mark of ash, fresh that morning.
+option:speech:2
+text:Its people knew their own by the way they gave a greeting.
+seen:look:Nobody answers a greeting until they have heard the whole of it.
+option:escort:2
+text:No stranger walked there without one of its people beside him.
+seen:look:Every foreign cloak has a local one walking beside it.
+clause:pressed-into-clay:seal:7
+if:writing:=:clay
+text:Clerks wanted something to press into the clay, and a man who had nothing could not so much as borrow a goat.
+clause:pledged-his-seal:seal:6
+if:ruler:=:merchants
+text:A trader who had pledged his seal could be found again.
+clause:mark-for-a-sheep:hem:6
+if:livelihood:=:herds
+text:Each family had a mark for its sheep already, and what will do for a sheep will do for a cousin.
+clause:whose-nephew:hem:6
+if:ruler:=:elders
+text:An elder likes to know whose nephew he is talking to before he says anything, and a border can be read across a street.
+clause:loom-in-every-house:hem:5
+if:craft:=:weaving
+text:There was a loom in every house, and no two grandmothers taught the same border.
+clause:gods-own-ash:ash:7
+if:ruler:=:temple
+text:The offering was burnt first thing in the morning, and the priests had the god's own ash to give away.
+clause:washed-once-already:ash:8
+if:lesson:=:washing-gate
+text:Someone who has been washed at the gate wants something to show for it, or he will be washed again.
+clause:strange-voice:speech:8
+if:size:=:village
+text:In a village a strange voice is heard before a strange face is seen, and every dog knows it too.
+clause:long-greeting:speech:5
+if:openness:=:closed
+text:Whoever had been brought up there gave the long greeting, and whoever had not did not know that there was one.
+clause:knew-where-he-was:escort:6
+if:openness:=:wary
+if:size:!=:village
+text:People would put up with a stranger for as long as they knew where he was.
+clause:told-by-evening:escort:5
+if:ruler:=:palace
+text:The king liked to hear every evening whom each visitor had talked to.
+usual:seal
+text:Its people should have known their own by the seal at the neck.
+usual:hem
+text:Its people should have known their own by the border of the cloak.
+usual:ash
+text:Its people should have known their own by a mark of ash on the brow.
+usual:speech
+text:Its people should have known their own by the way they gave a greeting.
+usual:escort
+text:No stranger should have walked there without one of its people beside him.
+oddity:asked-for-bread:speech:8
+if:ruler:=:palace
+if:settlers:=:conquerors
+text:The king's people could not tell the old city's people by their faces, and could always tell them by how they asked for bread.
+oddity:ghost-at-the-door:ash:8
+if:death:=:feared
+if:ruler:!=:temple
+text:Ash kept a ghost from knowing its own family, so nobody left the house without it.
+oddity:woven-on-the-road:hem:8
+if:writing:=:clay
+if:settlers:=:newcomers
+text:They had worn their families on their cloaks for as long as they had been on the road, and saw no reason to hang a clerk's mark round their necks as well.
+oddity:like-a-real-city:seal:8
+if:size:=:village
+if:writing:=:clay
+text:There were not forty households in it, but they had heard that people in real cities wore seals, and did not mean to be laughed at.
+oddity:accent-not-for-sale:speech:8
+if:ruler:=:merchants
+if:openness:=:wary
+text:A seal can be stolen or sold, and nobody had yet found a way to sell an accent.
+
+trait:shades:city:sym
+may-be-odd:yes
+seen:play:What gets up when the dead are disturbed here, and how it has to be fought or fled.
+seen:look:What people do at the mention of a dead man's name.
+option:images:2
+text:Its dead went about as small painted figures.
+seen:look:Small painted figures of its dead sit in the houses, and some are not where they were.
+option:specters:2
+text:Its dead went about as shadows.
+seen:look:Its dead are seen at the ends of streets, and are gone when the street is walked.
+option:bones:2
+text:Its dead went about as bare bones.
+seen:look:Bones of its dead lie in drifts in odd corners, and have not stayed as they were swept.
+option:dried:2
+text:Its dead went about dry and whole.
+seen:look:Its dead are dry, brown and whole, and still wear their best.
+option:drowned:2
+text:Its dead went about dripping wet.
+seen:look:Its dead leave wet footprints, and they begin at the water.
+clause:who-was-in:images:7
+if:death:=:honoured
+if:heart:=:tombs
+text:Every small door had a painted face beside it to say who was in, and people spoke to the ones they knew.
+clause:was-it-like-him:images:7
+if:death:=:honoured
+if:heart:!=:tombs
+if:size:=:town
+text:In a town everyone had known everyone's grandfather, and had something to say about whether the figure was like him.
+clause:face-to-ask:images:7
+if:death:=:honoured
+if:heart:!=:tombs
+if:size:!=:town
+text:Families asked their dead for advice, and liked to have a face to ask.
+clause:digs-for-onions:images:5
+if:burial:=:floor
+text:A figure has to be set over the place, or sooner or later somebody digs there to bury onions.
+clause:kiln-half-empty:images:5
+if:craft:=:pots
+text:A potter whose kiln is half empty will fill it up with other people's grandfathers.
+clause:which-was-which:images:5
+if:writing:=:none
+if:death:!=:ignored
+text:With nothing written down, a painted face was the only way to remember which grandfather was which.
+clause:seldom-disappointed:specters:7
+if:death:=:feared
+text:People who lie awake listening for their dead are seldom disappointed.
+clause:nobody-speaks-of-him:specters:6
+if:death:=:ignored
+text:A dead man whom nobody speaks of has nothing to do but walk about until somebody looks at him.
+clause:still-in-the-street:specters:5
+if:streets:=:curfew
+text:Once the living had been sent home, it was plain who was still in the street.
+clause:never-deep-enough:bones:7
+if:burial:=:field
+text:Dogs dig and ditches are moved, and a grave out in the fields is never deep enough for both.
+clause:turned-out-with-blocks:bones:5
+if:old-heart:=:quarried
+text:Blocks were cut from on top of older graves, and what lay in those was turned out with them.
+clause:other-peoples-graves:bones:5
+if:settlers:=:newcomers
+text:They had built across other people's graves, and other people's graves came in through the kitchen floor.
+clause:kept-as-he-was:dried:8
+if:burial:=:coffin
+if:water:=:wells
+text:Dry ground and a tight lid will keep a man as he was for longer than anybody wants.
+clause:tight-lids:dried:6
+if:burial:=:coffin
+if:water:!=:wells
+text:Good coffins with tight lids keep out everything, air too.
+clause:seen-lower-down:drowned:8
+if:burial:=:water
+text:Those who were let go upstream were seen again lower down.
+clause:every-high-water:drowned:5
+if:prev>fall/kind:=:flood
+if:water:!=:wells
+text:Every high water brought back a few more of the people whom the old flood had taken.
+usual:images
+text:Its dead should have gone about as small painted figures.
+usual:specters
+text:Its dead should have gone about as shadows.
+usual:bones
+text:Its dead should have gone about as bare bones.
+usual:dried
+text:Its dead should have gone about dry and whole.
+usual:drowned
+text:Its dead should have gone about dripping wet.
+oddity:takes-one-every-summer:drowned:8
+if:water:=:canal
+if:burial:!=:water
+text:A canal takes somebody every summer, and those were the ones who would not stay where they had been put.
+oddity:dry-as-an-oven:dried:8
+if:heart:=:tombs
+if:burial:!=:coffin
+if:water:!=:marsh
+text:The tombs in the middle of the city were as dry as an oven, and the great families in them kept better than their bread did.
+oddity:something-to-sit-there:images:8
+if:death:=:ignored
+if:wealth:=:rich
+text:People with no time for their dead could pay a potter for something to sit with them instead.
+oddity:threw-up-bones:bones:8
+if:turned-to:=:graves
+if:burial:!=:field
+text:New graves went down through old ones, and the diggers threw up bones that belonged to nobody there.
+oddity:more-men-on-the-wall:specters:8
+if:settlers:=:conquerors
+if:guards:!=:nobody
+text:On some nights there were more men on the wall than had been told off to watch it, and the rest were the old city's.
+oddity:told-where-to-live:images:8
+if:ruler:=:temple
+if:death:=:feared
+text:The priests told each ghost to go and live in a painted figure, and the family paid for the figure.
+
+# One more question for each heart, about the place that every street leads to.
+
+trait:steps:city:sym
+minor:yes
+when:heart:=:tower
+seen:look:Who is on the stair of the tower, and what is asked of them at the foot of it.
+seen:play:How to get up the tower, and on which days nobody will wonder at it.
+option:barred:2
+text:Nobody but the priests might climb the tower.
+option:washed:2
+text:Anyone might climb the tower who had washed first.
+option:feast-days:2
+text:The tower was open to everyone on feast days.
+clause:count-the-spears:barred:6
+if:openness:=:closed
+text:From the top a man could count every spear in the city, and nobody wanted the number known outside.
+clause:ruling-the-stair:barred:6
+if:ruler:!=:temple
+text:The priests did not rule the city, and so they made all the more of ruling the stair.
+clause:feet-before-offerings:washed:6
+if:ruler:=:temple
+text:The priests said that a god notices feet before he notices offerings.
+clause:washing-again:washed:6
+if:lesson:=:washing-gate
+text:People who had been washed at the gate saw nothing odd in being washed again at the stair.
+clause:climb-up-and-see:feast-days:6
+if:openness:!=:closed
+text:A god is worth more to the inns when people can climb up and see him.
+clause:first-sheaf:feast-days:5
+if:livelihood:=:barley
+text:The first sheaf was carried to the top at harvest, and the reapers would not be left at the bottom.
+
+trait:court:city:sym
+minor:yes
+when:heart:=:palace
+seen:look:What is heard, or smelt, or polished on the far side of the palace wall.
+seen:play:Who or what is loose in the courts at night, and what might be let out.
+option:hostages:2
+text:The king kept hostages at his court.
+option:beasts:2
+text:The king kept wild beasts at his court.
+option:armoury:2
+text:The king kept an armoury at his court.
+clause:best-families-sons:hostages:7
+if:settlers:=:conquerors
+text:The old city's best families still had sons, and the king had the sons to live with him.
+clause:sons-to-stay:hostages:6
+if:arms:!=:strong
+text:A king who cannot frighten his neighbours can at least have their sons to stay.
+clause:sheep-a-day:beasts:7
+if:wealth:=:rich
+text:A lion eats a sheep a day, and the king liked his visitors to do that sum.
+clause:cheaper-than-a-war:beasts:5
+if:wealth:=:middling
+text:A bear costs less than a war, and people talk about it for longer.
+clause:one-live-wolf:beasts:5
+if:livelihood:=:herds
+text:The herdsmen could pay a winter's tax with one live wolf, and the king never sent one back.
+clause:counted-at-breakfast:armoury:7
+if:arms:=:strong
+text:The king's own spearmen had the best bronze in the city, and he liked to count it before breakfast.
+clause:behind-one-door:armoury:5
+if:wealth:=:poor
+if:arms:!=:weak
+text:There was so little bronze in the city that the king wanted all the best of it behind one door.
+
+trait:wares:city:sym
+minor:yes
+when:heart:=:market
+seen:look:What hangs, stands or drips along the best row of stalls.
+seen:play:What can be sold here without questions, and what is worth lifting from a stall.
+option:metal:2
+text:Its market was known for metal.
+option:livestock:2
+text:Its market was known for livestock.
+option:oils:2
+text:Its market was known for scented oils.
+clause:to-be-worn:metal:6
+if:wealth:=:rich
+text:People with money like to have it in a shape that they can wear.
+clause:bent-hooks:metal:5
+if:openness:!=:open
+if:wealth:!=:poor
+text:Old bronze can be melted and sold again as new, and everyone had a bent hook or a broken pin to sell.
+clause:everyone-elses-ewes:livestock:7
+if:livelihood:=:herds
+text:Everyone had a ewe to sell, and an opinion of everyone else's.
+clause:walk-round-it-first:livestock:5
+if:livelihood:!=:trade
+text:An ox is the largest thing that most families ever buy, and they like to walk round it first.
+clause:one-lean-ewe:livestock:5
+if:wealth:=:poor
+text:Three households could buy a lean ewe between them, and then had something to talk about until they ate it.
+clause:smell-of-the-road:oils:6
+if:openness:=:open
+text:Travellers all smell of the road, and most of them would rather not.
+clause:place-on-a-boat:oils:5
+if:livelihood:=:trade
+text:A jar of oil is worth its place on a boat.
+
+trait:boats:city:sym
+minor:yes
+when:heart:=:landing
+seen:look:What is tied up, stacked or hung to dry at the edge of the water.
+seen:play:What there is to steal that floats, and how many it takes to move it.
+option:reed-boats:2
+text:People crossed the water in boats of bundled reed.
+option:hide-floats:2
+text:People crossed the water on blown-up hides.
+option:barges:2
+text:People crossed the water on flat barges.
+clause:reeds-at-the-door:reed-boats:7
+if:water:=:marsh
+text:Reeds grew at every door, and a day's work made a boat of them.
+clause:lost-by-eleven:reed-boats:5
+if:livelihood:=:fishing
+text:Every fisherman's son had made one by the time he was ten, and lost it by the time he was eleven.
+clause:one-day-to-spare:reed-boats:5
+if:wealth:=:poor
+text:A boat of reeds costs one day's work, and most people there could spare a day sooner than anything else.
+clause:arguing-with-ferrymen:hide-floats:6
+if:water:!=:marsh
+text:A man with a goatskin and enough breath can be across before he has finished arguing with the ferryman.
+clause:goat-already-eaten:hide-floats:5
+if:wealth:=:poor
+text:A goat that has been eaten already will still carry a man over the water.
+clause:four-men-with-poles:barges:7
+if:livelihood:=:trade
+text:Forty sacks need a flat bottom and four men with poles.
+clause:nothing-smaller:barges:5
+if:size:=:great
+text:So many people wanted to cross at once that nothing smaller would do.
+clause:with-dry-feet:barges:5
+if:wealth:=:rich
+text:People with money like to cross the water standing up, with dry feet and their own donkey.
+clause:best-work-on-show:barges:5
+if:craft:=:boats
+text:The boatbuilders liked to have their largest work tied up where everybody landed.
+clause:ashamed-of-a-skin:hide-floats:-40
+if:craft:=:boats
+text:In a city of boatbuilders nobody would be seen crossing the water on a goatskin.
+
+trait:dole:city:sym
+minor:yes
+when:heart:=:granary
+seen:look:Who stands at the door of the great store, and what they have in their hands.
+seen:play:Whose place has to be taken to be handed a sack of grain, and who would know.
+option:tally:2
+text:Grain was given out against a tally.
+option:queue:2
+text:Grain was given out to whoever stood in line.
+option:by-house:2
+text:Grain was given out house by house.
+clause:who-had-been-already:tally:7
+if:writing:=:clay
+text:A clerk at the door had written down who had been already, and he could not be argued with.
+clause:split-stick:tally:5
+if:writing:!=:clay
+text:A notched stick split down the middle needs no clerk, and nobody can cheat with only half of it.
+clause:blessed-each-measure:queue:6
+if:ruler:=:temple
+text:The priests blessed each measure, and a blessing can't be fetched for a neighbour.
+clause:too-many-doors:queue:5
+if:size:!=:village
+text:There were too many doors to go round, and people will stand in a line as long as they can see the end of it.
+clause:answered-for-its-share:by-house:6
+if:ruler:=:elders
+text:The head of each family answered for its share, and had to listen to them if it was short.
+clause:quicker-to-carry:by-house:6
+if:size:=:village
+text:It was quicker to carry it round than to call everyone out.
+
+trait:flock:city:sym
+minor:yes
+when:heart:=:fold
+seen:look:What looks over the walls of the pens beside the sheep.
+seen:play:What can be let loose there, and whether it runs, kicks or can't be moved.
+option:goats:2
+text:Its pens held goats as well as sheep.
+option:onagers:2
+text:Its pens held wild asses as well as sheep.
+option:oxen:2
+text:Its pens held oxen as well as sheep.
+clause:eats-the-rope:goats:6
+if:water:=:wells
+text:A goat will do on what one bucket holds, and eat the rope as well.
+clause:sees-to-itself:goats:5
+if:wealth:=:poor
+text:Nobody could afford to feed a beast, and a goat sees to that by itself.
+clause:cart-at-a-run:onagers:6
+if:arms:=:strong
+text:Spearmen like to be driven to a war, and nothing else would pull a cart at a run.
+clause:few-broken-ribs:onagers:5
+if:wealth:!=:rich
+text:They were there to be caught by anyone who dared, and cost nothing but a few broken ribs.
+clause:trough-at-one-go:oxen:6
+if:water:!=:wells
+text:There was water enough for a beast that drinks a trough dry at one go.
+clause:wide-as-his-oxen:oxen:5
+if:wealth:=:rich
+text:A man was thought to be as rich as his oxen were wide.
+
+trait:turns:city:sym
+minor:yes
+when:heart:=:well
+seen:look:Who is at the head of the queue for water, and what they show or pay.
+seen:play:Who has to be pleased, paid or got round to fill a jar.
+option:rope-keeper:2
+text:One man kept the rope of the well, and lent it to whom he pleased.
+option:paid-jars:2
+text:Every jar of water from the well was paid for.
+option:kin-hours:2
+text:Each family had its own hour at the well.
+clause:one-man-to-blame:rope-keeper:6
+if:ruler:!=:elders
+text:Whoever has to answer for a well likes to have one man to blame when the water comes up muddy.
+clause:went-home-with-him:rope-keeper:5
+if:wealth:=:poor
+text:There was one good rope in the place, and it went home every night with the same man.
+clause:nobody-too-poor:paid-jars:6
+if:wealth:!=:poor
+text:Nobody there was too poor to pay a little, and a well has to be cleaned out of something.
+clause:matter-of-time:paid-jars:5
+if:ruler:=:merchants
+text:The merchants had put a price on everything else, and it was only a matter of time.
+clause:not-that-evening-again:kin-hours:6
+if:ruler:=:elders
+text:The old men had settled it in one evening, and nobody wanted to go through that evening again.
+clause:few-enough-families:kin-hours:5
+if:size:=:village
+text:There were few enough families to give each of them an hour, and it saved a great deal of talk.
+
+trait:tomb-rule:city:sym
+minor:yes
+when:heart:=:tombs
+seen:look:What is left, daubed or tied up at the small doors.
+seen:play:What stands between a thief and a tomb, and at what hours.
+option:suppers:2
+text:Supper was carried out to the tombs every evening.
+option:sealed-tombs:2
+text:The tombs were sealed, and only the family might break the seal.
+option:tomb-dogs:2
+text:Dogs were kept to guard the tombs.
+clause:what-father-wanted:suppers:7
+if:death:=:honoured
+text:Nobody liked to sit down to his own supper before his father had been given what he wanted.
+clause:still-shut:sealed-tombs:7
+if:death:=:feared
+text:What people were afraid of they shut in, and then they kept coming back to see that it was still shut.
+clause:damp-nephews-thieves:sealed-tombs:5
+if:death:!=:feared
+text:A door that has been properly sealed keeps out damp, nephews and thieves.
+clause:buried-good-bronze:tomb-dogs:6
+if:wealth:=:rich
+text:Rich families bury good bronze with a man, and everybody knows it.
+clause:could-feed-a-dog:tomb-dogs:5
+if:wealth:!=:rich
+text:Families that could not pay a watchman could feed a dog.

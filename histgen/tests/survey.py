@@ -421,12 +421,14 @@ FIRST_SIGHT = ("heart", "streets", "shades")
 OFTEN = 6               # a reason told more often than this wears out
 
 
-def descent_counts(content, seeds, some):
+def descent_counts(content, seeds, some, line_ups=True):
     """Counter for the histories 'some' out of the first seeds. Every figure
-    is worked out from these whole numbers, so parts can be added up."""
+    is worked out from these whole numbers, so parts can be added up. The
+    line-ups take most of the time, and may be left out."""
     whole = _Histories(content, seeds)
     count = Counter()
-    count["won"], count["tried"] = line_up(content, whole, some)
+    if line_ups:
+        count["won"], count["tried"] = line_up(content, whole, some)
     for seed in some:
         cities = whole[seed]
         values = [facts_of(cities[n]) for n in range(1, MAX_CITIES + 1)]

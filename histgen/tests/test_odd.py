@@ -657,14 +657,16 @@ class SetByHand(unittest.TestCase):
             self.gen(seed=str(seed))
             odd = self.odd_of(2)[0]
             if odd.trait == order[-1]:
-                anchor[seed] = [self.records()["city/2/" + n] for n in order]
+                records = self.records()
+                anchor[seed] = [records["city/2/" + n] for n in order
+                                if "city/2/" + n in records]
         for seed, records in anchor.items():
             entries = ["%s=%s" % (r.key, r.expected or r.value)
                        for r in records]
             code, out, err = self.gen(*entries, seed=str(seed))
             self.assertEqual((code, out), (2, ""))
             self.assertIn("nothing can be odd in city/2, with %s set by hand"
-                          % " and ".join(order), err)
+                          % " and ".join(r.trait for r in records), err)
         self.assertTrue(anchor)
 
     def test_forcing_an_oddity(self):

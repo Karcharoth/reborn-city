@@ -25,8 +25,13 @@ text:People thought the dead walked home, and that a lid stamped with the family
 clause:crooked-path:field:5
 if:death:=:feared
 text:It was thought that a body carried out by a crooked path would not learn the way home.
+clause:rest-made-do:floor:8
+if:death:=:honoured
+if:heart:=:tombs
+text:Only the great families had tombs to walk to, and everyone else wanted an ancestor within call too.
 clause:near-hearth:floor:8
 if:death:=:honoured
+if:heart:!=:tombs
 text:Every marriage was talked over with the ancestors, and nobody cared to walk far to ask.
 clause:painted-box:coffin:5
 if:death:=:honoured

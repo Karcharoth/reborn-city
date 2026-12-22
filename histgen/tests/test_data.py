@@ -1,6 +1,6 @@
 """The real content: what must hold for every city it can make.
 
-This goes through 200 seeds. After a change to the content, also run by hand
+This goes through 200 seeds, and test_many.py through 1,000. After a change to the content, also run by hand
 
     python3 -m histgen.tests.survey 1000
     python3 -m histgen.tests.survey --check 1000
@@ -24,8 +24,15 @@ from histgen.tests.survey import (
 ROOTS = ["water", "livelihood", "ruler", "openness", "death", "writing",
          "wealth", "arms"]
 DERIVED = ["settlers", "size", "loud", "heart", "old-heart", "turned-to",
-           "lesson", "burial", "walls", "guards", "archive", "money"]
-ODD = ["heart", "old-heart", "burial", "guards", "money"]
+           "lesson", "burial", "walls", "guards", "archive", "craft",
+           "streets", "insider", "shades", "steps", "court", "wares",
+           "boats", "dole", "flock", "turns", "tomb-rule", "money"]
+ODD = ["heart", "old-heart", "burial", "guards", "streets", "insider",
+       "shades", "money"]
+# The one question that is asked only about each heart.
+PRIVATE = {"tower": "steps", "palace": "court", "market": "wares",
+           "landing": "boats", "granary": "dole", "fold": "flock",
+           "well": "turns", "tombs": "tomb-rule"}
 SIZES = ["village", "town", "city", "great"]
 FALLS = ["flood", "fire", "famine", "invasion", "plague"]
 # What is done because of each fall. The first of each pair also makes the same
@@ -47,7 +54,9 @@ MEMORIES = [
     "piece-in-a-chest", "helping-themselves", "half-remembered",
     "waited-for-bread", "forty-men-to-take", "grandfathers-built-it",
     "way-their-parents-went", "slept-on-top", "washed-at-the-gate",
-    "other-peoples-sons", "old-debts"]
+    "other-peoples-sons", "old-debts", "donkeys-knew-the-way",
+    "wintered-side-by-side", "came-for-dried-fish", "which-were-sweet",
+    "asked-for-by-name", "grain-stays-at-home"]
 
 
 class RealContent(unittest.TestCase):
@@ -137,6 +146,15 @@ class RealContent(unittest.TestCase):
         self.assertEqual([t.name for t in self.content.odd], ODD)
         for trait in self.content.odd:
             self.assertGreaterEqual(len(trait.oddities), 3, trait.name)
+        # Those about daily life have four, and some rest on derived facts.
+        resting = 0
+        for name in ("streets", "insider", "shades"):
+            oddities = self.content.trait("city", name).oddities
+            self.assertGreaterEqual(len(oddities), 4, name)
+            resting += sum(any(
+                p.start != "prev" and p.trait.name in DERIVED
+                for p in walk.paths_of(o.conditions)) for o in oddities)
+        self.assertGreaterEqual(resting, 2)
         self.assertGreaterEqual(len(self.content.oddities), 10)
         before = [o for _, o in self.content.oddities.values() if any(
             p.start == "prev" for p in walk.paths_of(o.conditions))]
@@ -151,8 +169,8 @@ class RealContent(unittest.TestCase):
         # The test must see a gap: take away any one that the anchor needs.
         trait = self.content.trait("city", "money")
         for oddity in trait.oddities:
-            if oddity.conditions[0].path.start == "prev":
-                continue
+            if oddity.conditions[0].path.trait.name != "openness":
+                continue    # one that comes on top of those
             less = copy.copy(trait)
             less.oddities = [o for o in trait.oddities if o is not oddity]
             self.assertFalse(walk.is_anchor(self.content, less), oddity.id)
@@ -192,7 +210,8 @@ class RealContent(unittest.TestCase):
             walked.append(trait.name)
             found = self.tally(walk.made_loud(self.content, trait))
             self.assertEqual(found.none, 0, (trait.name, found.example))
-        self.assertEqual(walked, ["burial", "guards", "kind"])
+        self.assertEqual(walked, ["burial", "guards", "craft", "streets",
+                                  "boats", "kind"])
 
     def test_every_root_has_something_left(self):
         for trait in self.traits:
@@ -203,7 +222,8 @@ class RealContent(unittest.TestCase):
     def test_minor_facts(self):
         """The rest are main facts, and need three ways to be noticed."""
         self.assertEqual([t.name for t in self.traits if t.minor],
-                         ["loud", "turned-to", "archive"])
+                         ["loud", "turned-to", "archive"]
+                         + list(PRIVATE.values()))
 
     def test_the_survey_makes_what_the_generator_makes(self):
         for seed in (0, 57, 199):
@@ -219,6 +239,8 @@ class RealContent(unittest.TestCase):
             for option in trait.options:
                 share = survey.percent(trait.name, option.id)
                 low, high = 0, 60
+                if trait.name in ("craft", "streets", "insider", "shades"):
+                    low, high = 5, 45
                 if trait.root:
                     low = 3
                 elif trait.name == "kind":
@@ -234,9 +256,9 @@ class RealContent(unittest.TestCase):
         self.assertLess(100 * survey.same_loud, 15 * 14 * 200)
         self.assertEqual(sum(survey.oddities.values()), survey.cities)
         self.assertLessEqual(100 * max(survey.oddities.values()),
-                             20 * survey.cities)
+                             10 * survey.cities)
         self.assertLessEqual(100 * max(survey.odd_traits.values()),
-                             38 * survey.cities)
+                             30 * survey.cities)
         self.assertEqual(set(survey.oddities), set(self.content.oddities))
         single = sum(survey.single.values())
         self.assertLess(4 * single, sum(survey.draws.values()))
@@ -366,14 +388,17 @@ class RealContent(unittest.TestCase):
             10 * again["new", "same"] * again[True],
             18 * again[True, "same"] * again["new"])
 
-    def test_the_chain_of_roots_that_favour_each_other(self):
-        long = sum(1 for cities in self.cities for facts in cities.values()
-                   if (facts["water"] == "canal")
-                   + (facts["ruler"] == "temple")
-                   + (facts["openness"] == "closed")
-                   + (facts["death"] == "feared")
-                   + (facts["writing"] == "clay") >= 4)
-        self.assertLessEqual(1000 * long, 75 * 3000)
+    def test_which_questions_a_city_answers(self):
+        for cities in self.cities:
+            for facts in cities.values():
+                more = facts["size"] != "village"
+                self.assertEqual("craft" in facts, more)
+                self.assertEqual("streets" in facts, more)
+                self.assertEqual("insider" in facts,
+                                 facts["openness"] != "open")
+                self.assertIn("shades", facts)
+                self.assertEqual([n for n in PRIVATE.values() if n in facts],
+                                 [PRIVATE[facts["heart"]]])
 
     def test_oddities_seldom_come_twice_in_a_history(self):
         repeats = 0
@@ -381,7 +406,7 @@ class RealContent(unittest.TestCase):
             odd = [r.why[0].split(" ")[0] for r in history.records
                    if r.how == "anomaly"]
             repeats += len(odd) - len(set(odd))
-        self.assertLessEqual(10 * repeats, 13 * 200)
+        self.assertLessEqual(repeats, 200)
 
     def test_what_can_be_seen_gives_no_reason(self):
         """Nor a name, a date, what is loud or any placeholder but the fall."""
@@ -464,7 +489,17 @@ class RealContent(unittest.TestCase):
             ({"size": "village"}, {"heart": "tower"}),
             ({"size": "village"}, {"heart": "palace"}),
             ({"size": "village"}, {"heart": "market"}),
-            ({"size": "village"}, {"heart": "tombs"})]
+            ({"size": "village"}, {"heart": "tombs"}),
+            ({"craft": "boats"}, {"water": "wells"}),
+            ({"craft": "boats"}, {"boats": "hide-floats"}),
+            ({"craft": "bronze"}, {"wealth": "poor"}),
+            ({"streets": "curfew"}, {"guards": "nobody"}),
+            ({"streets": "all-hours"}, {"lesson": "cold-hearths"}),
+            ({"streets": "emptied"}, {"heart": "market"}),
+            ({"shades": "drowned"}, {"water": "wells"})]
+        for livelihood in ("barley", "herds", "fishing"):
+            impossible.append(({"livelihood": livelihood, "wealth": "poor",
+                                "openness": "closed"}, {"craft": "dyes"}))
         for ruler in ("temple", "elders", "merchants"):
             for fact in ({"heart": "palace"}, {"guards": "spearmen"}):
                 impossible.append(({"ruler": ruler}, fact))
@@ -508,7 +543,9 @@ class RealContent(unittest.TestCase):
             ("whole-coffins", "clean-shafts"),
             ("dug-up-silver", "raiders-leavings"),
             ("no-cousins", "known-mothers"),
-            ("other-peoples-sons", "sons-at-scales")]
+            ("other-peoples-sons", "sons-at-scales"),
+            ("feast-every-day", "summer-camps"),
+            ("behind-one-door", "hooks-first")]
         for first, second in impossible:
             self.assertTrue(self.text(first) and self.text(second))
         for seed, history in enumerate(self.histories):
@@ -560,6 +597,13 @@ class RealContent(unittest.TestCase):
                 ("new-moon-lots", "gate was", "nobodys-sons"),
                 # work that ends with a horn, beside threshing by lamplight
                 ("temple-horn", "home", "chaff-and-lamps"),
+                # out in the dark, beside a curfew
+                ("queue-round-it", "dawn", "abroad-at-night"),
+                ("hauled-up", "night", "abroad-at-night"),
+                # those who were out, where the streets were packed instead
+                ("whoever-holds-a-sickle", "was out", "looked-at-the-seals"),
+                # no new bronze, beside a smith in every lane
+                ("bent-hooks", "New", "smith-in-every-lane"),
                 ("nothing-let-in", "stone", "block-on-sledge")):
             self.assertTrue(self.text(other))
             self.assertNotIn(word, self.text(clause))

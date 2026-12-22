@@ -69,7 +69,7 @@ text:Anyone might come in and sell, and they all wanted the same flat place to u
 clause:hauled-up:landing:8
 if:livelihood:=:fishing
 if:water:!=:wells
-text:Boats have to be hauled out at night, and no fisherman wanted to live further off than he could drag one.
+text:Boats have to be hauled out at dusk, and no fisherman wanted to live further off than he could drag one.
 clause:barges-wait:landing:7
 if:livelihood:=:trade
 if:water:!=:wells
@@ -94,7 +94,7 @@ if:size:=:village
 text:Nobody wants to carry a full jar past more than a dozen doors.
 clause:queue-round-it:well:8
 if:water:=:wells
-text:There was a queue at it from before dawn, and anything worth selling was sold to the queue.
+text:There was a queue at it every morning and every evening, and anything worth selling was sold to the queue.
 clause:grandfathers-street:tombs:8
 if:death:=:honoured
 if:size:!=:village

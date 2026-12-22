@@ -143,9 +143,9 @@ text:Every new street put the grass further off, and a flock can be driven only 
 clause:dry-place-to-stand:town:5
 if:water:=:marsh
 text:Every house needs a dry place to stand, and in the marsh there were only so many.
-clause:fish-will-not-keep:town:5
+clause:heads-and-tails:town:5
 if:livelihood:=:fishing
-text:Fish will not keep past the second day, so nobody could live far from the boats.
+text:Whoever came late to the boats got the heads and the tails, so nobody cared to live far off.
 clause:six-day-market:great:9
 if:prev>size:=:city
 if:livelihood:=:trade
@@ -326,6 +326,10 @@ text:The temple fed the whole city on the day of the dead, and people came to th
 clause:near-their-own:honoured:7
 if:settlers:=:returned
 text:They had come back partly to be near their own dead, and could hardly neglect them after that.
+clause:left-behind-there:ignored:-20
+if:settlers:=:returned
+if:prev>fall/kind:=:plague
+text:Every household had left somebody behind there in the sickness, and nobody forgot who it was.
 clause:someone-elses:feared:6
 if:settlers:=:newcomers
 text:Every post-hole went through somebody's bones, and nobody could say whose they were.

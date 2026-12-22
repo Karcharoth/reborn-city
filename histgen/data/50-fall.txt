@@ -157,7 +157,7 @@ if:settlers:=:newcomers
 text:They made the old city's mistakes over again one by one, and nobody there could have told them.
 clause:nothing-to-rise:flood:-20
 if:water:=:wells
-text:There was no river near enough to rise, and no reeds to show where one had been.
+text:There was no river near enough to rise, and a well does not come up over its own rim.
 clause:water-at-the-corner:fire:-5
 if:lesson:=:corner-jars
 text:There was water at every corner, and most fires were out before the next house woke.

@@ -233,7 +233,7 @@ if:openness:=:closed
 text:Nobody trusted the gate to a man whose mother they did not know.
 clause:every-face:porters:5
 if:openness:=:closed
-text:The shrine's doorkeepers knew every face in the city, and so knew which ones to refuse.
+text:The shrine's doorkeepers knew every face that had any business there, and so knew which ones to refuse.
 clause:no-cousins-inside:hired:4
 if:openness:=:wary
 text:An outsider had no cousins inside to open up for, and that was thought worth paying for.
@@ -251,6 +251,12 @@ if:wealth:=:poor
 if:openness:!=:closed
 if:ruler:!=:palace
 text:No house there held anything that a thief would have carried past the first hill.
+clause:spears-in-a-heap:nobody:-40
+if:lesson:=:left-spears
+text:Spears do not mind themselves, and somebody had to give each one back to the right man.
+clause:behind-the-ears:nobody:-40
+if:lesson:=:washing-gate
+text:Anybody will say that he has washed, so somebody had to stand there and look behind his ears.
 clause:old-accent:spearmen:7
 if:settlers:=:conquerors
 if:ruler:=:palace
@@ -294,6 +300,8 @@ if:ruler:=:elders
 if:wealth:=:poor
 text:The shrine fed its doorkeepers from the offerings, so they never asked the city for anything.
 oddity:empty-gate-boast:nobody:8
+if:prev>fall/kind:!=:invasion
+if:prev>fall/kind:!=:plague
 if:arms:=:strong
 if:openness:=:open
 text:Its spearmen were known three valleys off, and a gate with nobody at it was meant as a boast.

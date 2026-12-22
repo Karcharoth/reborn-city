@@ -28,9 +28,9 @@ clause:stayed-to-plant:conquerors:10
 if:prev>fall/kind:=:invasion
 if:prev>size:!=:village
 text:Men who had come for bracelets saw the black soil, and sent home for their wives.
-clause:mud-dried:returned:8
+clause:down-to-their-knees:returned:8
 if:prev>fall/kind:=:flood
-text:They had waited on high ground until the mud dried, and each family could still point to its own doorstep.
+text:They had waited on high ground until the water was down to their knees, and each family could still point to its own doorstep.
 clause:ash-cooled:returned:6
 if:prev>fall/kind:=:fire
 text:A burnt house still has its floor and its drain, and each family knew its own.

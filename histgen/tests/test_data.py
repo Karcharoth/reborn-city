@@ -18,7 +18,8 @@ from histgen.content import Trait
 from histgen.generate import generate
 from histgen.model import is_number
 from histgen.tests import helpers, walk
-from histgen.tests.survey import Survey, by_city, facts_of
+from histgen.tests.survey import (
+    Survey, by_city, facts_of, line_up, one_heart)
 
 ROOTS = ["water", "livelihood", "ruler", "openness", "death", "writing",
          "wealth", "arms"]
@@ -37,12 +38,12 @@ LESSONS = {"flood": ["platforms", "roof-boats"],
 # Every sentence that claims to remember the old city, so that newcomers, who
 # never knew it, may not tell it. What lies in the ground is there for anyone.
 MEMORIES = [
-    "mud-dried", "ash-cooled", "names-called-there", "left-the-ground",
+    "down-to-their-knees", "ash-cooled", "names-called-there", "left-the-ground",
     "buying-for-years", "smoke-from-there", "last-hearth-out", "marked-stop",
     "what-hands-knew", "grandfathers-plot", "fat-priests", "prayers-failed",
     "king-ran", "lenders-bread", "owed-at-the-same-door", "raiders-songs",
     "still-armed", "open-mouths", "near-their-own", "same-centre",
-    "same-quay", "same-hall", "in-sight-of-them", "king-came-to-them",
+    "same-tombs", "same-quay", "same-hall", "in-sight-of-them", "king-came-to-them",
     "piece-in-a-chest", "helping-themselves", "half-remembered",
     "waited-for-bread", "forty-men-to-take", "carried-up-carried-down",
     "way-their-parents-went", "slept-on-top", "washed-at-the-gate",
@@ -191,7 +192,7 @@ class RealContent(unittest.TestCase):
             walked.append(trait.name)
             found = self.tally(walk.made_loud(self.content, trait))
             self.assertEqual(found.none, 0, (trait.name, found.example))
-        self.assertEqual(walked, ["burial", "kind"])
+        self.assertEqual(walked, ["burial", "guards", "kind"])
 
     def test_every_root_has_something_left(self):
         for trait in self.traits:
@@ -239,6 +240,22 @@ class RealContent(unittest.TestCase):
         self.assertEqual(set(survey.oddities), set(self.content.oddities))
         single = sum(survey.single.values())
         self.assertLess(4 * single, sum(survey.draws.values()))
+
+    def test_the_line_up(self):
+        """Three candidates that are one city can only be guessed at; three
+        real ones can be told apart by what was built on them."""
+        cities = [by_city(history) for history in self.histories[:40]]
+        won, tried = line_up(self.content, [cities[0]] * 3)
+        self.assertEqual(tried, 3 * 6)
+        self.assertAlmostEqual(won, 6)
+        won, tried = line_up(self.content, cities)
+        self.assertGreater(2 * won, tried)
+
+    def test_one_heart(self):
+        cities = [[{"heart": h} for h in hearts] for hearts in (
+            "aaaaaabcd", "aaaaabbbb", "abababababab")]
+        self.assertEqual(one_heart(cities), 2)
+        self.assertEqual(one_heart(cities, 5), 3)
 
     def test_who_settled(self):
         """Conquerors come only after a sack, and not for a village."""
@@ -429,6 +446,9 @@ class RealContent(unittest.TestCase):
             ({"water": "wells"}, {"burial": "water"}),
             ({"water": "wells"}, {"heart": "landing"}),
             ({"water": "wells"}, {"kind": "flood"}),
+            ({"death": "ignored"}, {"heart": "tombs"}),
+            ({"lesson": "left-spears"}, {"guards": "nobody"}),
+            ({"lesson": "washing-gate"}, {"guards": "nobody"}),
             ({"size": "village"}, {"ruler": "palace"}),
             ({"size": "village"}, {"ruler": "merchants"}),
             ({"size": "village"}, {"wealth": "rich"}),

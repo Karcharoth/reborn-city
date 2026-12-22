@@ -3,7 +3,8 @@
 # first, so most questions about a city hang on it.
 #
 # There is no landing where the water comes from wells, no palace without a
-# king, and no tower, palace, market or street of tombs in a village.
+# king, and no tower, palace, market or street of tombs in a village. Nor are
+# there tombs in the middle where the dead are given little thought.
 
 trait:heart:city:sym
 may-be-odd:yes
@@ -84,7 +85,7 @@ if:size:=:village
 text:There was one store for all of them, and every family liked to have its door in sight.
 clause:somewhere-for-grain:granary:6
 if:prev>fall/kind:=:famine
-text:Hunger had emptied the country for miles, and the first thing that anyone built was somewhere to put grain.
+text:There had been hunger all over that country, and the first thing that anyone built was somewhere to put grain.
 clause:lambs-inside:fold:8
 if:livelihood:=:herds
 text:Wolves came down as far as the doorsteps, so the lambs were brought inside at dusk.
@@ -101,8 +102,15 @@ text:The great families wanted their own dead within call, and everyone else wan
 clause:council-at-graves:tombs:6
 if:ruler:=:elders
 if:size:!=:village
+if:death:!=:ignored
 text:The old men held their councils among the tombs, where nobody would dare to tell a lie.
+clause:same-tombs:tombs:8
+if:prev>heart:=:tombs
+if:settlers:=:returned
+if:death:!=:ignored
+text:Their own great-grandfathers lay in a street like that, and they were ashamed to do less for their fathers.
 clause:same-centre:@prev>heart:8
+if:prev>heart:!=:tombs
 if:prev>heart:!=:landing
 if:prev>heart:!=:palace
 if:settlers:=:returned
@@ -205,7 +213,7 @@ if:settlers:=:conquerors
 text:It had cost them forty men to take, and they meant to have some good of it.
 clause:voices-there:shunned:6
 if:death:=:feared
-text:Wind made a noise in the empty rooms, and people who feared their dead knew what it was.
+text:Wind made a noise in it at night, and people who feared their dead knew what it was.
 usual:kept
 text:The heart of the old city should have been kept in use.
 usual:quarried
@@ -263,7 +271,7 @@ text:Fish heads have to be thrown somewhere, and nobody wanted them beside his o
 clause:already-dug:graves:6
 if:death:!=:ignored
 if:prev>heart:!=:tombs
-text:The ground was already dug and dry, and grandfathers keep better dry.
+text:Half the digging was done already, and grandfathers lie easier with a wall round them.
 clause:out-of-his-way:tip:5
 if:death:=:ignored
 text:Nobody there would go out of his way for another people's memories, and rubbish has to go somewhere.

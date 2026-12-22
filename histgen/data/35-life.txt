@@ -12,18 +12,25 @@ seen:play:What the workshops hold that is worth carrying off, and what it weighs
 seen:play:What makes a likely present, bribe or disguise here, because everybody has some.
 option:bronze:2
 text:It was known for its bronze.
+same:look:The slag underfoot is older than the houses, and there is new slag on top of it.
 option:weaving:2
 text:It was known for its cloth.
+same:look:Old loom weights turn up in every post-hole, and the weavers hang them on their own looms.
 option:pots:2
 text:It was known for its pots.
+same:look:The ground crunches with old pots that cracked in the kiln, and this week's are thrown on top of them.
 option:seals:2
 text:It was known for its carved seals.
+same:look:Old seals that split in the cutting turn up in the dirt, beside the ones that split this year.
 option:beer:2
 text:It was known for its beer.
+same:look:Every pit cuts through an old brewing vat, and it is the size and shape of the ones in use.
 option:boats:2
 text:It was known for its boats.
+same:look:The mud is full of old boat pegs, cut to the same length as the ones on the benches.
 option:dyes:2
 text:It was known for its dyes.
+same:look:The earth under the lanes is stained red a spade deep, and the gutters above it run red.
 clause:smith-in-every-lane:bronze:6
 if:arms:=:strong
 text:Every grown man wanted a spearhead of his own, so there was work for a smith in every lane.

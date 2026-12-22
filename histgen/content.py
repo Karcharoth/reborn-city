@@ -17,7 +17,8 @@ and for each option a 'usual' sentence, told when that was to be expected.
 
 Whatever is made must be there to be noticed. 'seen' lines say how, for a trait
 or for one option of it. A main fact needs three ways, one of them a matter of
-what the player does; a trait marked 'minor' is a detail of another.
+what the player does; a trait marked 'minor' is a detail of another. A 'same'
+line shows, in the ground, that the city before had the very same option.
 
 The data cannot say everything. Outside, below, lists what the calling code
 decides instead.
@@ -75,6 +76,7 @@ class Option:
     free: bool = False      # stays in the draw without a clause
     seen: str = ""          # what shows this option and no other
     ruin: str = ""          # what the next city has of it
+    same: str = ""          # what shows that the city before had it too
 
 
 @dataclass
@@ -147,6 +149,7 @@ class Trait:
     high: int = 1
     repeats: bool = False
     seen: list = field(default_factory=list)
+    same: str = ""          # for every option without such a line of its own
     when: list = field(default_factory=list)
     options: list = field(default_factory=list)
     clauses: list = field(default_factory=list)
@@ -161,6 +164,11 @@ class Trait:
             if usual.id == value:
                 return usual
         return None
+
+    def same_for(self, value):
+        """What shows that the city before had this value too, or ""."""
+        option = self.option_for(value)
+        return option.same or self.same if option else ""
 
     def option_for(self, value):
         """The option a value belongs to: its band, if it is a number."""
@@ -355,6 +363,7 @@ class _Loader:
             "oddity": (self.line_oddity, 3, 3),
             "repeats": (self.line_repeats, 2, 2),
             "seen": (self.line_seen, 2, 2), "ruin": (self.line_ruin, 1, 1),
+            "same": (self.line_same, 2, 2),
             "when": (self.line_when, 2, 3),
             "option": (self.line_option, 2, 2),
             "range": (self.line_range, 2, 2),
@@ -364,7 +373,7 @@ class _Loader:
         if handler is None:
             self.fail("unknown line '%s'" % name)
         function, low, high = handler
-        if name in ("text", "seen", "ruin"):
+        if name in ("text", "seen", "ruin", "same"):
             fields = rest.split(":", high - 1)
         else:
             fields = rest.split(":")
@@ -505,6 +514,19 @@ class _Loader:
         if self.last.ruin:
             self.fail("'ruin' is given twice for '%s'" % self.last.id)
         self.last.ruin = text
+
+    def line_same(self, how, text):
+        trait = self.need_trait()
+        if how != "look":
+            self.fail("'same' needs 'look'")
+        if trait.kind != "city" or trait.type != "sym" or trait.repeats:
+            self.fail("'same' is for single 'sym' facts of a city")
+        if self.last is not None and not isinstance(self.last, Option):
+            self.fail("'same' belongs under a trait or an option")
+        owner = self.last or trait
+        if owner.same:
+            self.fail("'same' is given twice")
+        owner.same = text
 
     def line_when(self, *fields):
         trait = self.need_trait()
@@ -1029,7 +1051,7 @@ def _split_lines(text):
         name, _, rest = line.partition(":")
         if name == "text":
             texts.append("%s:%s\n" % (last, line))
-        elif name in ("seen", "ruin"):
+        elif name in ("seen", "ruin", "same"):
             texts.append("%s%s:%s\n" % (trait, option, line))
         else:
             rules.append(line + "\n")

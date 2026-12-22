@@ -123,6 +123,7 @@ def _seen_in(content, records, facts, city):
         line = (trait.option_for(record.value).seen
                 or _sentence(content, record))
         before = facts.get("city/%d/%s" % (city - 1, HEART))
+        last = facts.get("city/%d/%s" % (city - 1, trait.name))
         if record.key == "city/%d/%s" % (city, OLD_HEART) and before:
             # Its options speak of "it", so say first what that is; and then
             # what is left of it.
@@ -131,6 +132,9 @@ def _seen_in(content, records, facts, city):
                 before.value).ruin]
         else:
             lines.append(line)
+        if (record.key == "city/%d/%s" % (city, trait.name)
+                and last and last.value == record.value):
+            lines.append(trait.same_for(record.value))
     return lines
 
 

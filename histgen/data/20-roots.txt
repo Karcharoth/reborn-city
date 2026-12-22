@@ -43,6 +43,7 @@ text:Families who came late found the fields by the bank taken, and led a ditch 
 
 trait:livelihood:city:sym
 root:yes
+same:look:The tools that turn up in the footings are the ones that hang beside the doors.
 seen:look:What fills the storerooms and stinks in the lanes.
 seen:play:What there is to eat, and what can be stolen by the armful.
 seen:look:What people carry on their shoulders when they come home.

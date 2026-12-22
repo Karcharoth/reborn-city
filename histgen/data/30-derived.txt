@@ -16,10 +16,13 @@ seen:play:Where digging turns up the dead, and what was left with them.
 seen:look:Where people step round something that is not there.
 option:floor:2
 text:It buried its dead under the floors of their houses.
+same:look:Under the floors there are older floors, with older dead beneath them.
 option:field:1
 text:It buried its dead out in the fields.
+same:look:The old graves out in the fields lie in one row with the new ones.
 option:coffin:2
 text:It buried its dead in clay coffins with sealed lids.
+same:look:Diggers meet older coffins, with their lids sealed just as the new ones are.
 option:water:2
 text:It gave its dead to the water.
 clause:clay-lids:coffin:8

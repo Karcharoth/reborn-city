@@ -428,6 +428,29 @@ class RealContent(unittest.TestCase):
             for sentence in reasons + hidden:
                 self.assertNotIn(sentence, text)
 
+    def test_what_is_the_same_underfoot(self):
+        """A line that says so is there if, and only if, a city has what the
+        city before it had."""
+        lines = {(t.name, o.id): t.same_for(o.id) for t in self.traits
+                 if t.type == "sym" for o in t.options if t.same_for(o.id)}
+        self.assertEqual({name for name, _ in lines},
+                         {"livelihood", "burial", "craft", "money"})
+        self.assertNotIn(("burial", "water"), lines)
+        found = Counter()
+        for seed, history in enumerate(self.histories):
+            shown = " ".join(seen(history, self.content).split()).split(
+                "City ")[1:]
+            self.assertEqual(len(shown), 15)
+            for city, facts in self.cities[seed].items():
+                before = self.cities[seed].get(city - 1, {})
+                due = {lines[item] for item in facts.items() if item in lines
+                       and before.get(item[0]) == item[1]}
+                found.update(due)
+                for line in set(lines.values()):
+                    self.assertEqual(shown[city - 1].count(line),
+                                     line in due, (seed, city, line))
+        self.assertEqual(set(found), set(lines.values()))
+
     def test_200_histories_check_and_tell_their_reasons(self):
         placeholders = {t.name for t in self.traits if t.stub or t.root}
         for seed, history in enumerate(self.histories):

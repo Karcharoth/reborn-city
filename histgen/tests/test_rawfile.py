@@ -119,6 +119,7 @@ class RawFile(unittest.TestCase):
                      "thing:city:world\nfixed:yes\ntrait:water:city:sym\n"
                      "root:yes\nseen:look:Wells.\nseen:play:Jars.\nminor:yes\n"
                      "option:wells:1\nseen:look:Ropes.\ntext:It had wells.\n"
+                     "same:look:Older ropes.\n"
                      "trait:heart:city:sym\nroot:yes\nseen:look:Streets.\n"
                      "seen:play:Crowds.\noption:well:1\nruin:A ring.\n"
                      "seen:look:Jars.\n")
@@ -130,6 +131,7 @@ class RawFile(unittest.TestCase):
         self.assertEqual(content.texts, "%016x" % _fnv1a(
             b"water:seen:look:Wells.\nwater:seen:play:Jars.\n"
             b"water/wells:seen:look:Ropes.\nwells:text:It had wells.\n"
+            b"water/wells:same:look:Older ropes.\n"
             b"heart:seen:look:Streets.\nheart:seen:play:Crowds.\n"
             b"heart/well:ruin:A ring.\nheart/well:seen:look:Jars.\n"))
 

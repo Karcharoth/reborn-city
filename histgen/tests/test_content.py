@@ -398,6 +398,30 @@ class RefusedSeen(Loading):
                                      bricks="ruin:A heap.\n" * 2),
                           "given twice", 7)
 
+    def test_what_is_the_same_as_in_the_city_before(self):
+        head = (self.LOOK, self.MORE, self.PLAY)
+        same = "same:look:Old bricks.\n"
+        trait = self.load(BASE + self.trait(
+            *head, "same:look:Old walls.\n", bricks=same)).trait(
+                "city", "walls")
+        self.assertEqual([trait.same_for(v) for v in ("brick", "stone")],
+                         ["Old bricks.", "Old walls."])
+        trait = self.load(BASE + self.trait(*head, bricks=same)).trait(
+            "city", "walls")
+        self.assertEqual([trait.same_for(v) for v in ("brick", "stone")],
+                         ["Old bricks.", ""])
+        self.refuse_after(self.trait(*head, bricks=same * 2), "given twice",
+                          7)
+        self.refuse_after(self.trait(*head, bricks="same:play:Old.\n"),
+                          "needs 'look'", 6)
+        self.refuse_after(self.trait(*head) + same,
+                          "under a trait or an option", 10)
+        for line in ("trait:stood:city:int\n",
+                     "thing:god:city\nno:1\ntrait:mood:god:sym\n",
+                     "trait:loud:city:sym\nrepeats:2:2\n"):
+            self.refuse_after(line + same, "single 'sym' facts of a city",
+                              line.count("\n") + 1)
+
 
 class RefusedTraits(Loading):
     def test_no_seen(self):

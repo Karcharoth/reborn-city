@@ -7,12 +7,15 @@ may-be-odd:yes
 seen:look:What lies in purses, jars and offering bowls.
 seen:play:What the shades of merchants will take.
 seen:look:What a stallkeeper does before he hands anything over: weighs, measures, counts or bites.
+same:look:Children dig up the old city's money, and spend it.
 option:barley:2
 text:It paid in barley.
+same:look:The old city's measures turn up whole, and they still measure true.
 option:silver:2
 text:It paid in weighed silver.
 option:wool:2
 text:It paid in wool by weight.
+same:look:The old city's wool weights turn up whole, and they still weigh true.
 option:shells:2
 text:It paid in shells.
 option:tokens:2

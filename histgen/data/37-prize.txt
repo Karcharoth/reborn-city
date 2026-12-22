@@ -119,7 +119,7 @@ text:All the silver in the place would not have filled one bowl.
 clause:out-of-the-footings:relics:8
 if:settlers:=:newcomers
 if:prev>size:!=:village
-text:Every footing that they dug had something in it, and nobody could say what the things were for, so nobody liked to throw them out.
+text:What came out of the footings was better made than anything they had carried there, and they were not too proud to say so.
 clause:out-and-in-again:relics:10
 if:settlers:=:conquerors
 text:They had carried the old city's best things out through its gate, and now they carried them in again.

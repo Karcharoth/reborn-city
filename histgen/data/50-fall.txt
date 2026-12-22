@@ -68,7 +68,7 @@ if:death:=:ignored
 text:No household there had an ancestor whom it minded leaving behind.
 clause:kept-out:middling:5
 if:death:=:feared
-text:They mended the walls every spring, as much against the dead as against the neighbours.
+text:Every wall and door was mended each spring, as much against the dead as against the neighbours.
 
 thing:fall:city
 single:yes

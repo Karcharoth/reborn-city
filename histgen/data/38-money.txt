@@ -72,7 +72,7 @@ text:Every stranger who came to the gate had brought some of it with him.
 clause:more-than-they-said:@prev>money:20
 if:settlers:=:neighbours
 if:openness:!=:open
-text:The villages had always been paid in it, and had more of it put by than they cared to say.
+text:The villages had always been paid in it, and did not care to say how much of it they had put by.
 usual:barley
 text:It should have paid in barley.
 usual:silver

@@ -60,7 +60,7 @@ if:heart:=:granary
 text:Grain was lent out from there, and whoever borrowed it had to leave something that he would want back.
 clause:finest-of-the-wool:cloth:5
 if:heart:=:fold
-text:The shearing was done there, and the finest wool was locked up before it could go home under somebody's shirt.
+text:The sheep were shorn there, and cloth from the finest wool was locked up before it could go home under somebody's shirt.
 clause:harness:bronze:5
 if:heart:=:fold
 if:wealth:!=:poor

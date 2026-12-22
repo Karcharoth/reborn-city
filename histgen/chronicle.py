@@ -174,5 +174,6 @@ def seen(history, content):
         lines = _seen_in(content, [r for r in history.records
                                    if r.city == city], facts, city)
         cities.append("City %d\n\n%s\n" % (city, textwrap.fill(
-            " ".join(line for line in lines if line), WIDTH, break_on_hyphens=False)))
+            " ".join(line for line in lines if line), WIDTH,
+            break_on_hyphens=False)))
     return "\n\n".join(cities)

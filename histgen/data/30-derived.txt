@@ -298,7 +298,7 @@ oddity:gate-of-the-dead:hired:8
 if:ruler:=:temple
 if:death:=:feared
 if:openness:!=:closed
-text:The dead left by the same gate, and nobody but a hillman would stand there after dark.
+text:The dead were about at night, and nobody but a hillman would stand in a gateway after dark.
 oddity:other-peoples-sons:levy:8
 if:prev>guards:=:hired
 if:lesson:=:left-spears

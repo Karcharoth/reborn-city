@@ -33,7 +33,7 @@ text:It was known for its dyes.
 same:look:The earth under the lanes is stained red a spade deep, and the gutters above it run red.
 clause:smith-in-every-lane:bronze:6
 if:arms:=:strong
-text:Every grown man wanted a spearhead of his own, so there was work for a smith in every lane.
+text:A spearhead bends, breaks or gets lent to a cousin, so there was work for a smith in every lane.
 clause:pins-paid-better:bronze:6
 if:settlers:=:conquerors
 text:The army's smiths had come with it, and they found that pins paid better than spearheads.
@@ -165,7 +165,7 @@ if:heart:!=:market
 text:A few dozen lanes are never so full that a man can't see whose cousin is coming.
 clause:lane-ends-in-the-open:emptied:5
 if:size:=:town
-text:The last lane ended in open ground, and by sunrise most people were out there at work.
+text:The last lane ended in open ground, and most of what people lived by was out there.
 clause:shutters-at-dusk:curfew:4
 if:size:=:town
 text:In a town one horn reaches every door, and nobody can say that he did not hear it.
@@ -199,7 +199,7 @@ text:It was some grandfather's feast nearly every day of the year, and the herds
 oddity:whose-dead-they-were:all-hours:8
 if:settlers:=:newcomers
 if:death:=:feared
-text:They did not know whose dead those were, and nobody cared to sit at home in the dark and find out.
+text:They did not know whose dead those were, and nobody cared to be the only person awake.
 
 trait:insider:city:sym
 may-be-odd:yes
@@ -330,7 +330,7 @@ text:A potter whose kiln is half empty will fill it up with other people's grand
 clause:which-was-which:images:5
 if:writing:=:none
 if:death:!=:ignored
-text:With nothing written down, a painted face was the only way to remember which grandfather was which.
+text:Nothing was written down, and a name is easier to keep when there is a painted face to go with it.
 clause:seldom-disappointed:specters:7
 if:death:=:feared
 if:heart:!=:tombs
@@ -364,7 +364,7 @@ if:water:!=:wells
 text:Good coffins with tight lids keep out everything, air too.
 clause:moved-up:bones:6
 if:heart:=:tombs
-text:Room had to be made for each new grandfather, and those who had been moved up too often came apart.
+text:Room has to be made for each new grandfather, and one who is moved up too often comes apart.
 clause:nobody-put-them-back:bones:5
 if:death:=:ignored
 text:Whatever a dog or a drain-digger turned up was left where it lay, since it was nobody's business.
@@ -422,7 +422,7 @@ text:Nobody but the priests might climb the tower.
 option:washed:2
 text:Anyone might climb the tower who had washed first.
 option:feast-days:2
-text:The tower was open to everyone on feast days.
+text:Anyone might climb the tower on feast days.
 clause:count-the-spears:barred:6
 if:openness:=:closed
 text:From the top a man could count every spear in the city, and nobody wanted the number known outside.
@@ -615,7 +615,7 @@ text:A man was thought to be as rich as his oxen were wide.
 trait:turns:city:sym
 minor:yes
 when:heart:=:well
-seen:look:Who is at the head of the queue for water, and what they show or pay.
+seen:look:Who fills a jar before whom, and what they show or pay.
 seen:play:Who has to be pleased, paid or got round to fill a jar.
 option:rope-keeper:2
 text:One man kept the rope of the well, and lent it to whom he pleased.

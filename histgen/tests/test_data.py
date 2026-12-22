@@ -1,6 +1,7 @@
 """The real content: what must hold for every city it can make.
 
-This goes through 200 seeds, and test_many.py through 1,000. After a change to the content, also run by hand
+This goes through 200 seeds, and test_many.py through 1,000. After a change to
+the content, also run by hand
 
     python3 -m histgen.tests.survey 1000
     python3 -m histgen.tests.survey --check 1000
@@ -51,7 +52,8 @@ MEMORIES = [
     "what-hands-knew", "grandfathers-plot", "fat-priests", "prayers-failed",
     "king-ran", "lenders-bread", "owed-at-the-same-door", "raiders-songs",
     "still-armed", "open-mouths", "near-their-own", "same-centre",
-    "same-tombs", "same-quay", "same-hall", "in-sight-of-them", "king-came-to-them",
+    "same-tombs", "same-quay", "same-hall", "in-sight-of-them",
+    "king-came-to-them",
     "piece-in-a-chest", "helping-themselves", "half-remembered",
     "waited-for-bread", "forty-men-to-take", "grandfathers-built-it",
     "way-their-parents-went", "slept-on-top", "washed-at-the-gate",
@@ -655,10 +657,24 @@ class RealContent(unittest.TestCase):
                 # work that ends with a horn, beside threshing by lamplight
                 ("temple-horn", "home", "chaff-and-lamps"),
                 # out in the dark, beside a curfew
-                ("queue-round-it", "dawn", "abroad-at-night"),
                 ("hauled-up", "night", "abroad-at-night"),
                 # those who were out, where the streets were packed instead
                 ("whoever-holds-a-sickle", "was out", "looked-at-the-seals"),
+                # a crowd at the well, beside an hour there for each family
+                ("full-jar-is-heavy", "queue", "few-enough-families"),
+                # no other way to remember, beside those who forget nothing
+                ("which-was-which", "only", "known-by-heart"),
+                # nobody at home at night, beside those who lie awake there
+                ("whose-dead-they-were", "home", "seldom-disappointed"),
+                # what was usual, told as done where it was not
+                ("grandfathers-street", "marked out", "dry-as-an-oven"),
+                ("moved-up", "came apart", "dry-as-an-oven"),
+                # a gate for the dead, whose tombs are in the middle
+                ("gate-of-the-dead", "left by", "from-its-own-door"),
+                # savings, beside those who had none
+                ("more-than-they-said", "more", "eaten-tonight"),
+                # the same words twice
+                ("smith-in-every-lane", "very grown man", "own-spear"),
                 # no new bronze, beside a smith in every lane
                 ("bent-hooks", "New", "smith-in-every-lane"),
                 ("nothing-let-in", "stone", "block-on-sledge")):

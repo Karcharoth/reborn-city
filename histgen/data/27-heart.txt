@@ -3,8 +3,9 @@
 # first, so most questions about a city hang on it.
 #
 # There is no landing where the water comes from wells, no well where it comes
-# from elsewhere, no palace without a king, and no tower, palace, market or street of tombs in a village. Nor are
-# there tombs in the middle where the dead are given little thought.
+# from elsewhere, no palace without a king, and no tower, palace, market or
+# street of tombs in a village. Nor are there tombs in the middle where the
+# dead are given little thought.
 
 trait:heart:city:sym
 may-be-odd:yes
@@ -35,13 +36,13 @@ seen:look:Dust over the roofs, and bleating from dusk until dawn.
 ruin:Low walls in long rows, with black earth deep between them.
 text:It was laid out round the pens for its animals.
 option:well:2
-seen:look:A queue of jars, and women's voices from the early morning.
+seen:look:A row of jars, and women's voices from the early morning.
 ruin:A stone ring cut by ropes, and paving worn hollow all the way round it.
 text:It was laid out round a well of sweet water.
 option:tombs:2
 seen:look:A street of small doors with cups beside them, better kept than the houses.
 ruin:A street of small doors that nobody could stand up in.
-text:It was laid out round the tombs, where all its dead lay.
+text:It was laid out round the tombs, where its dead lay.
 clause:raised-each-year:tower:8
 if:ruler:=:temple
 if:size:!=:village
@@ -93,13 +94,18 @@ clause:three-beasts-each:fold:5
 if:size:=:village
 if:livelihood:!=:herds
 text:No family had more than three beasts, and it took one boy to mind all of them if they were shut in together.
-clause:queue-round-it:well:8
+clause:same-well:well:8
+if:prev>heart:=:well
+if:settlers:=:returned
 if:water:=:wells
-text:There was a queue at it every morning and every evening, and anything worth selling was sold to the queue.
+text:Their mothers had told them how sweet that water was, and they would not hear of any other.
+clause:full-jar-is-heavy:well:8
+if:water:=:wells
+text:A full jar gets heavier with every step, so everyone wanted a door as near the well as he could get.
 clause:grandfathers-street:tombs:8
 if:death:=:honoured
 if:size:!=:village
-text:Every family wanted its own dead within call, and the street for them was marked out before the houses were.
+text:Every family wanted its own dead where it could call on them between two errands.
 clause:council-at-graves:tombs:6
 if:ruler:=:elders
 if:size:!=:village
@@ -123,11 +129,6 @@ if:prev>heart:=:landing
 if:settlers:=:returned
 if:water:!=:wells
 text:They had always known what time it was by the boats, and could not get used to doing without.
-clause:same-well:well:8
-if:prev>heart:=:well
-if:settlers:=:returned
-if:water:=:wells
-text:Their mothers had told them how sweet that water was, and they would not hear of any other.
 clause:same-hall:palace:8
 if:prev>heart:=:palace
 if:settlers:=:returned
@@ -374,7 +375,7 @@ text:The old city had put its hearths out every evening, and one lamp had been e
 clause:tried-sealed-store:counted-mouths:24
 if:prev>lesson:=:sealed-store
 if:prev>fall/kind:=:famine
-text:The old city had kept its seals whole to the end, since nobody could agree which day was bad enough.
+text:The old city had kept its seals whole until it was too late, since nobody could agree which day was bad enough.
 clause:tried-counted-mouths:sealed-store:24
 if:prev>lesson:=:counted-mouths
 if:prev>fall/kind:=:famine

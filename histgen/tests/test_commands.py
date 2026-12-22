@@ -236,14 +236,17 @@ class Why(unittest.TestCase):
 class Chronicle(unittest.TestCase):
     def test_seen(self):
         """What a walk through a city shows: a line for each fact, with what
-        is left of the old city's heart, and none of the rest."""
+        is left of the old city's heart, and none of the rest. What lies in
+        the heart comes straight after it, and what is middling is left out."""
         content = helpers.real_content()
         records = [Record("world", 0, "thing", "world", "fixed")]
         for city, facts in ((1, {"heart": "landing"}), (2, {
                 "name": "Zarriqat", "late": "3", "settlers": "newcomers",
                 "livelihood": "barley", "loud/1": "livelihood",
                 "heart": "tower", "old-heart": "turned",
-                "turned-to": "graves", "stood": "80"})):
+                "openness": "wary", "wealth": "middling", "arms": "middling",
+                "turned-to": "graves", "steps": "washed", "prize": "silver",
+                "stood": "80"})):
             own = "city/%d" % city
             records.append(Record(own, city, "thing", "city", "fixed",
                                   "world"))
@@ -262,11 +265,13 @@ class Chronicle(unittest.TestCase):
             "City 2 Houses are built straight across the old streets, and "
             "the tops of old walls show through the floors. It lived on "
             "barley. A stepped tower of brick over the roofs, with smoke at "
-            "the top. The one part of the city that is plainly older than the "
-            "rest. It is older than anything round it, and is in use, though "
-            "it was plainly built for something else. A long sloped quay with "
-            "mooring stones, whatever the water has done since. The first "
-            "families buried their dead in the old heart. It was sacked."))
+            "the top. Anyone might climb the tower who had washed first. "
+            "Silver is kept there, bowl inside bowl, and somebody counts the "
+            "bowls at dusk. A long sloped quay with mooring stones, whatever "
+            "the water has done since. It is older than anything round it, "
+            "and is in use, though it was plainly built for something else. "
+            "The first families buried their dead in the old heart. It was "
+            "sacked."))
 
     def test_a_missing_sentence_stops_it(self):
         folder = helpers.Folder(self, helpers.DATA + "/two-cities")

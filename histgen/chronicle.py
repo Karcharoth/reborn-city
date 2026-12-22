@@ -11,6 +11,10 @@ from histgen.model import HistoryError, split_reason
 WIDTH = 78
 IN_HEADING = ("name", "late", "founded", "fell")
 OLD_HEART = "old-heart"     # what became of the heart of the city before
+PRIZE = "prize"             # what is worth stealing; it lies in the heart
+# What seen() says nothing of, since nobody would remark on it.
+UNREMARKABLE = (("openness", "wary"), ("wealth", "middling"),
+                ("arms", "middling"))
 
 
 def _year(text):
@@ -111,25 +115,45 @@ def chronicle(history, content):
     return "\n\n".join(cities)
 
 
+def _heart_first(content, records, city):
+    """The records, with what lies in the heart straight after the heart, so
+    that "there" in those lines means the heart."""
+    own = "city/%d/" % city
+    inside = []
+    for record in records:
+        trait = content.locate(record.key).trait
+        if trait and record.key == own + trait.name and (
+                trait.name == PRIZE or any(c.path.text == HEART and c.op == "="
+                                           for c in trait.when)):
+            inside.append(record)
+    ordered = []
+    for record in records:
+        if record not in inside:
+            ordered.append(record)
+        if record.key == own + HEART:
+            ordered += inside
+    return ordered
+
+
 def _seen_in(content, records, facts, city):
     """What shows each fact of a city that is no placeholder, and its fall."""
     lines = []
-    for record in records:
+    for record in _heart_first(content, records, city):
         trait = content.locate(record.key).trait
         falls = record.key == "city/%d/fall/kind" % city
         if (trait is None or trait.fixed or trait is content.loud
-                or trait.stub and not falls):
+                or trait.stub and not falls
+                or (record.key == "city/%d/%s" % (city, trait.name)
+                    and (trait.name, record.value) in UNREMARKABLE)):
             continue
         line = (trait.option_for(record.value).seen
                 or _sentence(content, record))
         before = facts.get("city/%d/%s" % (city - 1, HEART))
         last = facts.get("city/%d/%s" % (city - 1, trait.name))
         if record.key == "city/%d/%s" % (city, OLD_HEART) and before:
-            # Its options speak of "it", so say first what that is; and then
-            # what is left of it.
-            lines += [text for how, text in trait.seen if how == "look"]
-            lines += [line, content.locate(before.key).trait.option_for(
-                before.value).ruin]
+            # Its options speak of "it", so say first what is left of it.
+            lines += [content.locate(before.key).trait.option_for(
+                before.value).ruin, line]
         else:
             lines.append(line)
         if (record.key == "city/%d/%s" % (city, trait.name)

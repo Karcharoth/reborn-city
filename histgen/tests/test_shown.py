@@ -43,8 +43,8 @@ class Shown(unittest.TestCase):
     # A tongue under a tongue. Layers 10 to 7 are cities 6 to 9.
     UNDER = [(6, "newcomers", "foreign", None, "Ranadur"),
              (7, "returned", "same", ("a-to-o",), "Rikodur"),
-             (8, "newcomers", "foreign", ("e-to-i", "u-to-o"), "Robalzad"),
-             (9, "neighbours", "country", ("i-to-e", "k-to-kh"), "Rovarzad")]
+             (8, "newcomers", "foreign", ("s-to-sh", "y-to-z"), "Ribalshud"),
+             (9, "neighbours", "country", ("i-to-e", "k-to-kh"), "Revarzud")]
     MORE = {
         2: {"city/1/water": "marsh", "city/1/livelihood": "fishing",
             "city/1/tongue/stock": "marsh", "city/9/settlers": "newcomers",
@@ -53,14 +53,22 @@ class Shown(unittest.TestCase):
             "city/10/tongue/stock": "river",
             "city/10/livelihood": "barley", "city/10/epithet": "new",
             "city/10/named-for": "livelihood",
-            "city/14/tongue/stock": "hills", "city/14/heart": "tower",
+            "city/10/fall/kind": "fire",
+            "city/14/tongue/stock": "hills", "city/14/water": "canal",
+            "city/14/livelihood": "barley", "city/14/ruler": "temple",
+            "city/14/openness": "closed",
+            "city/14/heart": "tower",
             "city/14/named-for": "heart", "city/14/epithet": "shut",
             "city/14/fall/kind": "fire"},
-        99: {"city/5/livelihood": "fishing", "city/5/fall/kind": "plague",
-             "city/6/tongue/stock": "sands",
+        99: {"city/1/livelihood": "herds", "city/1/tongue/stock": "grass",
+             "city/5/settlers": "neighbours", "city/5/water": "river",
+             "city/5/livelihood": "fishing",
+             "city/5/fall/kind": "plague",
+             "city/6/livelihood": "herds", "city/6/tongue/stock": "sands",
              "city/6/heart": "fold", "city/6/named-for": "heart",
              "city/6/epithet": "none", "city/6/fall/kind": "fire",
-             "city/7/water": "wells", "city/7/named-for": "water",
+             "city/7/water": "wells", "city/7/openness": "open",
+             "city/7/named-for": "water",
              "city/7/epithet": "none", "city/7/fall/kind": "plague",
              "city/8/water": "river", "city/8/livelihood": "trade",
              "city/8/tongue/stock": "grass", "city/8/heart": "landing",
@@ -129,19 +137,19 @@ class Shown(unittest.TestCase):
         path = self.file(99)
         expected = ['Ranadur ("goat"), layer 10',
                     'Rikodur ("well"), layer 9',
-                    'Robalzad ("silver boat"), layer 8',
-                    "Rovarzad (once Robalzad), layer 7"]
+                    'Ribalshud ("silver boat"), layer 8',
+                    "Revarzud (once Ribalshud), layer 7"]
         text = self.run_main("chronicle", path)
         listed = self.run_main("names", path)
         for heading in expected:
             self.assertIn("\n" + heading + ". Founded ", text)
             self.assertIn("\n" + heading + "\n", listed)
-        last = " ".join(text.split("Rovarzad (once")[1].split())
+        last = " ".join(text.split("Revarzud (once")[1].split())
         why = " ".join(self.run_main("why", path, "city/9/name", "--depth",
                                      "1").split())
         for shown in (last, why):
-            self.assertIn("They said v for the b in it and r for the l, which "
-                          "came easier to them.", shown)
+            self.assertIn("They said v for the b in it and r for the l and z for "
+                          "the sh, which came easier to them.", shown)
         self.assertIn("They spoke the tongue of the villages round about, "
                       "which the old city had never made its own.", last)
         self.assertIn("Tongue: sands, country. Kin: Rikodur.", listed)

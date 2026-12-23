@@ -103,7 +103,7 @@ class Commands(unittest.TestCase):
                       self.folder.read("h.json"))
         self.assertEqual(self.run_main("check", self.file), (0, "", ""))
         out = self.run_main("why", self.file, "city/1/water")[1]
-        self.assertEqual(out, "city/1/water = marsh  (chance, 3 in 15) "
+        self.assertEqual(out, "city/1/water = marsh  (chance, 4 in 16) "
                          "(set by hand)\n")
         for bad in ("city/1/nonsense=1", "city/16/water=river",
                     "city/1/founded=-3500", "city/1/water=lake",

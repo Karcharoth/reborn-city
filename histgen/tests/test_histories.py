@@ -743,8 +743,8 @@ class Time(unittest.TestCase):
 
     def test_ages(self):
         """Within 3 points of what was meant; and not many layers whose number
-        gives the age away. That is 85% of histories and 2 points for chance,
-        as one layer lies just under 85."""
+        gives the age away. What is wanted is 85% of histories; 2 points are
+        let go for chance, as one layer lies at 85 itself."""
         for age, share in (("coin", 11), ("letters", 11), ("iron", 11),
                            ("horses", 20), ("bronze", 24), ("signs", 14),
                            ("early", 9)):

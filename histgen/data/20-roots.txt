@@ -124,7 +124,7 @@ clause:marked-stop:trade:5
 if:water:!=:marsh
 if:prev>openness:=:open
 if:settlers:!=:newcomers
-text:Donkey-drivers' songs still named the old city as a stopping place, and so the drivers stopped.
+text:Donkey-drivers' songs still named the old city as a stopping place, and the drivers still unloaded at the foot of the mound.
 clause:behind-their-flocks:herds:7
 if:settlers:=:newcomers
 text:They had come a long way behind their flocks, and knew no better way to live.

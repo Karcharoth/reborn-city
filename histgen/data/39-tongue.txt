@@ -32,6 +32,7 @@ if:size:=:town
 text:They had married each other the whole time they were away, and quarrelled in the same words.
 clause:selling-onions:same:6
 if:settlers:=:neighbours
+if:prev>openness:!=:closed
 if:prev>size:=:great
 text:Nobody could sell an onion in so large a place without its speech, so whole villages had grown up with it.
 clause:laughed-at-numbers:cousin:8

@@ -19,6 +19,7 @@ marked-stop + water=marsh : donkey-drivers stopped where only boats can go
 # The next two: a marsh where there was none, soon after and with no flood.
 water=marsh + !prev.water=marsh + !prev.fall/kind=flood + empty=some-years
 water=marsh + !prev.water=marsh + !prev.fall/kind=flood + empty=a-generation
+selling-onions + prev.openness=closed : sold onions where nobody was let in
 turned-out-with-blocks + death=honoured : grandfathers thrown out with the rubble
 iron-was-worse + prev.metal=iron : the first iron
 tin-road-forgotten + prev.metal=copper : they never had the tin that they forgot

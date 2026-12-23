@@ -38,14 +38,14 @@ LESSONS = {"flood": ["platforms", "roof-boats"],
 # Every sentence that claims to remember the old city, so that newcomers, who
 # never knew it, may not tell it. What lies in the ground is there for anyone.
 MEMORIES = [
-    "only-wet", "ash-cooled", "names-called-there", "left-the-ground",
-    "cheese-at-the-gate", "seen-from-every-village", "last-hearth-out", "marked-stop",
-    "what-hands-knew", "grandfathers-plot", "fat-priests", "prayers-failed",
-    "king-ran", "lenders-bread", "owed-at-the-same-door", "raiders-songs",
-    "still-armed", "open-mouths", "near-their-own", "same-centre",
-    "same-tombs", "same-quay", "same-hall", "in-sight-of-them",
-    "king-came-to-them",
-    "piece-in-a-chest", "short-of-stuff", "widest-for-miles",
+    "only-wet", "bounds-of-each-plot", "names-called-there",
+    "left-the-ground", "cheese-at-the-gate", "seen-from-every-village",
+    "last-hearth-out", "marked-stop", "what-hands-knew", "grandfathers-plot",
+    "fat-priests", "prayers-failed", "king-ran", "lenders-bread",
+    "owed-at-the-same-door", "raiders-songs", "still-armed", "open-mouths",
+    "near-their-own", "same-centre", "same-tombs", "same-quay",
+    "own-courtyards-back", "in-sight-of-them", "king-came-to-them",
+    "own-story-about-it", "short-of-stuff", "widest-for-miles",
     "waited-for-bread", "forty-men-to-take", "grandfathers-built-it",
     "way-their-parents-went", "slept-on-top", "washed-at-the-gate",
     "other-peoples-sons", "old-debts", "only-road-they-knew",
@@ -54,20 +54,47 @@ MEMORIES = [
     "kept-the-makers", "brought-some-with-him", "more-than-they-said",
     "out-and-in-again", "grandmothers-songs", "married-each-other",
     "selling-onions", "laughed-at-numbers", "shouted-from-the-gate",
-    "no-one-to-interpret", "at-the-first-greeting",
-    "only-its-curses", "read-what-was-owed", "understood-the-insults",
-    "called-home", "still-going-to", "name-on-the-loot",
-    "under-the-stumps", "same-need", "told-of-the-hunger", "second-try",
-    "room-for-anyone", "small-families", "daughters-elsewhere",
-    "drains-and-cellars", "wall-too-short", "burst-bank", "old-ditches"]
+    "no-one-to-interpret", "at-the-first-greeting", "only-its-curses",
+    "read-what-was-owed", "understood-the-insults", "called-home",
+    "still-going-to", "name-on-the-loot", "whose-walls", "same-need",
+    "told-of-the-hunger", "second-try", "more-room-than-people",
+    "small-families", "daughters-elsewhere", "same-plots-again",
+    "wall-too-short", "burst-bank", "old-ditches", "ground-enough",
+    "no-old-people-left", "raiders-leavings", "never-paid-to-write",
+    "nobody-taught-the-young"]
 
+# The sentences of data/never.txt that are gone or have other words now. One
+# more here is a row that can no longer fail: see the head of that file.
+GONE = {
+    "already-eating-less", "ash-cooled", "ate-from-the-ditches",
+    "bandits-only", "boys-on-the-wall", "buying-for-years",
+    "came-for-dried-fish", "camped-in-a-ring", "careful-tolls",
+    "carters-families", "carters-want-supper", "changed-at-the-gate",
+    "cheap-iron", "day-boats", "donkeys-knew-the-way", "drains-and-cellars",
+    "draw-the-thing", "few-children", "few-to-send", "fish-of-their-own",
+    "half-remembered", "hands-breadth", "helping-themselves", "high-letters",
+    "hooks-first", "last-dry-ground", "last-years-toll", "many-on-the-river",
+    "mark-on-a-wall", "mended-cart", "mended-twice", "mud-and-seed",
+    "never-buried-at-all", "next-to-their-grass", "no-charcoal",
+    "no-idea-what", "no-plough-in-it", "nobody-came-by",
+    "nobody-could-tell-them", "nobody-near-enough", "nobody-slept-there-yet",
+    "nobody-to-show-them", "not-worth-a-march", "nothing-let-in",
+    "nothing-on-the-hills", "only-thistles", "outgrew-wall",
+    "piece-in-a-chest", "pilgrims", "raiders-came-once-more",
+    "rain-proof-name", "red-metal", "river-bed-of-flint", "room-for-anyone",
+    "salt-bush", "sees-to-itself", "sledges-only", "smoke-from-there",
+    "somewhere-for-grain", "spare-anything-sooner", "stamped-by-the-dozen",
+    "stayed-for-the-next", "still-afraid-of-it", "three-day-house",
+    "tin-on-every-cart", "under-the-stumps", "until-it-was-dry",
+    "watch-fires", "where-they-began", "where-unloaded",
+    "wintered-side-by-side"}
 
 def _part(seeds):
     """What the tests below ask of these seeds: the counts of a Survey, and of
     each history its records, its faults and warnings, its chronicle and what
     is seen in it; all this for the first 200 seeds only. Last, for every seed,
-    what descent_counts() and time_marks.counts() give. The Survey makes the histories its own way:
-    they must be those that the generator makes."""
+    what descent_counts() and time_marks.counts() give. The Survey makes the
+    histories its own way: they must be those that the generator makes."""
     content, (low, high) = helpers.real_content(), seeds
     before = Survey(content, [low - 1]).last if 0 < low < SEEDS else None
     whole, found = Survey(content, ()), []
@@ -110,10 +137,13 @@ class Histories(unittest.TestCase):
                        in by_city(history).items() if city}
                       for history in cls.histories]
 
-    def text(self, reason):
+    def clause(self, reason):
         id_ = reason.split(" ")[0]
         return (self.content.clauses.get(id_)
-                or self.content.oddities.get(id_))[1].text
+                or self.content.oddities.get(id_))[1]
+
+    def text(self, reason):
+        return self.clause(reason).text
 
     def test_the_survey_makes_what_the_generator_makes(self):
         for seed in (0, 57, 199):
@@ -305,8 +335,8 @@ class Histories(unittest.TestCase):
         self.assertLessEqual(repeats, 200)
 
     def test_what_can_be_seen_gives_no_reason(self):
-        """Nor a name but the ruler's, a tongue, a date, what is loud or any placeholder but
-        the fall."""
+        """Nor a name but the ruler's, a tongue, a date, what is loud or any
+        placeholder but the fall."""
         reasons = [c.text for _, c in list(self.content.clauses.values())
                    + list(self.content.oddities.values())]
         reasons += [u.text for t in self.content.odd for u in t.usual]
@@ -382,6 +412,31 @@ class Histories(unittest.TestCase):
                     self.assertEqual(shown[city - 1].count(line),
                                      line in due, (seed, city, line))
         self.assertEqual(set(found), set(lines.values()))
+
+    def test_what_was_lost(self):
+        """A line of a loss is shown if, and only if, something was lost for
+        that reason; and a reason's own line is shown for its option's."""
+        lines = {clause.lost for _, clause in self.content.clauses.values()
+                 if clause.lost}
+        found = Counter()
+        for seed, text in enumerate(self.seen):
+            shown = text.split("City ")[1:]
+            cities = time_marks.cities_of(self.content, self.histories[seed])
+            for n in range(1, 16):
+                due = set()
+                for name in time_marks.LOSABLE if n > 1 else ():
+                    if time_marks.is_worse(self.content, cities, n, name):
+                        due.add(self.clause(cities[n].why[name][0]).lost)
+                self.assertEqual({line for line in lines
+                                  if line in shown[n - 1]}, due, (seed, n))
+                found.update(due)
+                if time_marks.DEED in cities[n].why:
+                    clause = self.clause(cities[n].why[time_marks.DEED][0])
+                    if clause.seen:
+                        found[clause.option] += 1
+                        self.assertIn(clause.seen, shown[n - 1])
+        self.assertGreater(found["gathered"], 100)
+        self.assertGreater(len(found), 25)
 
     def test_200_histories_check_and_tell_their_reasons(self):
         placeholders = {t.name for t in self.traits if t.stub or t.free}
@@ -524,10 +579,11 @@ class Histories(unittest.TestCase):
     def test_reasons_that_would_contradict_each_other(self):
         """The same for pairs of reasons: no city may give both."""
         impossible = [(shut, through)
-                      for shut in ("nothing-let-in", "nobody-knew-the-way")
-                      for through in ("unsold-cedar", "marked-stop",
-                                      "careful-tolls", "last-years-toll",
-                                      "owed-from-last-time", "pedlars-talk")]
+                      for shut in ("gate-mostly-shut", "nobody-knew-the-way")
+                      for through in (
+                          "unsold-cedar", "marked-stop",
+                          "never-below-its-worth", "what-he-paid-last-year",
+                          "owed-from-last-time", "pedlars-talk")]
         # An oddity, and what may not stand under it as usual or elsewhere.
         impossible += [
             ("no-footprints", "summer-camps"),
@@ -535,8 +591,8 @@ class Histories(unittest.TestCase):
             ("ready-made", "summer-camps"),
             ("claim-to-a-field", "wet-ground"),
             ("no-ghost-over-furrow", "wet-ground"),
-            ("empty-gate-boast", "last-years-toll"),
-            ("washed-at-the-gate", "nothing-let-in"),
+            ("empty-gate-boast", "what-he-paid-last-year"),
+            ("washed-at-the-gate", "gate-mostly-shut"),
             ("whole-coffins", "clean-shafts"),
             ("dug-up-silver", "raiders-leavings"),
             ("no-cousins", "known-mothers"),
@@ -558,7 +614,7 @@ class Histories(unittest.TestCase):
                     self.assertFalse(first in clauses and second in clauses,
                                      (seed, first, second))
                 self.assertFalse("no-guards" in clauses
-                                 and "last-years-toll" in clauses, seed)
+                                 and "what-he-paid-last-year" in clauses, seed)
 
     def test_names_are_not_reused(self):
         for history in self.histories[:20]:
@@ -658,9 +714,13 @@ class Time(unittest.TestCase):
         self.assertTrue(low <= share <= high, (name, share))
 
     def test_no_pair_that_denies_itself(self):
-        rows = time_marks.never()
-        self.assertGreater(sum(time_marks.can_fail(self.content, row)
-                               for row in rows), 3)
+        rows, content = time_marks.never(), self.content
+        ids = {item for row in rows for item in row if "=" not in item}
+        self.assertEqual({id_ for id_ in ids if id_ not in content.clauses
+                          and id_ not in content.oddities}, GONE)
+        self.assertEqual(sum(time_marks.can_fail(content, row)
+                             for row in rows),
+                         sum(not GONE & set(row) for row in rows))
         self.assertEqual([name for name in self.count
                           if name.startswith("never ")], [])
 
@@ -697,6 +757,14 @@ class Time(unittest.TestCase):
         self.assertEqual([name for name in self.count
                           if name.startswith("too early")], [])
         self.assertEqual(self.count["oldest can be read"], 0)
+
+    def test_a_loss_can_be_seen_and_so_can_its_cause(self):
+        """Wherever a city has less than the one below it had, the reason has
+        a line of its own that shows it."""
+        for name in time_marks.LOSABLE:
+            self.assertGreater(self.count["lost " + name], 100)
+        self.assertEqual([name for name in self.count
+                          if name.startswith("lost without")], [])
 
     def test_metal_writing_and_chase(self):
         for name, low, high in (

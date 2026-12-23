@@ -5,15 +5,19 @@ trait:metal:city:sym
 seen:look:The color of whatever has been dropped, lost or thrown away: grey, red, yellow or rust.
 seen:play:What the blades here can cut, and what will cut them.
 option:stone:0
+rank:0
 seen:look:The knives are flint, and the sickles are clay with flint set in the edge.
 text:Its blades were of flint.
 option:copper:0
+rank:1
 seen:look:The knives are copper, red and soft, and every one has been hammered straight again.
 text:Its blades were of copper.
 option:bronze:0
+rank:2
 seen:look:The knives are bronze, yellow where they are rubbed and green where they are not.
 text:Its blades were of bronze.
 option:iron:0
+rank:3
 seen:look:The knives are iron, black with a bright edge, and whatever was dropped in a corner is rust.
 text:Its blades were of iron.
 clause:copper-hill-forgotten:stone:9
@@ -21,6 +25,7 @@ if:age:=:early
 if:empty:=:ages
 if:prev>metal:=:copper
 text:Nobody could say any longer which hill the red stone came from.
+lost:look:Children wear beads of red metal out of the footings, and nobody can say where more could be had.
 clause:flint-all-about:stone:7
 if:age:=:early
 if:prev:absent
@@ -33,6 +38,7 @@ clause:chips-in-the-dust:stone:7
 if:age:=:signs
 if:wealth:=:poor
 text:A man with nothing to trade can still knock an edge onto a stone.
+lost:look:One copper knife out of the old city hangs on a string, and the whole lane borrows it.
 clause:green-stone-that-bled:copper:6
 if:age:=:early
 text:Somebody had put a green stone in a potter's kiln, and raked out a red one that could be beaten flat.
@@ -43,10 +49,12 @@ clause:tin-shut-out:copper:8
 if:age:=:bronze
 if:openness:=:closed
 text:Copper needs tin to be hard, and nobody who sold tin was let in.
+lost:look:An old bronze knife is the best in the street, and a trader's bar of tin has lain outside the gate since he was sent away.
 clause:no-tin-for-them:copper:7
 if:age:=:bronze
 if:wealth:=:poor
 text:Tin came from past the edge of the world, and was priced to suit.
+lost:look:An old bronze blade hangs in the smithy, and a trader's bar of tin has been handled by everybody and bought by nobody.
 clause:not-as-far-as-this:copper:10
 if:empty:=:ages
 if:age:=:bronze
@@ -57,10 +65,12 @@ if:empty:=:ages
 if:age:=:bronze
 if:prev>metal:=:bronze
 text:In all the years that the mound lay empty no tin had come down the road, and the smiths had forgotten what it was for.
+lost:look:A bar of dull white metal out of the footings props a door open, and no smith can say what it was for.
 clause:old-copper-again:copper:6
 if:age:=:horses
 if:wealth:=:poor
 text:They beat out old copper again and again, and it was cheaper to be patient than to buy tin.
+lost:look:An old bronze blade hangs in the smithy, where the smith is melting pins and saying what tin costs.
 clause:rang-when-dropped:bronze:8
 if:age:=:bronze
 if:livelihood:!=:barley
@@ -69,10 +79,10 @@ clause:one-part-in-nine:bronze:8
 if:age:=:bronze
 if:livelihood:=:barley
 text:One part of tin in nine of copper made an edge that lasted from one harvest to the next.
-clause:tin-on-every-cart:bronze:9
+clause:tin-in-every-load:bronze:9
 if:age:=:horses
 if:livelihood:=:trade
-text:There was tin on every other cart by then, and a smith could turn away a bar that he did not like.
+text:There was tin in every other load by then, and a smith could turn away a bar that he did not like.
 clause:every-smith-knew:bronze:9
 if:age:=:horses
 if:livelihood:!=:trade
@@ -85,10 +95,12 @@ clause:strangers-fire:bronze:8
 if:age:=:letters
 if:openness:=:closed
 text:The smiths who knew iron were strangers, and no stranger was let in to light a fire.
-clause:nothing-on-the-hills:bronze:8
+lost:look:Rusty blades come up with every spade, and outside the gate stands a forge that a stranger was not let bring in.
+clause:other-uses-for-a-hill:bronze:8
 if:age:=:letters
 if:livelihood:=:herds
-text:Iron wants a hill of charcoal, and the flocks had left nothing standing on any hill.
+text:It takes a hill of charcoal to make a little iron, and herdsmen have other uses for a hill.
+lost:look:Rusty blades come up with every spade, and the last charcoal pit on the hill has goats asleep in it.
 clause:trusted-bronze:bronze:5
 if:age:=:letters
 if:prev>metal:!=:iron
@@ -97,6 +109,7 @@ clause:shut-out-the-smiths:bronze:5
 if:age:=:coin
 if:openness:!=:open
 text:A smith who knew iron was worth a good deal elsewhere, and none had been let stay there.
+lost:look:Rusty blades come up with every spade, and the stranger who says that he could make one is asked when he is leaving.
 clause:ore-in-every-hill:iron:7
 if:age:=:iron
 text:Tin had stopped coming, and there is iron in any red hill for whoever has enough charcoal.
@@ -114,17 +127,21 @@ when:writing:!=:counters
 seen:look:How many different signs there are on one wall.
 seen:play:How much has to be learned before a warning can be read.
 option:pictures:0
+rank:0
 seen:look:The writing is small pictures: a head, a fish, an ear of barley, a foot.
 text:Each of its signs was a small picture.
 option:strokes:0
+rank:1
 seen:look:The writing is bundles of short strokes, hundreds of kinds of bundle.
 text:Its signs were bundles of short strokes.
 option:letters:0
+rank:2
 seen:look:The writing is two dozen plain signs, used over and over.
 text:It wrote with two dozen signs, one for each sound.
-clause:draw-the-thing:pictures:8
+clause:proud-of-the-horns:pictures:8
 if:age:=:signs
-text:Whoever wanted to write down an ox drew an ox, and nobody had yet thought of a quicker way.
+text:Whoever wanted to write down an ox drew an ox, and was proud of the horns.
+lost:look:The old writing is all short strokes, and a man who has drawn an ox under it asks people to say which is the better ox.
 clause:first-strokes:strokes:4
 if:age:=:signs
 if:writing:=:clay
@@ -133,6 +150,7 @@ clause:curves-in-stone:pictures:6
 if:age:=:bronze
 if:writing:=:stone
 text:A chisel has time to go round a curve, and people liked to see the ox.
+lost:look:The old writing is all short strokes, and beside a new slab a mason is taking his time over the horns of an ox.
 clause:corners-in-clay:strokes:9
 if:age:=:bronze
 text:Nobody could see the ox in the sign for an ox any longer, but it could be written in four strokes.
@@ -143,6 +161,7 @@ clause:king-likes-pictures:pictures:4
 if:age:=:horses
 if:writing:=:stone
 text:On stone they still cut the old pictures, since a name looks better in something nobody uses to count goats.
+lost:look:Old writing in short strokes is trodden into the floor, and people stand and admire the birds and feet on the king's new one.
 clause:clerks-kept-them-hard:strokes:8
 if:age:=:iron
 text:The clerks were paid for knowing six hundred signs, and saw nothing wrong with six hundred.
@@ -150,6 +169,7 @@ clause:still-on-stone:pictures:4
 if:age:=:iron
 if:writing:=:stone
 text:The masons cut the signs that their fathers had cut, whether or not anybody else could still read them.
+lost:look:The old writing is all short strokes, and a mason copies an ox line for line from his father's board, and can't say what the word was.
 clause:one-for-each-sound:letters:9
 if:age:=:letters
 text:Somebody had noticed that a word is made of very few noises, and after that it was only a matter of drawing them.
@@ -157,6 +177,7 @@ clause:old-school:strokes:9
 if:age:=:letters
 if:writing:=:clay
 text:Whatever was written on clay was still written the old way, since that was what the clay was for.
+lost:look:Two dozen plain signs are scratched all over an old pot, and in the school the boys are at their six hundredth.
 clause:shopkeepers-too:letters:10
 if:age:=:coin
 text:Shopkeepers could read by then, and none of them had six years to give to it.
@@ -164,6 +185,7 @@ clause:holy-hand:strokes:7
 if:age:=:coin
 if:writing:=:clay
 text:The oldest records were in strokes, and somebody was still paid to go on as if nothing had happened.
+lost:look:Two dozen plain signs are scratched all over an old pot, and in one room an old man is paid to write as his teacher's teacher did.
 
 # How its men go after somebody who runs. There is no driving in a marsh.
 trait:chase:city:sym
@@ -172,15 +194,19 @@ when:water:!=:marsh
 seen:look:What stands harnessed near the gate, if anything.
 seen:play:Whether somebody who runs can get away, and over what sort of ground.
 option:foot:0
+rank:0
 seen:look:Whoever gives chase does it on foot, and nothing at the gate runs faster than a man.
 text:Its men ran after a thief on their own feet.
 option:asses:0
+rank:1
 seen:look:A heavy cart stands by the gate with four wild asses in front of it, all looking for somebody to bite.
 text:Its men went after a thief in a cart behind wild asses.
 option:chariots:0
+rank:2
 seen:look:A light car on two wheels stands by the gate, and the horses in front of it won't stand still.
 text:Its men went after a thief in chariots.
 option:riders:0
+rank:3
 seen:look:Men sit on their horses by the gate, and can see over every wall in the street.
 text:Its men went after a thief on horseback.
 clause:nothing-to-sit-on:foot:9
@@ -192,15 +218,18 @@ text:An ox was the fastest thing that they could harness, and a thief can outrun
 clause:could-not-feed-a-team:foot:6
 if:wealth:=:poor
 text:A team eats as much as ten men, and nobody there could have fed the ten men.
+lost:look:The manger at the gate is empty, and somebody has sold the harness.
 clause:as-far-as-the-corner:foot:4
 if:arms:=:weak
 text:There were too few soldiers to go far, so they shouted, and ran as far as the corner.
+lost:look:There is harness for a team on a hook at the gate, and too few men on the bench under it to hold one.
 clause:four-in-front:asses:8
 if:age:=:bronze
 text:Wild asses can be driven, if there are four of them and the driver has nothing to live for.
 clause:knows-the-lanes:foot:4
 if:age:=:bronze
 text:A boy who knows the lanes needs no cart, and the city had more boys than thieves.
+lost:look:An old cart stands at the gate with a hen on it, and the boys who sit in it have been back from the far wall twice.
 clause:two-wheels:chariots:9
 if:age:=:horses
 if:wealth:!=:poor
@@ -209,10 +238,12 @@ clause:asses-were-cheaper:asses:4
 if:age:=:horses
 if:wealth:!=:rich
 text:A horse cost thirty sheep, and a wild ass cost a net and an afternoon.
+lost:look:Old horse bits hang at the gate, hammered smaller to fit something that was caught and not bought.
 clause:for-the-look-of-it:chariots:7
 if:age:=:iron
 if:wealth:!=:poor
 text:A chariot was no use on a hill, but nobody had yet found a grander way to arrive.
+lost:look:A boy is shouted off a horse's back: the horses are for the painted car, and the car is for being looked at.
 clause:learned-to-sit:riders:7
 if:age:=:iron
 text:Boys who minded the horses had taken to sitting on them, and were always first home.
@@ -223,6 +254,7 @@ clause:grandfathers-car:chariots:4
 if:age:=:letters
 if:ruler:=:palace
 text:The king kept chariots because his grandfather had, and they were brought out for thieves of the better sort.
+lost:look:A groom who could have caught the thief by now is still harnessing the king's car, which is older than the king.
 clause:stirrup-of-rope:riders:11
 if:age:=:coin
 text:Every farmer's son could ride by then, and catching thieves was the best sport they were offered.

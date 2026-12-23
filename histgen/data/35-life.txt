@@ -98,7 +98,7 @@ seen:play:Whether a crowd hides you, sees you, or isn't there.
 seen:look:How far off a footstep can be heard.
 option:packed:2
 text:Its streets were packed all day.
-seen:look:There is hardly room to turn round, and nobody looks at a face twice.
+seen:look:There is hardly room to turn round, and a dropped basket is trodden flat before anybody can bend for it.
 option:emptied:2
 text:Its streets were empty by day.
 seen:look:By day only the old, the children and the dogs sit in the doorways, and one shout is taken up from door to door.
@@ -129,15 +129,15 @@ text:Whatever had to be cooked, sold or fetched had to be done before the horn, 
 clause:whoever-holds-a-sickle:emptied:7
 if:livelihood:=:barley
 text:Barley wants everyone who can hold a sickle or a hoe, and wants them from first light.
-clause:walked-to-the-grass:emptied:7
+clause:most-of-a-family:emptied:7
 if:livelihood:=:herds
-text:Sheep have to be walked to the grass and walked home again, and it takes most of a family to do it.
+text:Sheep have to be walked to the grass, and it takes most of a family to do it.
 clause:before-it-turns:all-hours:7
 if:livelihood:=:fishing
 text:A catch has to be split and salted before it turns, whatever the hour, and that wants everyone's hands.
-clause:carters-want-supper:all-hours:6
+clause:porters-want-supper:all-hours:6
 if:livelihood:=:trade
-text:The road lets a cart in at whatever hour it likes, and a carter wants hot food when he gets there.
+text:Goods come in at whatever hour they like, and whoever has carried them wants hot food when he gets there.
 clause:up-by-lamplight:all-hours:5
 if:heart:=:market
 text:The stalls went up by lamplight and came down by lamplight, and somebody was always leading a donkey home from them.
@@ -168,7 +168,17 @@ if:heart:!=:market
 text:A few dozen lanes are never so full that a man can't see whose cousin is coming.
 clause:lane-ends-in-the-open:emptied:5
 if:size:=:town
+if:livelihood:!=:trade
+if:livelihood:!=:fishing
 text:The last lane ended in open ground, and most of what people lived by was out there.
+clause:away-with-the-goods:emptied:5
+if:size:=:town
+if:livelihood:=:trade
+text:Whoever was not away with the goods was asleep, or waiting for somebody who was.
+clause:out-on-the-water:emptied:5
+if:size:=:town
+if:livelihood:=:fishing
+text:By day everyone was out on the water, and whoever was not had nets to mend indoors.
 clause:shutters-at-dusk:curfew:4
 if:size:=:town
 text:In a town one horn reaches every door, and nobody can say that he did not hear it.
@@ -362,9 +372,9 @@ text:Dogs dig and ditches are moved, and a grave out in the fields is never deep
 clause:turned-out-with-blocks:bones:5
 if:old-heart:=:quarried
 text:Blocks were cut from on top of older graves, and what lay in those was turned out with them.
-clause:other-peoples-graves:bones:5
+clause:through-the-floor:bones:5
 if:settlers:=:newcomers
-text:They had built across other people's graves, and other people's graves came in through the kitchen floor.
+text:They had built across other people's bones, and other people's bones came in through the kitchen floor.
 clause:kept-as-he-was:dried:8
 if:burial:=:coffin
 if:water:=:wells
@@ -405,9 +415,9 @@ oddity:paid-too-little:specters:8
 if:age:=:coin
 if:death:!=:ignored
 text:A dead man was given a coin to pay his way with, and some of them came back to say that it had been too little.
-oddity:stamped-by-the-dozen:images:8
+oddity:grandfathers-too:images:8
 if:age:=:coin
-text:The man who cut the stamps for the coin found that he could stamp grandfathers too, by the dozen.
+text:Coin had taught everyone what a stamp can do, and whoever can stamp a bull by the dozen can stamp grandfathers.
 oddity:takes-one-every-summer:drowned:8
 if:water:=:canal
 if:burial:!=:water
@@ -529,9 +539,9 @@ text:Three households could buy a lean ewe between them, and then had something 
 clause:smell-of-the-road:oils:6
 if:openness:=:open
 text:Travellers all smell of the road, and most of them would rather not.
-clause:place-on-a-boat:oils:5
+clause:worth-its-place:oils:5
 if:livelihood:=:trade
-text:A jar of oil is worth its place on a boat.
+text:A jar of oil is small, and worth more than most of what it travels with.
 
 trait:boats:city:sym
 minor:yes

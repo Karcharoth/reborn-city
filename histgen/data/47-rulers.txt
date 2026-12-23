@@ -84,6 +84,7 @@ if:arms:=:strong
 text:His men had been drilled until they were bored, and were glad to see somebody.
 clause:stood-on-the-carts:victory:5
 if:arms:=:middling
+if:water:!=:marsh
 text:He put every cart in the city in a row across the road, and the other side had come without a plan for carts.
 clause:before-they-asked:stores:8
 if:livelihood:=:barley
@@ -102,9 +103,9 @@ text:Each side was given a copy, and a third was kept for the day when somebody 
 clause:read-out-yearly:judgment:6
 if:writing:=:ink
 text:It was read out once a year, and people stood in the street to hear their own grandfathers called liars.
-clause:asked-what-was-beyond:road:5
+clause:past-the-last-stop:road:5
 if:livelihood:=:trade
-text:He asked every carter what lay past the last stop, and at last he paid some of them to find out.
+text:He asked every trader what lay past the last stop, and at last he paid some of them to find out.
 clause:ran-out-of-guests:road:5
 if:openness:=:open
 text:He had heard every guest at his table tell the same three stories, and wanted a fourth.
@@ -152,6 +153,7 @@ clause:somebody-in-the-bucket:gathered:20
 if:prev>fall/kind:=:flood
 if:water:=:wells
 text:Every new shaft went down through the old city's silt, and brought somebody up in the bucket.
+seen:look:There is one very long low grave outside the walls, heaped with river mud. The old city is in it, and the mud came with them.
 clause:under-the-rope:wide-streets:14
 if:prev>fall/kind:=:fire
 if:settlers:!=:newcomers
@@ -176,6 +178,7 @@ clause:never-buried:gathered:20
 if:prev>fall/kind:=:famine
 if:settlers:=:newcomers
 text:Spades kept turning them up, thin ones and small ones, and most had never been buried at all.
+seen:look:There is one very long low grave outside the walls, and people leave bread on it and nothing else. The old city is in it.
 clause:cheaper-than-a-sack:paid-off:14
 if:prev>fall/kind:=:invasion
 if:settlers:!=:newcomers
@@ -191,16 +194,18 @@ text:They came for it every autumn, and were given supper as well, at a table wi
 clause:drawn-very-small:boast:20
 if:settlers:=:conquerors
 text:Every captain wanted to be in it, and some of them had to be made very small.
-clause:four-to-a-hole:gathered:20
+clause:dogs-brought-them-home:gathered:20
 if:prev>fall/kind:=:invasion
 if:settlers:!=:newcomers
 if:settlers:!=:conquerors
 if:wealth:=:poor
-text:They had been put under in a hurry, four to a hole, and their families wanted each of them called by name.
-clause:where-they-had-lain:gathered:20
+text:They had been put under in a hurry, four to a hole, and dogs had begun to bring them home.
+seen:look:There is one very long low grave outside the walls, with a row of broken spears stuck in it. The old city is in it.
+clause:a-hand-down:gathered:20
 if:prev>fall/kind:=:invasion
 if:settlers:=:newcomers
-text:They lay in the streets where they had dropped, some with the arrow still in, and people wanted to use the streets.
+text:They lay in the streets where they had dropped, a hand's breadth down, and nobody could sink a post without meeting one.
+seen:look:There is one very long low grave outside the walls, with a jar of arrowheads at its foot that were picked out of the old city's bones.
 clause:greenest-grass:pits:14
 if:prev>fall/kind:=:plague
 if:settlers:!=:newcomers

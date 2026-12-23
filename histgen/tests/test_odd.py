@@ -23,22 +23,22 @@ The temple ruled it. The temple's horn got the city out of bed and sent it
 home again. The canals had to be dug out every spring, and the temple kept the
 list of who owed days. Its people feared their dead. At dusk every household
 stopped work to set a lamp on the sill against its own grandfathers. The mound
-had lain empty for a time. It drew its water from canals. It lived on barley. It did not want strangers. It wrote
-on clay. It was neither rich nor poor. Its soldiers were few. It buried its
-dead in clay coffins with sealed lids. People thought the dead walked home,
-and that a lid stamped with the family's own seal would turn them back. It
-paid in barley. The temple paid its people in rations, so every house already
-owned a measuring jar. It was built of mudbrick. Dredging left a bank of wet
-clay at every door, free to whoever would mould it. It kept its tablets in the
-temple storerooms. The ration lists were made up there, and a list that left
-the building could be altered. Temple porters should have kept its gates. The
-priests never let a key out of the house. Hired hillmen kept its gates. In a
-city shut to strangers every porter was somebody's cousin, and the hillmen had
-nobody there to steal for. Its god had charge of the dead. What people feared
-most, they fed before they fed themselves. It outlasted the memory of its
-founders. A granary with one keeper carried it through years when heirs would
-have fought. It starved. The canal water left its salt in the fields, and each
-harvest came up thinner.
+had lain empty for a time. It drew its water from canals. It lived on barley.
+It did not want strangers. It wrote on clay. It was neither rich nor poor. Its
+soldiers were few. It buried its dead in clay coffins with sealed lids. People
+thought the dead walked home, and that a lid stamped with the family's own
+seal would turn them back. It paid in barley. The temple paid its people in
+rations, so every house already owned a measuring jar. It was built of
+mudbrick. Dredging left a bank of wet clay at every door, free to whoever
+would mould it. It kept its tablets in the temple storerooms. The ration lists
+were made up there, and a list that left the building could be altered. Temple
+porters should have kept its gates. The priests never let a key out of the
+house. Hired hillmen kept its gates. In a city shut to strangers every porter
+was somebody's cousin, and the hillmen had nobody there to steal for. Its god
+had charge of the dead. What people feared most, they fed before they fed
+themselves. It outlasted the memory of its founders. A granary with one keeper
+carried it through years when heirs would have fought. It starved. The canal
+water left its salt in the fields, and each harvest came up thinner.
 """
 
 TUBARRA = """

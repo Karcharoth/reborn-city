@@ -85,9 +85,9 @@ text:There was no wall, jar or bench that somebody had not written on, mostly ab
 clause:three-times-over:writing:6
 if:writing:=:none
 text:Children were made to repeat each errand three times over, since no one could be sent a note.
-clause:mended-twice:wealth:8
+clause:while-it-can-be-mended:wealth:8
 if:wealth:=:poor
-text:Nothing was thrown away, and a cracked pot was mended twice before it became a lamp.
+text:Nothing was thrown away while it could be mended, and a cracked pot was mended twice before it became a lamp.
 clause:counted-bracelets:wealth:8
 if:wealth:=:rich
 text:Neighbours counted each other's bracelets, and a plain wedding was talked about for years.

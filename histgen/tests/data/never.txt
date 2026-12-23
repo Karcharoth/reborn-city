@@ -4,10 +4,61 @@
 # number goes by its band and * is any option. 'prev.' asks the same of the city
 # before, 'older.' of any city before, and '!' says that it is not so.
 #
-# Some name a sentence that is gone. They stay, so that a later author who
-# brings it back is told why it went.
+# Whoever renames a sentence moves its rows with it, or puts them under the last
+# heading, if the new words deny nothing. test_histories.py holds the list of
+# the ids that are gone.
 
-# How long the mound lay empty, against what needs days, a season or a memory
+daughters-elsewhere + empty=ages : would not marry a daughter there
+same-need + empty=ages : most of it was still standing
+same-plots-again + empty=ages : just as many plots as there had been
+burst-bank + empty=ages : never wholly drained
+worn-well-heads + settlers=conquerors : through the dust, after two winters
+last-reader-there + !older.signs=* : nobody there ever could read
+last-reader-there + age=early : no signs anywhere
+iron-was-worse + prev.metal=iron : the first iron
+tin-road-forgotten + prev.metal=copper : they never had the tin that they forgot
+tin-road-forgotten + prev.metal=stone : the same
+paid-too-little + death=ignored : little thought, and a coin to pay his way
+counted-by-feel + lesson=cold-hearths : no light after the evening horn
+king/deed=rebuilt + old-heart=kept : pulled down, and still standing
+king/deed=rebuilt + heart=tombs : pulled down the tombs
+king/deed=rebuilt + heart=well : pulled down a well
+king/deed=rebuilt + heart=fold : pulled down the pens
+one-well-too-many + water=canal : a second well
+one-well-too-many + water=river : a second well
+one-well-too-many + water=marsh : a second well
+king/deed=gate + what-he-paid-last-year : it stayed shut, and carts went through
+king/deed=gate + livelihood=trade : it stayed shut
+king/deed=gate + lesson=left-spears : it stayed shut, and visitors left spears
+king/deed=gate + insider=escort : it stayed shut, and strangers walked about
+names-called-there + death=ignored : they came back to call their names
+silted-reeds + empty=no-time : a river cuts no bed in two years
+late-families + empty=no-time : nobody can come late in two years
+settlers=conquerors + water=marsh + !prev.water=marsh : another water in two years
+settlers=conquerors + !water=marsh + prev.water=marsh : another water in two years
+river-had-moved + prev.water=marsh : over fields, where there had been none
+settlers=conquerors + arms=weak : the army that has just taken a city
+grandfathers-built-it + prev.heart=tombs : broke up the graves they came back for
+lane-ends-in-the-open + livelihood=trade : they live by what is in open ground
+lane-ends-in-the-open + livelihood=fishing : they live by what is in open ground
+walls-on-all-sides + prev.heart=landing : a quay has no walls
+walls-on-all-sides + prev.heart=market : a paved square has no walls
+stood-on-the-carts + water=marsh : there is no driving in a marsh
+raiders-leavings + prize=relics : nothing in the mound was worth having
+read-what-was-owed + writing=none : they were taught the signs, and wrote nothing
+read-what-was-owed + writing=counters : they were taught the signs, and used none
+understood-the-insults + prev.tongue/speech=foreign : kin of people from far off
+tongue/speech=cousin + settlers=neighbours + prev.tongue/speech=foreign : the same
+lesson=corner-jars + prev.lesson=corner-jars + prev.fall/kind=fire : water was near
+lesson=roof-boats + prev.lesson=roof-boats + prev.fall/kind=flood : all had boats
+lesson=sealed-store + prev.lesson=sealed-store + prev.fall/kind=famine : the last jar
+lesson=counted-mouths + prev.lesson=counted-mouths + prev.fall/kind=famine : counted
+lesson=washing-gate + prev.lesson=washing-gate + prev.fall/kind=plague : washed
+lesson=daubed-doors + prev.lesson=daubed-doors + prev.fall/kind=plague : it was said
+
+# These name sentences that are gone, reworded under another id, and why they
+# went. They catch one that comes back.
+
 buying-for-years + empty=a-generation : knew to the hour when it was empty
 donkeys-knew-the-way + empty=a-generation : still turned in at its gate
 wintered-side-by-side + empty=a-generation : one winter
@@ -16,30 +67,18 @@ smoke-from-there + empty=a-generation : by spring
 fish-of-their-own + settlers=neighbours : had to learn to catch their own
 few-children + empty=ages : had lived through the hungry years
 few-children + empty=a-generation : had lived through the hungry years
-daughters-elsewhere + empty=ages : would not marry a daughter there
 outgrew-wall + empty=ages : since their grandfathers' day
 outgrew-wall + empty=a-generation : building there while it was empty
-same-need + empty=ages : most of it was still standing
-drains-and-cellars + empty=ages : left the drains as they were
-burst-bank + empty=ages : never wholly drained
 mark-on-a-wall + empty=ages : the walls are stumps
 somewhere-for-grain + empty=ages : hunger all over that country
 only-thistles + salt-bush : nothing but thistles
 only-thistles + greener-lines : nothing but thistles
 mud-to-the-lintels + helping-themselves : since the week it fell
 looked-over-the-wall + helping-themselves : waited a decent while
-worn-well-heads + settlers=conquerors : through the dust, after two winters
 still-afraid-of-it + no-one-warned-them : nobody could say why; some knew why
 no-plough-in-it + nobody-to-ask : anyone's grandfather, where nobody was left
 next-to-their-grass + whose-was-it : no better claim, and every village claimed
 half-remembered + empty=some-years : three years later
-
-# What the city had of its age
-last-reader-dead + !older.signs=* : nobody there ever could read
-last-reader-dead + age=early : no signs anywhere
-iron-was-worse + prev.metal=iron : the first iron
-tin-road-forgotten + prev.metal=copper : they never had the tin that they forgot
-tin-road-forgotten + prev.metal=stone : the same
 river-bed-of-flint + water=wells : a river bed
 river-bed-of-flint + water=marsh : a river bed, and reeds and mud were free
 cheap-iron + iron-was-worse : a blade in every hand, and few were glad of it
@@ -47,7 +86,6 @@ hooks-first + metal=stone : metal went into knives, and the blades were flint
 sees-to-itself + chase=asses : nobody could afford to feed a beast
 sees-to-itself + chase=chariots : nobody could afford to feed a beast
 sees-to-itself + chase=riders : nobody could afford to feed a beast
-paid-too-little + death=ignored : little thought, and a coin to pay his way
 red-metal + nothing-let-in : donkeys brought it, and nobody was let in
 boys-on-the-wall + guards=hired : the watch was mostly boys, and hillmen kept it
 boys-on-the-wall + guards=spearmen : the watch was mostly boys, or the king's men
@@ -58,23 +96,59 @@ sledges-only + mended-cart : oxen and a sledge, and carts at every hour
 no-charcoal + walls=timber : no young tree for miles, and houses of poplar
 changed-at-the-gate + guards=nobody : somebody sat at a gate that nobody kept
 nobody-near-enough + fall/kind=invasion : nobody was strong enough, and it was sacked
-counted-by-feel + lesson=cold-hearths : no light after the evening horn
-
-# What the ruler is remembered for
-king/deed=rebuilt + old-heart=kept : pulled down, and still standing
-king/deed=rebuilt + heart=tombs : pulled down the tombs
-king/deed=rebuilt + heart=well : pulled down a well
-king/deed=rebuilt + heart=fold : pulled down the pens
 never-buried-at-all + livelihood=fishing : ploughs
 never-buried-at-all + livelihood=herds : ploughs
-one-well-too-many + water=canal : a second well
-one-well-too-many + water=river : a second well
-one-well-too-many + water=marsh : a second well
 raiders-came-once-more + king/deed=paid-off : not expected again, and paid
 not-worth-a-march + king/deed=paid-off : passed it by, and were paid
 not-worth-a-march + king/deed=victory : passed it by, and an army was met
 king/deed=gate + careful-tolls : it stayed shut, and carters paid tolls
-king/deed=gate + last-years-toll : it stayed shut, and carts went through
-king/deed=gate + livelihood=trade : it stayed shut
-king/deed=gate + lesson=left-spears : it stayed shut, and visitors left spears
-king/deed=gate + insider=escort : it stayed shut, and strangers walked about
+salt-bush + money=barley : barley would not come up, and it paid in its own
+salt-bush + craft=beer : barley would not come up, and it brewed its own
+day-boats + burial=field : no dry ground, and graves out in the fields
+day-boats + lane-ends-in-the-open : no dry ground, and open ground outside
+nobody-to-show-them + livelihood=trade : nobody had come by, and it lived by trade
+nobody-came-by + livelihood=trade : nobody had a reason to go by, and it traded
+camped-in-a-ring + bank-and-furrow : always camped, with old words for a furrow
+stamped-by-the-dozen + money=tokens : stamps for coin, and no coin to stamp
+rain-proof-name + water=marsh : queued for water
+nothing-on-the-hills + walls=timber : nothing left standing, and home-grown beams
+watch-fires + guards=porters : every man took his turn, or the porters did
+watch-fires + guards=hired : every man took his turn, or the hillmen did
+stayed-for-the-next + openness=closed : came for a harvest, where nobody was let in
+carters-families + openness=closed : carters stopped for good, and nobody was let in
+carters-families + water=marsh : carters in a marsh
+mended-cart + water=marsh : carts in a marsh
+carters-want-supper + water=marsh : carts in a marsh
+last-years-toll + water=marsh : carts in a marsh
+tin-on-every-cart + water=marsh : carts in a marsh
+where-unloaded + water=marsh : oxen drew slabs into a marsh
+many-on-the-river + silted-reeds : the bend was named before the river was there
+no-idea-what + prev.heart=tombs : nobody could tell graves
+no-idea-what + prev.heart=well : nobody could tell a well
+piece-in-a-chest + prev.heart=fold : a piece of a pen, at home in a chest
+already-eating-less + water=canal : late rain, and fields that had never seen any
+already-eating-less + water=marsh : late rain, in a marsh
+until-it-was-dry + water=marsh : it bore a wall at last, and stood among reeds
+where-they-began + settlers=newcomers : ancestors came ashore, and they came by land
+where-they-began + settlers=conquerors : the same
+spare-anything-sooner + livelihood=fishing : their own seed, and no fields
+ate-from-the-ditches + livelihood=herds : the ditches fed people, and they had flocks
+nobody-could-tell-them + king/deed=pits : nobody knew, and a wall to remember it by
+nobody-could-tell-them + king/deed=wide-streets : the same
+nobody-could-tell-them + king/deed=banks : the same
+careful-tolls + openness=closed : tolls for carters, and nobody was let in
+careful-tolls + guards=nobody : tolls at a gate that nobody kept
+mended-twice + turned-to=tip : nothing was thrown away, and there was a tip
+hands-breadth + lesson=platforms : a hand to the doorsill, and steps up to it
+under-the-stumps + same-need : stumps, and most of it still standing
+last-dry-ground + livelihood=barley : no dry earth outside, and fields of barley
+pilgrims + heart=market : they came to see a tower
+high-letters + heart=market : on a tower's face
+drains-and-cellars + prev.walls=reed : cellars under bundles of reed
+ash-cooled + prev.walls=reed : drains under bundles of reed
+room-for-anyone + prev.walls=reed : a sack left walls of reed
+three-day-house + burial=floor : a house that moves, over its dead
+nobody-slept-there-yet + death=ignored : carried back to be buried there
+bandits-only + king/deed=victory : never stood against an army, and sent one home
+draw-the-thing + prev.signs=strokes : nobody had thought of what lay below
+mud-and-seed + furrows-set-by-it : no word for a plough, and ploughmen

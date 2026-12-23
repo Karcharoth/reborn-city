@@ -41,9 +41,9 @@ text:The great houses stayed for as long as the road paid, and most roads pay fo
 clause:counted-spears:short:6
 if:arms:=:weak
 text:Any neighbour could count the spears on the wall from the road.
-clause:bandits-only:middling:5
+clause:good-enough-for-thieves:middling:5
 if:arms:=:middling
-text:Its men could chase off thieves, but they had never stood in line against an army.
+text:Its men were good enough for thieves, and most years that was all that they were asked to be.
 clause:somebody-else:middling:6
 if:arms:=:strong
 text:Neighbours looked at its spears and went to make trouble for somebody else.
@@ -105,9 +105,9 @@ text:It sickened.
 clause:spring-river:flood:9
 if:water:=:river
 text:Snow melted in hills its people had never seen, and the banks were only as high as last year's.
-clause:hands-breadth:flood:8
+clause:one-wet-spring:flood:8
 if:water:=:marsh
-text:There was never more than a hand's breadth between the doorsills and the reeds.
+text:The reeds stood in water all year, and it took only one wet spring to bring it in among the houses.
 clause:bare-hills:flood:5
 if:water:!=:wells
 if:stood:=:long
@@ -123,9 +123,9 @@ if:openness:=:closed
 if:livelihood:!=:trade
 if:ruler:!=:merchants
 text:No grain-seller knew the way there, so none came when their own jars ran low.
-clause:already-eating-less:famine:4
+clause:nothing-to-give-up:famine:4
 if:wealth:=:poor
-text:People who eat once a day have nothing to give up when the rain is late.
+text:People who eat once a day have nothing to give up when there is less.
 clause:greasy-lofts:fire:5
 if:livelihood:=:herds
 text:Every loft was packed with greasy wool, waiting for the price to rise.
@@ -148,9 +148,9 @@ clause:pedlars-talk:invasion:5
 if:wealth:=:rich
 if:openness:!=:closed
 text:Pedlars talked in other cities about what they had seen through open doors.
-clause:barking-dogs:invasion:5
+clause:barked-at-everyone:invasion:5
 if:guards:=:nobody
-text:The dogs barked at every late cart, so nobody got up when they barked.
+text:The dogs barked at everyone who came in late, so nobody got up when they barked.
 clause:way-to-market:invasion:4
 if:openness:=:open
 text:Men who had been shown the way to market knew the way through the wall.
@@ -169,9 +169,9 @@ text:Below the place where the mourners stood, the women were filling their jars
 clause:gutting-lanes:plague:6
 if:livelihood:=:fishing
 text:The catch was gutted in the lanes, and the flies went from there to the cradles.
-clause:nobody-could-tell-them:@prev>fall/kind:7
+clause:added-their-own:@prev>fall/kind:7
 if:settlers:=:newcomers
-text:They made the old city's mistakes over again one by one, and nobody there could have told them.
+text:They made the old city's mistakes over again one by one, and added a few of their own.
 clause:nothing-to-rise:flood:-20
 if:water:=:wells
 text:There was no river near enough to rise, and a well does not come up over its own rim.

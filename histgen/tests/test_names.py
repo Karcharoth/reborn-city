@@ -350,6 +350,8 @@ class CityNames(unittest.TestCase):
             for n in range(1, 16):
                 city, used = facts(state, n), list(before)
                 before.append(split(city["name"]))
+                if names.RULER in city:
+                    before.append(split(city[names.RULER]))
                 epithet = city.get("epithet", "none")
                 if epithet == "none":
                     continue

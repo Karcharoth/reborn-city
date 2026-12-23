@@ -43,9 +43,9 @@ clause:where-to-drink:water:5
 if:water:!=:river
 if:water:!=:canal
 text:Drovers name a place for what their beasts will find to drink there.
-clause:many-on-the-river:water:5
+clause:every-bend-is-called:water:5
 if:water:=:river
-text:Boatmen had named the bend before anybody built on it.
+text:Boatmen call every bend something, and the city took what they called that one.
 clause:flocks-on-the-road:livelihood:5
 if:livelihood:=:herds
 text:Travellers met its flocks on the road a day before they saw a single roof.
@@ -92,9 +92,9 @@ text:Everyone who had slept in the ditch before its gate called it the same thin
 clause:broken-spears:strong:6
 if:arms:=:strong
 text:Mothers in other cities used it to frighten sons who wanted to be soldiers.
-clause:under-the-stumps:old:6
+clause:whose-walls:old:6
 if:settlers:=:returned
-text:They wanted it remembered whose stumps their walls stood on.
+text:They wanted it remembered whose walls had stood there before theirs.
 clause:nothing-of-theirs:new:4
 if:settlers:=:newcomers
 text:They had carried their own door-posts a long way, and saw nothing old in the place that was theirs.

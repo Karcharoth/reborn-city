@@ -44,13 +44,13 @@ text:A gravedigger is paid by the hole, and a field has no floor to lift first.
 clause:spoiled-pit:floor:5
 if:death:=:ignored
 text:An old storage pit under the kitchen would do, once the grain in it had spoiled.
-clause:where-they-began:water:6
+clause:road-for-a-dead-man:water:6
 if:water:=:river
-text:The current ran towards the place where their first ancestors were said to have come ashore.
-clause:last-dry-ground:floor:5
+text:The river was the only road that a dead man could travel without anybody to carry him.
+clause:ditch-through-a-grave:floor:5
 if:water:=:canal
 if:death:!=:feared
-text:Ditches cut up all the ground outside, and the only dry earth left was indoors.
+text:Wherever a grave was dug outside, somebody's ditch came through it the next spring.
 clause:clean-shafts:field:5
 if:water:=:wells
 text:Nobody would draw a bucket from ground with a body in it, so the further off a grave was, the better.
@@ -156,9 +156,9 @@ text:High water left a fresh skin of silt each spring, and it wanted only straw 
 clause:hooked-logs:timber:5
 if:water:=:river
 text:Logs came down from the hills on the current, and anyone with a hook could have one.
-clause:three-day-house:reed:8
+clause:up-in-three-days:reed:8
 if:water:=:marsh
-text:A house of bundles goes up in three days, and can be moved when the ground goes soft.
+text:A house of bundles goes up in three days, and nobody grieves for one that sinks.
 clause:trap-makers:reed:5
 if:livelihood:=:fishing
 text:Every household already had the knives and the knots for it, from making fish traps.
@@ -199,10 +199,10 @@ clause:black-beams:mudbrick:7
 if:prev>walls:=:timber
 if:prev>fall/kind:=:fire
 text:Black ends of beams came up wherever anyone dug, and clay does not burn.
-clause:melted-like-salt:stone:7
+clause:houses-like-salt:stone:7
 if:prev>walls:=:mudbrick
 if:prev>fall/kind:=:flood
-text:Every pit went down through old walls that had melted like salt, and nobody wanted to sleep inside another.
+text:Every pit went down through old house walls that had melted like salt, and nobody wanted to sleep inside another.
 clause:sank-on-the-way:stone:-60
 if:water:=:marsh
 text:A block on a sledge went into the marsh at the first soft place, and the sledge went with it.
@@ -261,9 +261,9 @@ text:Two neighbours standing watch together could each be trusted to tell tales 
 clause:work-for-bread:hired:4
 if:openness:=:open
 text:Young men turned up every season who would stand anywhere for their bread.
-clause:mended-cart:nobody:6
+clause:mended-somebodys-shed:nobody:6
 if:openness:=:open
-text:Carts came through at every hour, and sooner or later the bar went to mend one.
+text:People came through at every hour, and sooner or later the bar went to mend somebody's shed.
 clause:first-hill:nobody:6
 if:wealth:=:poor
 if:openness:!=:closed
@@ -381,10 +381,10 @@ clause:feast-day-list:house-jars:5
 if:death:=:honoured
 if:writing:=:clay
 text:The family list was recited at every feast, ancestors first, so it had to be close by.
-clause:last-years-toll:gate-office:7
+clause:what-he-paid-last-year:gate-office:7
 if:ruler:=:merchants
 if:guards:!=:nobody
-text:Tolls were settled as the carts went through, and the man at the table needed last year's beside him.
+text:Tolls were settled as the goods went through, and the man at the table needed last year's beside him.
 clause:owed-from-last-time:gate-office:5
 if:livelihood:=:trade
 text:No donkey was loaded until somebody had found what was still owed from last time.
@@ -393,9 +393,9 @@ if:openness:=:wary
 if:guards:!=:nobody
 if:writing:=:clay
 text:A visitor's name was taken down before he got past the first arch.
-clause:where-unloaded:gate-office:5
+clause:too-heavy-to-carry-in:gate-office:5
 if:writing:=:stone
-text:Slabs are heavy, and they stayed where the oxen had stopped, just inside the wall.
+text:Slabs are heavy, and they stayed where they had been unloaded, just inside the wall.
 clause:no-roof-needed:standing-stones:5
 if:writing:=:stone
 text:A slab needs no roof, so each was set up on the ground that it spoke about.

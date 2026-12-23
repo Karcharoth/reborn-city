@@ -128,7 +128,7 @@ class World:
                 old = self.lexicon(name, laws[:-1], more)
                 was = self.lexicon(name, laws[:-1])
                 new = self.shifted(old, list(was.values()) + core, laws[-1],
-                                   self.palette(name))
+                                   self.palette(name), more)
             else:
                 new = {}
                 for sense in self.words.more if more else self.words.core:
@@ -137,12 +137,15 @@ class World:
             self.known[key] = new
         return self.known[key]
 
-    def shifted(self, old, others, law, stock):
+    def shifted(self, old, others, law, stock, in_order=False):
         """The words of old after one more change. It passes by any word that
         it would spoil: that would be unsayable, unfit, too short, or the same
-        as another. others holds more words that none may become."""
-        taken, new = set(old.values()) | set(others), {}
+        as another. others holds more words that none may become. in_order: a
+        word gives way only to those before it, so that senses may be added at
+        the end and change no older word."""
+        taken, new = set(others) | set(() if in_order else old.values()), {}
         for sense, word in old.items():
+            taken.add(word)
             to = change(word, self.words.shifts[law])
             if to != word:
                 to = mend(to, stock)

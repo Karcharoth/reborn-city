@@ -56,6 +56,10 @@ clause:only-its-curses:country:14
 if:settlers:=:neighbours
 if:prev>tongue/speech:=:foreign
 text:The villages had picked up nothing of the old city's talk but its curses, and at home they spoke as ever.
+clause:no-kin-of-foreigners:cousin:-60
+if:settlers:=:neighbours
+if:prev>tongue/speech:=:foreign
+text:The people of the old city had come from far off, and nobody in the valley was any kin of theirs.
 clause:nobody-to-teach-them:foreign:12
 if:settlers:=:newcomers
 if:prev>fall/kind:!=:famine
@@ -70,10 +74,13 @@ text:The captains gave orders in the language of their own hearths, and whoever 
 clause:read-what-was-owed:same:5
 if:settlers:=:conquerors
 if:prev>writing:=:clay
+if:writing:!=:none
+if:writing:!=:counters
 text:Only the old city's clerks could read what was owed, and the new lords' sons were taught their signs by them.
 clause:understood-the-insults:cousin:4
 if:settlers:=:conquerors
 if:prev>openness:!=:closed
+if:prev>tongue/speech:!=:foreign
 text:Their quarrel with the old city had begun with insults, and each side had understood every word.
 
 trait:stock:tongue:sym
@@ -131,9 +138,9 @@ text:They had learned to bargain on a beach, and their words for a price were sa
 clause:caravan-talk:sands:5
 if:livelihood:=:trade
 text:Their word for a debt was the word for a full waterskin, and nobody lends one of those beside a river.
-clause:mud-and-seed:marsh:3
+clause:borrowed-a-plough:marsh:3
 if:livelihood:=:barley
-text:They sowed from boats into wet mud, and had no word for a plough.
+text:They sowed from boats into wet mud, and their word for a plough was somebody else's.
 clause:winter-and-summer:hills:3
 if:livelihood:=:herds
 text:Up and down were their words for summer and winter, since the flocks had always climbed.

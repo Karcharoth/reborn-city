@@ -40,7 +40,7 @@ ruin:Round brick floors side by side, each as wide as a house.
 inside:In one of the granary's round stores,
 text:It was laid out round its granary.
 option:fold:2
-seen:look:Dust over the roofs, and bleating from dusk until dawn.
+seen:look:Bleating from dusk until dawn, and a smell that carries over every roof.
 ruin:Low walls in long rows, with black earth deep between them.
 inside:In a shed among the animal pens,
 text:It was laid out round the pens for its animals.
@@ -144,11 +144,11 @@ if:prev>heart:=:landing
 if:settlers:=:returned
 if:water:!=:wells
 text:They had always known what time it was by the boats, and could not get used to doing without.
-clause:same-hall:palace:8
+clause:own-courtyards-back:palace:8
 if:prev>heart:=:palace
 if:settlers:=:returned
 if:ruler:=:palace
-text:The king had been brought up on tales of his grandfathers' courtyards, and wanted some of his own.
+text:The king's own family had ruled from one, and he wanted his courtyards back.
 usual:tower
 text:It should have been laid out round the temple's tower.
 usual:palace
@@ -184,11 +184,11 @@ oddity:near-the-grain:granary:8
 if:prev>fall/kind:=:famine
 if:livelihood:=:trade
 text:Diggers found the old city's storerooms swept bare to the corners, and after that even people who lived by buying liked to sleep near the grain.
-oddity:camped-in-a-ring:fold:8
+oddity:slept-in-a-ring:fold:8
 if:settlers:=:newcomers
 if:livelihood:!=:herds
 if:size:!=:village
-text:They had always camped in a ring with their animals in the middle, and they built the way they had camped.
+text:All the way there they had slept in a ring with their animals in the middle, and they built the way they had slept.
 
 # These lines follow the 'ruin' line of the old city's heart: "that" is the ruin.
 
@@ -213,9 +213,9 @@ clause:same-need:kept:12
 if:heart:=:@prev>heart
 if:settlers:!=:newcomers
 text:They had the same need of one as the old city had had, and most of it was still standing.
-clause:piece-in-a-chest:kept:6
+clause:own-story-about-it:kept:6
 if:settlers:=:returned
-text:Each family had a piece of it at home in a chest, and wanted it put back where it belonged.
+text:Each family had its own story about it, and wanted it back where the story said that it stood.
 clause:three-deep:shunned:8
 if:prev>fall/kind:=:plague
 text:Spades had struck bodies there lying three deep.
@@ -225,9 +225,9 @@ text:To them it was a heap of good building stuff with somebody else's pride in 
 clause:short-of-stuff:quarried:6
 if:settlers:=:neighbours
 text:Their villages were always short of something to build with, and there was nobody left to say no.
-clause:no-idea-what:turned:7
+clause:meant-nothing-to-them:turned:7
 if:settlers:=:newcomers
-text:Nobody could tell what it had been for, so nobody minded what was done with it.
+text:It meant nothing to them, so nobody minded what was done with it.
 clause:widest-for-miles:turned:6
 if:settlers:=:neighbours
 text:It had meant a great deal to the old city and not much to them, and it was the widest space for miles.
@@ -258,6 +258,7 @@ if:death:!=:feared
 text:Their dogs would not cross it, and newcomers go by what their dogs think of a place.
 oddity:grandfathers-built-it:quarried:8
 if:settlers:=:returned
+if:prev>heart:!=:tombs
 text:Their own grandfathers had built it, and they thought that this gave them every right to pull it apart.
 
 # Nothing is turned into what it was already.
@@ -279,6 +280,8 @@ text:The old heart became the rubbish tip.
 clause:walls-on-all-sides:pen:8
 if:livelihood:=:herds
 if:prev>heart:!=:fold
+if:prev>heart:!=:landing
+if:prev>heart:!=:market
 text:A flock wants walls on all sides, and does not care who built them.
 clause:everyone-had-to-pass:stalls:8
 if:livelihood:=:trade
@@ -382,10 +385,18 @@ clause:tried-roof-boats:platforms:24
 if:prev>lesson:=:roof-boats
 if:prev>fall/kind:=:flood
 text:Every house in the old city had had a boat on its roof, and nobody to help lift it down.
+clause:boats-again:roof-boats:-60
+if:prev>lesson:=:roof-boats
+if:prev>fall/kind:=:flood
+text:Nobody was going to put a boat back where nobody had been able to lift one down.
 clause:tried-corner-jars:cold-hearths:24
 if:prev>lesson:=:corner-jars
 if:prev>fall/kind:=:fire
 text:The old city had had water at every corner, and it had boiled.
+clause:jars-again:corner-jars:-60
+if:prev>lesson:=:corner-jars
+if:prev>fall/kind:=:fire
+text:Nobody was going to carry water to a corner where it had already stood and done no good.
 clause:tried-cold-hearths:corner-jars:24
 if:prev>lesson:=:cold-hearths
 if:prev>fall/kind:=:fire
@@ -394,10 +405,18 @@ clause:tried-sealed-store:counted-mouths:24
 if:prev>lesson:=:sealed-store
 if:prev>fall/kind:=:famine
 text:The old city had kept its seals whole until it was too late, since nobody could agree which day was bad enough.
+clause:seals-again:sealed-store:-60
+if:prev>lesson:=:sealed-store
+if:prev>fall/kind:=:famine
+text:Nobody was going to starve a second time in front of a door with seals on it.
 clause:tried-counted-mouths:sealed-store:24
 if:prev>lesson:=:counted-mouths
 if:prev>fall/kind:=:famine
 text:The old city had known to a head how many people it could not feed.
+clause:counting-again:counted-mouths:-60
+if:prev>lesson:=:counted-mouths
+if:prev>fall/kind:=:famine
+text:Nobody had ever grown an ear of barley by counting the people who wanted it.
 clause:tried-inner-wall:left-spears:24
 if:prev>lesson:=:inner-wall
 if:prev>fall/kind:=:invasion
@@ -410,7 +429,15 @@ clause:tried-washing-gate:daubed-doors:24
 if:prev>lesson:=:washing-gate
 if:prev>fall/kind:=:plague
 text:The old city had washed all hands at the gate, and it had not been a matter of hands.
+clause:trough-again:washing-gate:-60
+if:prev>lesson:=:washing-gate
+if:prev>fall/kind:=:plague
+text:Nobody was going to stand in line for a trough that had not kept anything out.
 clause:tried-daubed-doors:washing-gate:24
 if:prev>lesson:=:daubed-doors
 if:prev>fall/kind:=:plague
 text:The old city had shut up its sick, and had always found out a day too late who they were.
+clause:daubing-again:daubed-doors:-60
+if:prev>lesson:=:daubed-doors
+if:prev>fall/kind:=:plague
+text:Nobody was going to be shut in behind a red door because he had coughed a day too soon.

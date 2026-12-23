@@ -16,8 +16,8 @@ the reader, who gets nothing else; --keys has the answers. The tasks are
     surprise    3 histories. Where did something go backwards, and why? Which
                 two sentences can't both be true?
 
-The tasks begin with the third city. The first two are villages or little more,
-with no ruler and hardly a craft, and there is not much to see in them.
+The tasks begin with the third city. The oldest is always a village, and the
+next a village or a small town: there is least in them to compare.
 """
 import argparse
 import textwrap
@@ -126,8 +126,8 @@ def surprise(content, first):
             n, history.seed, MAX_CITIES + 1 - FIRST, years(history, content)))
         cities = time_marks.cities_of(content, history)
         for city in range(FIRST + 1, MAX_CITIES + 1):
-            for name in ("metal", "writing", "signs", "chase"):
-                if time_marks.is_worse(cities, city, name):
+            for name in time_marks.LOSABLE:
+                if time_marks.is_worse(content, cities, city, name):
                     keys.append("City %d has worse %s than city %d: %s" % (
                         city - FIRST + 1, name, city - FIRST,
                         _first_reason(content, cities[city].why[name])))

@@ -37,13 +37,18 @@ if:prev>water:=:wells
 if:settlers:!=:returned
 if:settlers:!=:conquerors
 text:Rope-worn stones still showed through the dust, and the settlers knew to dig beside them.
-clause:guard-on-the-wells:wells:5
+clause:eleven-wells:wells:sure
 if:prev>water:=:wells
 if:settlers:=:conquerors
-text:The wells were what they had put a guard on first, and nobody digs who has just taken eleven wells.
+text:The wells were what they had put a guard on first, and eleven wells are worth staying beside.
+clause:took-the-water-too:@prev>water:sure
+if:settlers:=:conquerors
+if:prev>water:!=:wells
+text:They had taken the old city's water with its walls, and saw no reason to go looking for more.
 clause:river-had-moved:marsh:6
 if:prev>fall/kind:=:flood
 if:settlers:=:newcomers
+if:prev>water:!=:marsh
 text:The river had moved over the old fields in some great flood, and had never moved back.
 clause:burst-bank:marsh:6
 if:prev>fall/kind:=:flood
@@ -51,14 +56,16 @@ if:settlers:!=:newcomers
 text:The flood had never wholly drained away, and reeds stood where the streets had been.
 clause:silted-reeds:river:5
 if:prev>water:=:marsh
+if:empty:!=:no-time
 text:Silt had choked the reed beds until the current cut itself one clean bed.
 clause:late-families:canal:5
 if:prev>water:=:river
+if:empty:!=:no-time
 text:Families who came late found the fields by the bank taken, and led a ditch inland.
 
 trait:livelihood:city:sym
 root:yes
-same:look:The tools that turn up in the footings are the ones that hang beside the doors.
+same:look:Broken tools turn up in the footings, and nobody has to ask what any of them was for.
 seen:look:What fills the storerooms and stinks in the lanes.
 seen:play:What there is to eat, and what can be stolen by the armful.
 seen:look:What people carry on their shoulders when they come home.
@@ -70,10 +77,10 @@ option:trade:4
 text:It lived by trade.
 option:fishing:3
 text:It lived on fish.
-clause:salt-bush:herds:7
+clause:fields-gone-white:herds:7
 if:prev>water:=:canal
 if:prev>fall/kind:=:famine
-text:Barley would not come up through the old city's salt, but salt-bush did, and sheep will eat salt-bush.
+text:The old canals had left the best fields white with salt, and sheep will eat what comes up through it.
 clause:sluice-hour:barley:7
 if:water:=:canal
 text:A sluice opened at the right hour watered a field that had never seen rain.
@@ -89,9 +96,9 @@ text:Timber boats had to tie up somewhere at dusk, and the boatmen would pay for
 clause:spring-carp:fishing:4
 if:water:=:river
 text:Each spring sent more carp through the shallows than one family could salt.
-clause:day-boats:fishing:7
+clause:ploughs-in-a-reed-bed:fishing:7
 if:water:=:marsh
-text:There was no dry ground to plough, and a boat of reeds took one day to make.
+text:Nobody can plough a reed bed, and a boat of reeds took one day to make.
 clause:marked-stop:trade:5
 if:prev>openness:=:open
 if:settlers:!=:newcomers
@@ -110,7 +117,7 @@ option:village:2
 seen:look:One well-trodden open space, and every door looks onto it.
 text:It was no more than a village.
 option:town:2
-seen:look:A few dozen lanes, and the fields show at the end of each.
+seen:look:A few dozen lanes, and a shout carries from one end of them to the other.
 text:It grew into a town.
 option:city:2
 seen:look:Quarters with their own gates, and people who need to ask the way.
@@ -128,16 +135,16 @@ text:The old village had left cleared ground and a trodden path to the water, an
 clause:handful-more:village:6
 if:prev>size:=:village
 text:There had been a handful of huts there before, and there were hands enough for only a handful more.
-clause:drains-and-cellars:@prev>size:7
+clause:same-plots-again:@prev>size:7
 if:prev>size:!=:village
 if:prev>fall/kind:=:fire
 if:settlers:!=:newcomers
-text:The fire had left the drains and cellars as they were, and they would serve just as many houses again.
-clause:room-for-anyone:city:6
+text:The fire had left every plot as it was, and there were just as many of them to be built on again.
+clause:more-room-than-people:city:6
 if:prev>size:!=:village
 if:prev>fall/kind:=:invasion
 if:settlers:!=:newcomers
-text:A sack empties houses and leaves the walls, and there was room for anyone who could put a roof on one.
+text:A sack empties a city sooner than it knocks it down, and there was room for anyone who could put up a roof.
 clause:small-families:town:7
 if:prev>size:!=:village
 if:prev>fall/kind:=:famine
@@ -155,14 +162,14 @@ text:Each family wanted its grandfather's plot, and would not hear of a larger o
 clause:army-and-cooks:city:6
 if:settlers:=:conquerors
 text:The army had brought its cooks, its smiths and its creditors, and most of them stayed too.
-clause:carters-families:city:7
+clause:sent-for-cousins:city:7
 if:prev>size:!=:village
 if:livelihood:=:trade
-text:Every carter who stopped there for good sent for his brothers.
-clause:stayed-for-the-next:city:7
+text:Every family that did well by trade sent for its cousins.
+clause:work-for-the-children:city:7
 if:prev>size:!=:village
 if:livelihood:=:barley
-text:There was work for anyone who could reap, and those who came for one harvest stayed for the next.
+text:There was work for anyone who could reap, so nobody's children had to look for it elsewhere.
 clause:too-far-to-drive:town:5
 if:livelihood:=:herds
 text:Every new street put the grass further off, and a flock can be driven only so far in a morning.
@@ -176,10 +183,10 @@ clause:six-day-market:great:9
 if:prev>size:=:city
 if:livelihood:=:trade
 text:There was buying and selling six days in seven, and people grew tired of walking home between.
-clause:ate-from-the-ditches:great:9
+clause:green-for-two-days:great:9
 if:prev>size:=:city
 if:water:=:canal
-text:The ditches fed people for two days' walk around, and most of them wanted to sleep behind one wall.
+text:The ditches kept the land green for two days' walk around, and most of those who lived by it wanted to sleep behind one wall.
 clause:proper-size:great:8
 if:prev>size:=:great
 text:The line of the old wall could still be walked, and people took it for the size that a city ought to be.
@@ -312,10 +319,10 @@ clause:first-threshold:closed:6
 if:ruler:=:temple
 if:prev:absent
 text:The god's hut had a swept threshold, and the priest decided whose feet might cross it.
-clause:pilgrims:open:7
+clause:weeks-to-the-temple:open:7
 if:ruler:=:temple
 if:size:=:great
-text:People walked for weeks to see the great tower, and somebody had to sell them supper.
+text:People walked for weeks to see the great temple, and somebody had to sell them supper.
 clause:stood-outside:open:6
 if:settlers:=:newcomers
 text:They had stood outside other people's gates themselves, and had not liked it.
@@ -371,6 +378,10 @@ text:The temple fed the whole city on the day of the dead, and people came to th
 clause:near-their-own:honoured:7
 if:settlers:=:returned
 text:They had come back partly to be near their own dead, and could hardly neglect them after that.
+clause:back-for-their-names:ignored:-20
+if:settlers:=:returned
+if:prev>death:=:honoured
+text:People who had come back for their grandfathers were not going to forget them once they were there.
 clause:left-behind-there:ignored:-20
 if:settlers:=:returned
 if:prev>fall/kind:=:plague
@@ -388,14 +399,19 @@ seen:look:Marks on jar stoppers, doorposts and gates, or bare clay.
 seen:play:Whether there is anything to read and take, and whether rain would spoil it.
 seen:play:Whether an order can be forged, or has to be learned by heart.
 option:clay:5
+rank:1
 text:It wrote on clay.
 option:stone:3
+rank:1
 text:It wrote on stone.
-option:none:4
+option:none:3
+rank:0
 text:It wrote nothing down.
 option:counters:2
+rank:0
 text:It kept its counts in small clay shapes, one for each sheep or sack.
 option:ink:2
+rank:1
 text:It wrote in ink, on skins and broken pots.
 clause:no-sign-for-it:clay:-60
 if:age:=:early
@@ -416,21 +432,28 @@ clause:one-shape-one-sheep:counters:9
 if:age:=:early
 if:livelihood:=:herds
 text:The herd boy was given a clay ram for every ram, and had to bring back as many of both.
+clause:cannot-be-misread:counters:3
+if:age:=:signs
+if:empty:!=:ages
+if:prev>signs:present
+text:Signs were new, and most people would sooner trust a bag of clay sheep that anyone could count.
+lost:look:Old writing turns up in the footings, and a man with a bag of clay sheep says that at least nobody can misread a sheep.
 clause:sealed-in-a-ball:counters:7
 if:age:=:early
 if:ruler:=:temple
 text:What a house owed was shut up in a ball of clay, and the priest broke the ball in front of them.
-clause:nobody-to-show-them:none:9
+clause:nothing-to-copy:none:9
 if:empty:=:ages
 if:age:!=:early
 if:prev>signs:absent
-text:Nobody had come by in generations who could have shown them how.
-clause:last-reader-dead:none:9
+text:Whoever had built there before had left nothing that could be read, and nobody felt the want of it.
+clause:last-reader-there:none:9
 if:empty:=:ages
 if:age:!=:letters
 if:age:!=:coin
 if:prev>signs:present
-text:The last man for miles who could read had been dead for generations, and nobody had missed him.
+text:The last man there who could read had been dead for generations, and nobody had missed him.
+lost:look:Old writing is built into the walls any way up, and the oldest man in the place never met anybody who could read it.
 clause:two-dozen-signs:ink:9
 if:age:=:letters
 text:Two dozen signs can be learned in a winter, and a broken pot costs nothing to write on.
@@ -444,27 +467,56 @@ text:Somebody had to remember whose offering was late, and a lump of mud was che
 clause:held-up-in-court:clay:7
 if:ruler:=:merchants
 text:Partners who did not trust each other wanted something to hold up in front of a judge.
-clause:rain-proof-name:stone:6
+clause:had-to-see-it:stone:6
 if:ruler:=:palace
-text:The king wanted his name where people queued for water, in something that rain would not wash off.
+text:The king wanted his name where everybody would have to see it, in something that rain would not wash off.
 clause:every-ewes-mother:none:6
 if:ruler:=:elders
 if:livelihood:=:herds
 text:The old men could name every ewe and her mother before her, and saw nothing in that worth paying a clerk for.
+lost:look:Old writing turns up in the footings, and beside the pens an old man says the names of two hundred ewes without a pause.
 clause:known-by-heart:none:6
 if:ruler:=:elders
 if:livelihood:!=:herds
 text:Old men who knew every family's business by heart had no use for a clerk.
+lost:look:Old writing turns up in the footings, and in the square an old man says who owes what to whom, and nobody contradicts him.
 clause:crew-secrets:none:5
 if:livelihood:=:fishing
 text:What a crew knew about the shoals it kept to itself.
+lost:look:Old writing turns up in the footings, and the boatmen stop talking when anybody asks where they fished.
+clause:nobody-taught-the-young:none:3
+if:prev>signs:present
+if:settlers:=:returned
+text:The few who could write had died while they were away, and nobody had taught the young.
+lost:look:A box of writing is brought out on feast days, and everybody asks whether anybody's uncle could read it.
+clause:never-paid-to-write:none:3
+if:prev>signs:present
+if:settlers:=:neighbours
+text:In the villages nobody had ever been paid to write, and they saw no reason to begin.
+lost:look:Old writing props up a shelf, and people from the villages say that somebody must have been paid for that.
+clause:got-by-without-a-clerk:none:3
+if:prev>signs:present
+if:settlers:=:conquerors
+text:The army had come a long way without a clerk, and did not want one now.
+lost:look:Old writing has been swept into a corner of the guardroom, and the captains send each other boys with messages.
+clause:nobody-to-explain-it:none:3
+if:prev>signs:present
+if:settlers:=:newcomers
+text:They had brought no writing with them, and nobody was left to explain what they found.
+lost:look:Old writing is set upside down in a wall, for the pattern, and nobody can say whether it matters.
+clause:needs-no-teaching:counters:3
+if:empty:=:ages
+if:age:!=:early
+if:prev>signs:present
+text:Nobody was left who could teach them to write, and a clay sheep needs no teaching.
+lost:look:Old writing turns up in the footings, and the children sort it with their clay sheep as if it were another sort of animal.
 clause:copied-slabs:stone:5
 if:prev>writing:=:stone
 text:Lettered slabs stuck out of the mound, and people asked their own masons for the same again.
-clause:high-letters:stone:7
+clause:deeds-on-the-temple:stone:7
 if:ruler:=:temple
 if:size:=:great
-text:The god's deeds were cut high on the tower's face, where a crowd could be read to.
+text:The god's deeds were cut high on the temple's face, where a crowd could be read to.
 
 trait:wealth:city:sym
 root:yes
@@ -480,14 +532,14 @@ text:It was rich.
 clause:yard-fees:rich:6
 if:livelihood:=:trade
 text:Every bale that changed hands left something behind with the man who owned the yard.
-clause:careful-tolls:rich:5
+clause:never-below-its-worth:rich:5
 if:ruler:=:merchants
-text:Men who knew prices set the tolls, and never so high that a carter was sorry he had paid.
-clause:nothing-let-in:poor:5
+text:Men who knew prices had the running of it, and nothing was ever sold there for less than it was worth.
+clause:gate-mostly-shut:poor:5
 if:openness:=:closed
 if:livelihood:!=:trade
 if:ruler:!=:merchants
-text:Most things worth having came from somewhere else, and nobody was let in to sell them.
+text:Most things worth having came from somewhere else, and few of them came to a gate that was mostly shut.
 clause:free-mud:poor:5
 if:water:=:marsh
 text:Reeds, eels and mud were free to everyone, so nobody would pay for them.
@@ -497,6 +549,7 @@ text:The granary took a share of every good year and gave it back in the bad one
 clause:raiders-leavings:poor:5
 if:prev>fall/kind:=:invasion
 if:settlers:!=:conquerors
+if:settlers:!=:newcomers
 text:Raiders had picked the old city clean, and nothing in its mound was worth a trader's time.
 clause:hidden-jars:rich:5
 if:prev>wealth:=:rich
@@ -537,9 +590,12 @@ text:A good spear was dear, and here every household could afford to hang one be
 clause:pot-first:weak:6
 if:wealth:=:poor
 text:Few people could afford a spear as well as a cooking pot, and they had bought the pot.
-clause:watch-fires:middling:7
+clause:which-end-to-hold:middling:7
 if:openness:=:closed
-text:Every man took his turn beside the watch-fire, and learned at least which end to hold.
+text:People who bar their gate teach every boy at least which end of a spear to hold.
+clause:army-with-spears:weak:-20
+if:settlers:=:conquerors
+text:An army that has just taken a city has spears enough to hold it.
 clause:within-reach:strong:7
 if:settlers:=:conquerors
 text:Nobody who has taken a city by the spear hangs the spear up out of his reach.

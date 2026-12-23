@@ -34,6 +34,7 @@ RANKS = {"metal": (("stone",), ("copper",), ("bronze",), ("iron",)),
          "money": (("barley", "silver", "wool", "shells", "tokens"),
                    ("coin",)),
          "writing": (("counters",), ("clay", "stone"), ("ink",))}
+LOSABLE = ("metal", "writing", "signs", "chase")
 FAR = 4                 # layers apart, for that reader
 # What has no business in an age, and the first age that may have it.
 FIRST = {("metal", "copper"): "early", ("metal", "bronze"): "bronze",
@@ -140,7 +141,7 @@ def counts(content, seeds):
         count["denied"] += bool(denied)
         count.update("never " + " + ".join(row) for row in denied)
         _count_years(count, cities)
-        _count_things(count, cities)
+        _count_things(content, count, cities)
         _count_rulers(count, cities)
     return count
 
@@ -152,13 +153,12 @@ def rank(city, name):
                 None)
 
 
-def is_worse(cities, n, name):
+def is_worse(content, cities, n, name):
     """Whether a city lacks what the one before it had, or has it in an older
     kind."""
-    now, before = rank(cities[n], name), rank(cities[n - 1], name)
-    if name == "writing" and now is None:
-        now = -1            # it wrote nothing down
-    return None not in (now, before) and now < before
+    now, before = (cities[m].value.get(name) for m in (n, n - 1))
+    return None not in (now, before) and content.trait("city", name).is_loss(
+        now, before)
 
 
 def newer(one, other):
@@ -172,7 +172,7 @@ def newer(one, other):
     return (score > 0) - (score < 0)
 
 
-def _count_things(count, cities):
+def _count_things(content, count, cities):
     for n, city in enumerate(cities[1:], 1):
         value = city.value
         for name in ("metal", "writing", "chase"):
@@ -190,7 +190,15 @@ def _count_things(count, cities):
             count["ordered"] += 2
             count["ordered right"] += 1 + newer(other, city)
         if n > 1:
-            count["backwards"] += is_worse(cities, n, "metal")
+            for name in LOSABLE:
+                if is_worse(content, cities, n, name):
+                    count["lost " + name] += 1
+                    clause = content.clauses.get(split_reason(
+                        (city.why[name] or [""])[0])[0])
+                    if clause is None or not clause[1].lost:
+                        count["lost without a line %s=%s" % (
+                            name, value[name])] += 1
+            count["backwards"] += is_worse(content, cities, n, "metal")
     count["oldest can be read"] += "signs" in cities[1].value
     coin = [city.value["money"] == "coin" for city in cities[1:]]
     count["coin somewhere"] += any(coin)

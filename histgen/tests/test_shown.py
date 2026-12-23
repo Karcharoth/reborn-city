@@ -42,9 +42,9 @@ class Shown(unittest.TestCase):
               (15, "returned", "same", ("t-to-th",), "Nafethenk")]
     # A tongue under a tongue. Layers 10 to 7 are cities 6 to 9.
     UNDER = [(6, "newcomers", "foreign", None, "Ranadur"),
-             (7, "neighbours", "cousin", ("a-to-o", "v-to-f"), "Rikodur"),
-             (8, "conquerors", "foreign", ("e-to-i", "u-to-o"), "Robalzad"),
-             (9, "neighbours", "country", ("i-to-e", "k-to-kh"), "Robarzad")]
+             (7, "returned", "same", ("a-to-o",), "Rikodur"),
+             (8, "newcomers", "foreign", ("e-to-i", "u-to-o"), "Robalzad"),
+             (9, "neighbours", "country", ("i-to-e", "k-to-kh"), "Rovarzad")]
     MORE = {
         2: {"city/1/water": "marsh", "city/1/livelihood": "fishing",
             "city/1/tongue/stock": "marsh", "city/9/settlers": "newcomers",
@@ -58,9 +58,10 @@ class Shown(unittest.TestCase):
             "city/14/fall/kind": "fire"},
         99: {"city/5/fall/kind": "plague", "city/6/tongue/stock": "sands",
              "city/6/heart": "fold", "city/6/named-for": "heart",
-             "city/6/epithet": "none",
+             "city/6/epithet": "none", "city/6/fall/kind": "fire",
              "city/7/water": "wells", "city/7/named-for": "water",
-             "city/7/epithet": "none", "city/7/fall/kind": "invasion",
+             "city/7/epithet": "none", "city/7/fall/kind": "plague",
+             "city/8/water": "river", "city/8/livelihood": "trade",
              "city/8/tongue/stock": "grass", "city/8/heart": "landing",
              "city/8/named-for": "heart", "city/8/epithet": "silver"}}
 
@@ -128,18 +129,18 @@ class Shown(unittest.TestCase):
         expected = ['Ranadur ("goat"), layer 10',
                     'Rikodur ("well"), layer 9',
                     'Robalzad ("silver boat"), layer 8',
-                    "Robarzad (once Robalzad), layer 7"]
+                    "Rovarzad (once Robalzad), layer 7"]
         text = self.run_main("chronicle", path)
         listed = self.run_main("names", path)
         for heading in expected:
             self.assertIn("\n" + heading + ". Founded ", text)
             self.assertIn("\n" + heading + "\n", listed)
-        last = " ".join(text.split("Robarzad (once")[1].split())
+        last = " ".join(text.split("Rovarzad (once")[1].split())
         why = " ".join(self.run_main("why", path, "city/9/name", "--depth",
                                      "1").split())
         for shown in (last, why):
-            self.assertIn("They said r for the l in it, which came easier to "
-                          "them.", shown)
+            self.assertIn("They said v for the b in it and r for the l, which "
+                          "came easier to them.", shown)
         self.assertIn("They spoke the tongue of the villages round about, "
                       "which the old city had never made its own.", last)
         self.assertIn("Tongue: sands, country. Kin: Rikodur.", listed)

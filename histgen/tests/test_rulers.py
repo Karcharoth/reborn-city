@@ -183,7 +183,11 @@ class Told(unittest.TestCase):
                 line = ("One name is cut over doors and stamped on bricks: "
                         "%s. %s" if can_write else "In the market people "
                         "swear by one name, %s. %s")
-                self.assertIn(line % (city[RULER], deed.seen), sight)
+                # A reason may have a line of its own.
+                reason = state.by_key["city/%d/%s" % (n, DEED)].why[0]
+                clause = CONTENT.clauses[reason.split(" ")[0]][1]
+                self.assertIn(line % (city[RULER], clause.seen or deed.seen),
+                              sight)
                 found.add((who, can_write))
         self.assertEqual(len(found), 4)
 

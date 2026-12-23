@@ -117,7 +117,7 @@ class ShortCut(unittest.TestCase):
         """The parts are walked alone and added; the rest is one by one."""
         content = content_module.load(helpers.REAL)
         cases = [(content, content.trait("city", name)) for name in (
-            "settlers", "water", "old-heart", "turned-to", "lesson",
+            "settlers", "livelihood", "old-heart", "turned-to", "lesson",
             "burial", "walls", "guards", "archive", "money")]
         cases += [(content, walk.made_loud(content, content.trait(
             "city", "burial")))]

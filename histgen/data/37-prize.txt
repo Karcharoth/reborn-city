@@ -82,9 +82,9 @@ text:What came off the last boat had to wait there until morning, and only oil w
 clause:dues-in-silver:silver:5
 if:heart:=:landing
 text:Every boat paid its dues there before it might untie, and what was paid in silver was never let out again.
-clause:spare-anything-sooner:grain:6
+clause:bread-for-a-winter:grain:6
 if:heart:=:granary
-text:Next year's seed was in there, and a city can spare anything sooner than that.
+text:There was bread in there for a whole winter, and a city can spare anything sooner than that.
 clause:left-for-a-loan:pledges:5
 if:heart:=:granary
 text:Grain was lent out from there, and whoever borrowed it had to leave something that he would want back.

@@ -258,9 +258,10 @@ class Chronicle(unittest.TestCase):
         self.assertEqual(words, (
             "City 1 Masts or bundled prows above the roofs, and a street that "
             "ends in water. It was sacked. "
-            "City 2 The old walls are rounded stumps, and there are grass roots "
-            "all through the dust between them. Houses are built straight across the old streets, and "
-            "the tops of old walls show through the floors. It lived on "
+            "City 2 The old floors lie deep down under dust, and there are "
+            "grass roots all the way through it. Houses are built straight "
+            "across the old streets, and old paving shows through the "
+            "floors. It lived on "
             "barley. A stepped tower of brick over the roofs, with smoke at "
             "the top. Anyone might climb the tower who had washed first. "
             "Up in the temple's tower, silver is kept bowl inside bowl, and "

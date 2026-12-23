@@ -28,9 +28,9 @@ PRIVATE = {"tower": "steps", "palace": "court", "market": "wares",
            "landing": "boats", "granary": "dole", "fold": "flock",
            "well": "turns", "tombs": "tomb-rule"}
 # What one other fact often decides alone, as it is meant to: newcomers always
-# bring a tongue of their own, and only they come after ages. In most ages there
-# is one best metal, one way to write on clay, and nothing or one thing that a
-# man can drive.
+# bring a tongue of their own, and only they come after ages. In most ages
+# there is one best metal, one way to write on clay, and nothing or one thing
+# that a man can drive.
 SETTLED_BY_ONE = ("speech", "empty", "metal", "signs", "chase")
 # What the roots never come to, so that nothing need follow from it. (That they
 # never do is a test in test_histories.py: nothing comes before its age.)
@@ -68,7 +68,9 @@ class RealContent(unittest.TestCase):
         for size, writing, there in (("town", "clay", True),
                                      ("town", "none", False),
                                      ("village", "clay", False)):
-            history = generate(3, self.content, 2, {
+            # Writing comes as soon as it can, and the first city falls late.
+            history = generate(9, self.content, 2, {
+                "world/signs": "-3360",
                 "city/2/size": size, "city/2/writing": writing})
             self.assertEqual("city/2/archive" in [
                 r.key for r in history.records], there, (size, writing))
@@ -211,14 +213,14 @@ class RealContent(unittest.TestCase):
             walked.append(trait.name)
             found = self.tally(walk.made_loud(self.content, trait))
             self.assertEqual(found.none, 0, (trait.name, found.example))
-        self.assertEqual(walked, ["burial", "walls", "guards", "craft",
+        self.assertEqual(walked, ["lesson", "burial", "walls", "guards", "craft",
                                   "streets", "boats", "prize", "money",
-                                  "deed", "kind"])
+                                  "speech", "deed", "kind"])
 
     def test_every_root_has_something_left(self):
         for trait in self.traits:
             if trait.root:
-                found = walk.tally(self.content, trait)
+                found = self.tally(trait)
                 self.assertEqual(found.none, 0, (trait.name, found.example))
 
     def test_minor_facts(self):
@@ -265,9 +267,9 @@ class RealContent(unittest.TestCase):
                 # the nearest ground, beside graves a long walk off
                 ("paid-by-hole", "first soft ground", "clean-shafts"),
                 # guarded gates, beside gates that nobody kept
-                ("easy-gate", "gate", "barking-dogs"),
+                ("easy-gate", "gate", "barked-at-everyone"),
                 # timber and stone from far away, beside plenty of both
-                ("nothing-let-in", "timber", "hooked-logs"),
+                ("gate-mostly-shut", "timber", "hooked-logs"),
                 # a mound with nothing in it, beside sound coffins from it
                 ("raiders-leavings", "little but", "whole-coffins"),
                 # goods kept in, in a city that lives by sending them out
@@ -311,7 +313,7 @@ class RealContent(unittest.TestCase):
                 ("smith-in-every-lane", "very grown man", "own-spear"),
                 # no new bronze, beside a smith in every lane
                 ("bent-hooks", "New", "smith-in-every-lane"),
-                ("nothing-let-in", "stone", "block-on-sledge")):
+                ("gate-mostly-shut", "stone", "block-on-sledge")):
             self.assertTrue(self.text(other))
             self.assertNotIn(word, self.text(clause))
 

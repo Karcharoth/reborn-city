@@ -13,13 +13,13 @@ when:prev:present
 seen:play:Whose things are holy here, whose are rubbish, and so what may be touched.
 seen:look:Where the new walls run: on the old lines, beside them, or straight across.
 option:returned:2
-seen:look:New walls stand on the stumps of the old ones, and nobody has to ask where the drains run.
+seen:look:The new walls follow the old lines, and nobody has to ask where the drains run.
 text:The old city's own people came back and built on the mound.
 option:neighbours:2
 seen:look:Old things are used for nearly the right purpose: a temple basin for washing up, a seal as a button.
 text:Neighbours of the old city built on its mound.
 option:newcomers:2
-seen:look:Houses are built straight across the old streets, and the tops of old walls show through the floors.
+seen:look:Houses are built straight across the old streets, and old paving shows through the floors.
 text:Newcomers from far off built on the mound.
 option:conquerors:2
 seen:look:Old door-bosses and broken standards are nailed over the gate, and the porters have the old city's accent.
@@ -31,9 +31,9 @@ text:Men who had come for bracelets saw the black soil, and sent home for their 
 clause:only-wet:returned:8
 if:prev>fall/kind:=:flood
 text:Every other valley belonged to somebody already, and their own ground was only wet.
-clause:ash-cooled:returned:6
+clause:bounds-of-each-plot:returned:6
 if:prev>fall/kind:=:fire
-text:A burnt house still has its floor and its drain, and each family knew its own.
+text:Fire does not burn the bounds of a plot, and each family knew its own.
 clause:names-called-there:returned:5
 if:prev>death:=:honoured
 text:Their grandfathers' names had to be called on that spot, and calling them from another valley did not count.
@@ -93,11 +93,11 @@ seen:look:A hand's breadth of blown dust lies between the old floors and the new
 text:The mound lay empty for some years.
 option:a-generation:0
 range:21:45
-seen:look:Fallen wall and dust lie knee-deep between the old floors and the new ones.
+seen:look:Fallen roofs and dust lie knee-deep between the old floors and the new ones.
 text:The mound lay empty until those who had left it were old.
 option:ages:0
 range:60:260
-seen:look:The old walls are rounded stumps, and there are grass roots all through the dust between them.
+seen:look:The old floors lie deep down under dust, and there are grass roots all the way through it.
 text:The mound lay empty for longer than anyone could count.
 clause:never-left:no-time:8
 if:settlers:=:conquerors
@@ -106,18 +106,18 @@ clause:floors-still-warm:some-years:7
 if:settlers:=:returned
 if:prev>fall/kind:=:fire
 text:Nothing keeps people from burnt ground once it is cool, except want of roof beams.
-clause:until-it-was-dry:some-years:6
+clause:ground-enough:some-years:6
 if:settlers:=:returned
 if:prev>fall/kind:=:flood
-text:They went up each summer to see whether the ground would bear a wall, and one summer it did.
+text:They went up each summer to see whether there was ground enough to stand a house on, and one summer there was.
 clause:raiders-in-a-temper:some-years:6
 if:settlers:=:returned
 if:prev>fall/kind:=:invasion
 text:The raiders came by once more, found nothing, and went home in a bad temper.
-clause:nobody-slept-there-yet:a-generation:7
+clause:no-old-people-left:a-generation:7
 if:settlers:=:returned
 if:prev>fall/kind:!=:fire
-text:The old people would not hear of going back, and nobody went until they had been carried there.
+text:The old people would not hear of going back, and nobody went until there were no old people left to ask.
 clause:waited-to-be-sure:a-generation:4
 if:settlers:=:returned
 if:prev>fall/kind:=:fire
@@ -139,19 +139,19 @@ clause:whose-was-it:a-generation:6
 if:settlers:=:neighbours
 if:prev>size:!=:village
 text:Every village said that the mound was its own, and it took a generation of weddings to settle it.
-clause:long-way-round:ages:8
+clause:bad-name-all-round:ages:8
 if:settlers:=:newcomers
 if:prev>fall/kind:=:plague
-text:It had had a bad name for longer than anyone had been alive, and shepherds took the long way round it.
+text:It had a bad name in every valley round about, and shepherds took the long way past it.
 clause:larks-on-the-ground:ages:8
 if:settlers:=:newcomers
 if:prev>fall/kind:=:famine
 text:Nobody had lit a fire up there for so long that larks nested on the ground.
-clause:nobody-came-by:ages:8
+clause:roads-had-moved:ages:8
 if:settlers:=:newcomers
 if:prev>fall/kind:!=:plague
 if:prev>fall/kind:!=:famine
-text:The roads had moved to other wells and other fords, and nobody had a reason to go by.
+text:The roads had moved to other wells and other fords, and it was long before one of them moved back.
 
 # The year of the founding: that of the old city's fall and the years between.
 trait:founded:city:int

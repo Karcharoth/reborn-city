@@ -21,7 +21,7 @@ from histgen.model import is_number
 from histgen.names import goes_untold, is_about_names, state_of
 from histgen.tests import helpers, walk
 from histgen.tests.survey import (
-    Survey, by_city, facts_of, line_up, one_heart, told)
+    Survey, by_city, facts_of, line_up, one_heart, ranges, side_by_side, told)
 
 ROOTS = ["water", "livelihood", "ruler", "openness", "death", "writing",
          "wealth", "arms"]
@@ -69,6 +69,17 @@ MEMORIES = [
     "only-its-curses", "read-what-was-owed", "understood-the-insults",
     "called-home", "still-going-to", "name-on-the-loot",
     "under-the-stumps"]
+
+
+def _checked(seeds):
+    """(faults and warnings, chronicle) of each of these seeds."""
+    content, found = helpers.real_content(), []
+    for seed in range(*seeds):
+        history = generate(seed, content)
+        report = check(history, [], content)
+        found.append((report.open + report.warnings,
+                      chronicle(history, content)))
+    return found
 
 
 class RealContent(unittest.TestCase):
@@ -534,11 +545,14 @@ class RealContent(unittest.TestCase):
 
     def test_200_histories_check_and_tell_their_reasons(self):
         placeholders = {t.name for t in self.traits if t.stub or t.free}
+        seeds = len(self.histories)
+        found = [each for part in side_by_side(_checked, ranges(seeds, 4))
+                 for each in part]
+        self.assertEqual(len(found), 200)
         for seed, history in enumerate(self.histories):
             state = state_of(history, self.content)
-            report = check(history, [], self.content)
-            self.assertEqual(report.open + report.warnings, [], seed)
-            text = chronicle(history, self.content)
+            faults, text = found[seed]
+            self.assertEqual(faults, [], seed)
             self.assertEqual(text.count(", layer "), 15)
             told = " ".join(text.split())
             stood = 0

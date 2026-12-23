@@ -40,7 +40,7 @@ Gothic anything, and room-and-corridor dungeons.
 
 ## 2. Shape of a run [Agreed]
 
-- About 15 layers. Layer 1 is the most recent city and the last is the founding.
+- 15 layers. Layer 1 is the most recent city and the last is the founding.
 - No backtracking: the stair leads only to the next, older layer.
 - The player is a living person from the present City.
 - Three bonus levels per run (section 12).

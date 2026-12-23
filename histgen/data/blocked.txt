@@ -207,3 +207,120 @@ whole:hereof ingot mabel mabela marsha nelda nella panel pilaf pilot pilus
 whole:relent renet tamma teles tunga usenet washin
 near:tongan tonga ronga kiluba luba dorset malibu zahedan meshed kariba tarim
 near:sarazen saracen pekinese sulla sarah dardan
+# more living peoples and languages
+near:hakka mandan dungan lendu nilot nilotic kanara bundu afar beja shilluk
+near:acholi lango kamba meru turkana samburu makonde sukuma nyamwezi chewa
+near:tumbuka lozi bemba herero himba nama damara khoikhoi sandawe hadza fula
+near:serer mandinka bambara soninke songhai mossi akan ashanti ewe fon edo
+near:ijaw tivo kanuri fang bakongo mongo zande azande sango bamileke duala
+near:riffian sahrawi copts nuristani pashto tajik hazara kyrgyz uyghur
+near:bashkort komi mordvin karelian ingrian nenets khanty mansi evenki tuvan
+near:altai khakas chukchi koryak nivkh avar dargin lak circassian adyghe
+near:kabardin balkar karachay laz svan mingrelian talysh gilaki mazandarani
+near:lur luri bakhtiari qashqai baluchi brahui dogra konkani malayalam tulu
+near:gondi santal munda oraon bhil khasi garo naga mizo vedda dzongkha sherpa
+near:gurkha newar tamang magar rai limbu burmese shan mon kachin chin miao yao
+near:zhuang dai cham lao iban dayak batak minang sundanese javanese madurese
+near:balinese sasak bugis makassar toraja moluccan papuan cebuano ilocano
+near:igorot fijian tahitian hawaiian chamorro palauan aboriginal koori noongar
+near:tiwi apache zuni pueblo sioux dakota cheyenne arapaho blackfoot crow cree
+near:ojibwe mohawk seneca oneida cayuga onondaga huron iroquois delaware
+near:lenape shawnee miami choctaw chickasaw creek seminole osage pawnee
+near:comanche kiowa shoshone paiute ute nez salish haida tlingit yupik aleut
+near:nahuatl maya mixtec zapotec otomi huichol tarahumara garifuna miskito
+near:kuna arawak carib taino inca mapuche tupi yanomami shuar kurdish turkish
+near:arabic jewish sephardi ashkenazi mizrahi samaritan yezidi alawite
+near:chaldean mandaean zoroastrian parsi ismaili sunni shia shiite jain sinti
+near:romany ruthenian rusyn polack kashub sorbian serbian bosnian croatian
+near:macedonian romanian moldovan gagauz hellene sicilian sardinian corsican
+near:italian ladin friulian occitan catalonia galician spaniard spanish
+near:andalusian portuguese walloon flemish dutch frisian bavarian austrian
+near:swiss danish swedish norwegian icelandic faroese finnish estonia livonian
+near:lithuanian scottish welsh cornish manx
+# places of today, names from the news and from scripture, more gods
+near:alabama alaska arizona california canada mexico panama malaga granada
+near:toledo sevilla lisbon porto naples genoa verona modena parma ravenna
+near:salerno taranto messina catania palermo syracuse sofia belgrade zagreb
+near:sarajevo skopje tirana pristina bucharest budapest vienna prague warsaw
+near:krakow gdansk vilnius riga tallinn helsinki stockholm copenhagen bergen
+near:hamburg bremen dresden munich zurich geneva basel lyon marseille toulouse
+near:bordeaux nantes dublin belfast glasgow boston dallas denver detroit
+near:houston chicago seattle atlanta orlando tulsa omaha topeka wichita reno
+near:fresno oakland nevada montana indiana iowa ohio utah texas kansas
+near:virginia carolina georgia florida louisiana mississippi missouri
+near:minnesota wisconsin michigan oregon idaho nebraska oklahoma mumbai bombay
+near:bangalore chennai kolkata calcutta hyderabad karachi peshawar quetta
+near:kandahar herat samarkand bukhara khiva tashkent almaty astana bishkek
+near:dushanbe kashgar urumqi shanghai beijing nanjing wuhan canton guangzhou
+near:shenzhen macau taipei busan sapporo nagoya kobe hiroshima nagasaki saigon
+near:hue bangkok jakarta bandung surabaya singapore penang rangoon yangon
+near:dhaka ramallah nablus jenin eilat galilee sinai negev beqaa latakia homs
+near:hama raqqa tadmur fallujah ramadi samawah amarah sulaymaniyah duhok ahvaz
+near:abadan tabriz mashhad kerman yazd bahrain qatar dubai mecca medina jeddah
+near:taif hodeida djibouti eritrea asmara somalia mogadishu nairobi mombasa
+near:kampala entebbe kigali rwanda burundi uganda tanzania zanzibar zambia
+near:lusaka harare zimbabwe botswana gaborone namibia windhoek pretoria durban
+near:soweto maputo mozambique madagascar antananarivo luanda kinshasa
+near:brazzaville gabon libreville cameroon yaounde nigeria lagos abuja kano
+near:kaduna ibadan benin togo lome accra ivory abidjan liberia monrovia sierra
+near:freetown guinea conakry senegal dakar gambia banjul bamako niamey niger
+near:burkina ouagadougou chad ndjamena algeria morocco casablanca marrakesh
+near:tangier tunisia tripoli benghazi alexandria suez amazon amazonas belem
+near:surat baden tudela ginza quito cuzco cusco lapaz santiago valparaiso
+near:brasilia bahia recife salvador montevideo paraguay uruguay bolivia peru
+near:chile ecuador colombia venezuela caracas guyana suriname trinidad tobago
+near:barbados jamaica haiti hamas hezbollah qaeda mujahid jihad fatwa sharia
+near:mullah imam ayatollah khomeini saddam assad arafat nasser gaddafi
+near:mussolini trotsky goebbels goering mengele milosevic pinochet franco
+near:biden putin reagan nixon clinton merkel macron modi nehru indira benazir
+near:bhutto imran bezos zelensky netanyahu begin sharon rabin golda gomorrah
+near:babel canaanite moabite eden gehenna sheol armageddon golgotha nazareth
+near:bethlehem galatia pergamon halicarnassus pontus cappadocia judah judea
+near:ephraim manasseh naphtali zebulun issachar asher reuben simeon levi
+near:benjamin joseph rachel rebecca leah hagar ishmael goliath delilah samson
+near:gideon deborah esther ruth boaz naomi elijah elisha isaiah jeremiah
+near:ezekiel daniel hosea amos jonah nahum haggai zechariah malachi seshat
+near:babi anhur ptolemy arsinoe berenice shabbat golem tengu asura deva garuda
+near:kubera skanda kartik ganapati saraswati
+# known fiction, and first names of today
+near:westeros dothraki daenerys targaryen drogon rhaegal viserion khaleesi
+near:essos braavos tyrion arya sansa stannis lannister arrakis fremen
+near:harkonnen atreides shaihulud leia yoda darth sith jedi chewbacca tatooine
+near:naboo hogwarts dumbledore voldemort hagrid hermione narnia aslan elric
+near:melnibone lankhmar cimmeria aquilonia stygia hyrkania skyrim tamriel
+near:morrowind dunmer vivec dagoth daedra azeroth illidan sylvanas thrall
+near:orgrimmar drizzt menzoberranzan faerun baldur waterdeep zelda ganon
+near:hyrule sephiroth pikachu godzilla mothra klingon romulan vulcan ferengi
+near:bajoran cardassian borg dalek davros angmar isildur celeborn galadriel
+near:lothlorien rivendell khazad azathoth nyarlathotep yogsothoth
+near:shubniggurath hastur rlyeh fidel denise donna linda tamara irina soren
+near:holden hogan gordon brandon sandra amanda melinda melissa miranda
+near:samantha natasha tatiana svetlana olga helga ingrid birgit monika barbara
+near:sabina sabrina marina karina katarina christina martina bettina regina
+near:georgina josephine angelina angela daniela gabriela isabel isabella
+near:rosalind ronald donald harold arnold gerald edgar oscar walter rupert
+near:robert albert herbert hubert gilbert norbert egbert elisabeth abigail
+near:muriel ariel uriel gabriel raphael michael
+# brands
+whole:nissan mazda subaru suzuki yamaha kawasaki mitsubishi hitachi toshiba
+whole:samsung hyundai daewoo adidas reebok puma versace armani gucci prada
+whole:nivea nestle nutella kellogg colgate heineken carlsberg bacardi smirnoff
+whole:diesel lidl aldi netflix disney pixar nintendo sega atari
+near:mulatto toyota samsung atila attila
+# words
+whole:baggers bared bikes bones bowel burros demit denim denizen deled derat
+whole:dinges dizen doled doleful doles domes donat enamel fulfil garages
+whole:gashes gorged gulden gurged helpers holes hones hotel insides kartel
+whole:lapel lemma libel limon liner lubes luged malena manuka merino meson
+whole:miler mules muled nodes omega gamma pelters rages raport refinish redub
+whole:report reshaken reshes resin riders rigid robed sakes sashes semes
+whole:shines shored silages soles sonet sones sorra sures takers teasel timid
+whole:toshes tubes tuners velum voters walkup yodeled zakat fiber doner donor
+whole:helot kulak kilim kalpak sinamin summat rishis shedim shohet kinot
+whole:shabbat salep mizen milden bellum pabulum tortor fusel furil burdon
+whole:bordun dungon talak sazen senza rether filum finis forel dabba dagga
+whole:munga linga linget nadda lewd daggum disel ursel
+# at the start: what begins like a slur or a rude word
+start:nig puta dild dilde
+near:banda bennu
+whole:takes shames mikes mellon rosales rezone newel sewered tubba

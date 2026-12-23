@@ -241,10 +241,33 @@ def _whens(content, facts, city):
         for at, fact in enumerate(facts) if fact[2].when]
 
 
-def _possible(state, values, whens):
-    """Whether each fact is there exactly where its own 'when' holds."""
-    return all((conditions_hold(state, asking, when) is None)
-               == (values[at] is None) for at, when, asking in whens)
+def _reads(facts, past, paths):
+    """The places in facts of what these paths read."""
+    return {at for at, fact in enumerate(facts) for p in paths
+            if p.trait is fact[2] and (past or p.start == "prev") == fact[0]}
+
+
+def _states(content, facts, tried, empty, whens):
+    """(values, state) of each combination of the values tried in which every
+    fact is there exactly where its own 'when' holds. Most combinations are
+    not like that, so what a 'when' says of the few facts that it reads is
+    asked once."""
+    # The newest city there is has the facts that are not of the one before.
+    records = _records(content, facts, len(empty.things("world", "city")))
+    rules = [(sorted({at} | _reads(facts, facts[at][0],
+                                   list(paths_of(when)))),
+              {}, at, when, asking) for at, when, asking in whens]
+    for values in itertools.product(*tried):
+        for places, known, at, when, asking in rules:
+            mark = tuple([values[place] for place in places])
+            if mark not in known:
+                known[mark] = (conditions_hold(_with(
+                    empty, records, values), asking, when) is None) == (
+                        values[at] is None)
+            if not known[mark]:
+                break
+        else:
+            yield values, _with(empty, records, values)
 
 
 def draws(content, trait, whole=False):
@@ -267,12 +290,8 @@ def draws(content, trait, whole=False):
                      for group in groups(content, trait, chosen)]
         empty = _state(content, range(1, city + 1))
         asking = _asking(content, city, trait)
-        asked = _whens(content, chosen, city)
-        records = _records(content, chosen, city)
-        for values in itertools.product(*tried):
-            state = _with(empty, records, values)
-            if not _possible(state, values, asked):
-                continue
+        for values, state in _states(content, chosen, tried, empty,
+                                     _whens(content, chosen, city)):
             if conditions_hold(state, asking, trait.when) is None:
                 continue
             known = None if direct else {"asked": asked_of_itself}
@@ -296,10 +315,8 @@ def _parts(facts, trait):
     fact is in two parts, and each clause and each 'when' reads the facts of
     one part only."""
     def places(past, conditions, path=None):
-        paths = list(paths_of(conditions)) + ([path] if path else [])
-        return {at for at, fact in enumerate(facts) for p in paths
-                if p.trait is fact[2]
-                and (past or p.start == "prev") == fact[0]}
+        return _reads(facts, past, list(paths_of(conditions))
+                      + ([path] if path else []))
 
     parts = []
     for some, clauses, when in (
@@ -348,16 +365,15 @@ def tally(content, trait, cannot=()):
             chosen = [facts[at] for at in places]
             whens = _whens(content, chosen, city)
             found, holds = {}, {c.id for c in clauses}
-            records = _records(content, chosen, city)
-            for values in itertools.product(*[
-                    [alike[0] for alike in groups_[at]] for at in places]):
-                state = _with(empty, records, values)
+            for values, state in _states(content, chosen, [
+                    [alike[0] for alike in groups_[at]] for at in places],
+                                         empty, whens):
                 here = {fact[2].name: value for fact, value
                         in zip(chosen, values) if not fact[0]}
                 if any(facts_.items() <= here.items() for facts_ in cannot):
                     continue
-                if not _possible(state, values, whens) or when and (
-                        conditions_hold(state, asking, trait.when) is None):
+                if when and conditions_hold(state, asking,
+                                            trait.when) is None:
                     continue
                 rows = weigh(state, asking, part, options).rows
                 holds &= {f.clause.id for row in rows for f in row.fired}

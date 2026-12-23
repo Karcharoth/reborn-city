@@ -24,9 +24,9 @@ from histgen.tests.test_data import NAMING, PRIVATE, ROOTS
 
 SEEDS = 200
 MANY = 1000
-# The parts, each for a process of its own. A seed of the first 200 takes three
-# times as long as another.
-PARTS = ((0, 117), (117, 301), (301, 651), (651, MANY))
+# The parts, each for a process of its own. A seed of the first 200 takes almost
+# four times as long as another.
+PARTS = ((0, 104), (104, 230), (230, 615), (615, MANY))
 SIZES = ["village", "town", "city", "great"]
 # What is done because of each fall. The first of each pair also makes the same
 # fall less likely.

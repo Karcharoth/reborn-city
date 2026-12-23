@@ -19,6 +19,10 @@ Whatever is made must be there to be noticed. 'seen' lines say how, for a trait
 or for one option of it. A main fact needs three ways, one of them a matter of
 what the player does; a trait marked 'minor' is a detail of another. A 'same'
 line shows, in the ground, that the city before had the very same option.
+A trait marked 'coined' has values that code makes up, so it may be a roll
+without a reason; if it lists options, they are the changes of sound that
+words.txt has, each with its sentence. That file and blocked.txt hold words and
+not declarations: words.py reads them.
 Under the options of the heart, 'ruin' says what the next city has of it, and
 'inside' where in it things are kept, as the opening of a sentence.
 
@@ -33,6 +37,8 @@ from dataclasses import dataclass, field
 from histgen.model import (MAX_REASON_KEYS, HIDDEN, has_control, is_count,
                            is_number, is_part, size)
 from histgen.rng import _fnv1a
+from histgen.words import FILES as WORD_FILES
+from histgen.words import Reader
 
 MAX_LINE = 900
 MAX_NAME = 15
@@ -60,7 +66,7 @@ class Outside:
     listed  (kind, trait) pairs whose options are worked out by code
     """
     names: dict = field(default_factory=dict)
-    listed: tuple = (("city", "name"),)
+    listed: tuple = (("city", "name"), ("tongue", "law"), ("tongue", "law2"))
 
 
 class ContentError(Exception):
@@ -146,6 +152,7 @@ class Trait:
     root: bool = False
     fixed: bool = False
     chance: bool = False
+    coined: bool = False    # code makes up its values
     stub: bool = False
     minor: bool = False     # a detail of another fact
     low: int = 1            # how many facts of this trait
@@ -160,6 +167,11 @@ class Trait:
     may_be_odd: bool = False
     usual: list = field(default_factory=list)
     oddities: list = field(default_factory=list)
+
+    @property
+    def free(self):
+        """Whether chance alone may decide it."""
+        return self.root or self.chance or self.coined
 
     def usual_for(self, value):
         """The Usual of an option, or None."""
@@ -225,6 +237,7 @@ class Content:
     loud    the trait that names a city's loud roots, or None
     odd     the traits that may be odd, in order. The last is the anchor: it
             takes the anomaly if none before it did
+    words   the Words that tongues are made from, or None
     """
 
     def __init__(self, outside):
@@ -235,6 +248,7 @@ class Content:
         self.oddities = {}
         self.loud = None
         self.odd = []
+        self.words = None
         self.rules = ""
         self.texts = ""
 
@@ -323,6 +337,7 @@ class _Loader:
         self.sealed = False
         self.where = None
         self.unresolved = []    # (owner, list to add to, fields, where)
+        self.words = Reader(self.fail, lambda: self.where)
 
     # Errors. Nothing else in this module may raise ContentError.
 
@@ -351,7 +366,10 @@ class _Loader:
                 self.fail("the line has a control character")
             if line[0] == " ":
                 self.fail("the line is indented")
-            self.read_line(line)
+            if name in WORD_FILES:
+                self.words.line(name, line)
+            else:
+                self.read_line(line)
 
     def read_line(self, line):
         name, _, rest = line.partition(":")
@@ -360,6 +378,7 @@ class _Loader:
             "trait": (self.line_trait, 3, 4),
             "root": (self.line_flag, 1, 1), "fixed": (self.line_flag, 1, 1),
             "chance": (self.line_flag, 1, 1), "stub": (self.line_flag, 1, 1),
+            "coined": (self.line_flag, 1, 1),
             "single": (self.line_flag, 1, 1), "minor": (self.line_flag, 1, 1),
             "may-be-odd": (self.line_flag, 1, 1),
             "usual": (self.line_usual, 1, 1),
@@ -629,6 +648,7 @@ class _Loader:
     # Paths and conditions, once every name is known
 
     def resolve(self):
+        self.content.words = self.words.end()
         for owner, clause, target, fields, where in self.unresolved:
             self.where = where
             target.append(self.condition(owner, clause, fields))
@@ -642,6 +662,7 @@ class _Loader:
                 self.check_trait(trait)
         self.check_loud()
         self.check_odd()
+        self.check_heads()
 
     def condition(self, owner, clause, fields):
         path = self.path(owner, clause, fields[0])
@@ -897,14 +918,17 @@ class _Loader:
 
     def check_trait(self, trait):
         self.where = trait.where
-        if trait.root + trait.fixed + trait.chance > 1:
-            self.fail("only one of 'root', 'fixed' and 'chance' is allowed")
+        if trait.root + trait.fixed + trait.chance + trait.coined > 1:
+            self.fail("only one of 'root', 'fixed', 'chance' and 'coined' is "
+                      "allowed")
         if trait.chance and not trait.stub:
             self.fail("'chance' is allowed only with 'stub'")
         self.check_seen(trait)
         if trait.fixed and trait.clauses:
             self.fail("'%s' is fixed, so it has no clauses" % trait.name)
         listed = (trait.kind, trait.name) in self.outside.listed
+        if trait.coined:
+            self.check_coined(trait, listed)
         if not trait.fixed:
             if trait.low != trait.high:
                 self.fail("only a fixed trait may vary in number")
@@ -915,7 +939,7 @@ class _Loader:
                           % trait.name)
         for option in trait.options:
             self.where = option.where
-            option.free = trait.root or trait.chance
+            option.free = trait.free
             if option.free and option.weight < 1:
                 self.fail("this option needs a weight of at least 1")
             if trait.type == "int" and option.low is None:
@@ -928,6 +952,41 @@ class _Loader:
                 paths.append(condition.other)
             self.check_group(paths)
         self.check_weights(trait)
+
+    def check_coined(self, trait, listed):
+        if not listed or trait.type not in ("sym", "text") or trait.repeats:
+            self.fail("no code makes up '%s'" % trait.name)
+        if self.content.words is None:
+            self.fail("'%s' is coined, and there is no words.txt" % trait.name)
+        given = [option.id for option in trait.options]
+        shifts = list(self.content.words.shifts)
+        if trait.type == "text" and given:
+            self.fail("'%s' is made from words, so it has no options"
+                      % trait.name)
+        for option in trait.options:
+            if option.id not in shifts:
+                self.fail("words.txt has no shift '%s'" % option.id,
+                          option.where)
+            if not option.text:
+                self.fail("the option '%s' has no text" % option.id,
+                          option.where)
+        for id_ in shifts:
+            if given and id_ not in given:
+                self.fail("'%s' lacks the shift '%s' of words.txt"
+                          % (trait.name, id_))
+
+    def check_heads(self):
+        """Whatever a city is named for, there is a word for it."""
+        content = self.content
+        named_for = content.trait("city", "named-for")
+        if named_for is None or content.words is None:
+            return
+        for option in named_for.options:
+            fact = content.trait("city", option.id)
+            for value in fact.options if fact else ():
+                if (option.id, value.id) not in content.words.heads:
+                    self.fail("words.txt has no 'head' for %s = %s"
+                              % (option.id, value.id), value.where)
 
     def check_seen(self, trait):
         """Nothing is made that a player could not notice.
@@ -968,8 +1027,8 @@ class _Loader:
         self.where = loud.where
         roots = [t for t in content.things["city"].traits
                  if t.root and not t.sealed]
-        if (loud.type != "sym" or not loud.repeats or loud.root or loud.chance
-                or loud.fixed or loud.when):
+        if (loud.type != "sym" or not loud.repeats or loud.free or loud.fixed
+                or loud.when):
             self.fail("'%s' must be a repeated 'sym', there in every city and "
                       "decided by its clauses" % LOUD)
         if not roots or loud.position != roots[-1].position + 1:
@@ -1004,7 +1063,8 @@ class _Loader:
         self.where = trait.where
         listed = (trait.kind, trait.name) in self.outside.listed
         if (trait.kind != "city" or trait.type != "sym" or trait.root
-                or trait.fixed or trait.chance or trait.repeats or listed
+                or trait.fixed or trait.chance or trait.coined
+                or trait.repeats or listed
                 or trait.sealed or trait is self.content.loud):
             self.fail("'%s' cannot be odd: that is for single 'sym' facts of "
                       "a city that follow from its roots" % trait.name)
@@ -1028,7 +1088,7 @@ class _Loader:
         weigh at least a quarter of the heaviest clause beside it.
         """
         positive = [c for c in owner.clauses if c.weight > 0 and not c.sure]
-        if isinstance(owner, Trait) and (owner.root or owner.chance):
+        if isinstance(owner, Trait) and owner.free:
             total = sum(o.weight for o in owner.options)
             for clause in positive:
                 self.where = clause.where

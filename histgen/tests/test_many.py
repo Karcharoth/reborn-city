@@ -1,17 +1,25 @@
 """Shares of the real content that 200 histories are too few to judge."""
 import unittest
+from collections import Counter
 
 from histgen.tests import helpers
-from histgen.tests.survey import CHAIN, descent_counts
+from histgen.tests.survey import CHAIN, descent_counts, ranges, side_by_side
 
 SEEDS = 1000
+PROCESSES = 4
+
+
+def _count(some):
+    return descent_counts(helpers.real_content(), SEEDS, range(*some),
+                          line_ups=False)
 
 
 class Shares(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.count = descent_counts(helpers.real_content(), SEEDS,
-                                   range(SEEDS), line_ups=False)
+        cls.count = Counter()
+        for part in side_by_side(_count, ranges(SEEDS, PROCESSES)):
+            cls.count.update(part)
 
     def test_the_chain_of_roots_that_favour_each_other(self):
         """Four or five of them meet in at most 7.5% of cities."""

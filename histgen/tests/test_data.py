@@ -18,6 +18,7 @@ from histgen.chronicle import chronicle, seen
 from histgen.content import Trait
 from histgen.generate import generate
 from histgen.model import is_number
+from histgen.names import goes_untold, is_about_names, state_of
 from histgen.tests import helpers, walk
 from histgen.tests.survey import (
     Survey, by_city, facts_of, line_up, one_heart, told)
@@ -29,6 +30,8 @@ DERIVED = ["settlers", "size", "loud", "heart", "old-heart", "turned-to",
            "streets", "insider", "shades", "steps", "court", "wares",
            "boats", "dole", "flock", "turns", "tomb-rule", "prize",
            "money"]
+# The same of a city's name and of its tongue, which test_names.py looks into.
+NAMING = ["named-for", "epithet", "speech", "stock"]
 ODD = ["heart", "old-heart", "burial", "guards", "streets", "insider",
        "shades", "money"]
 # The one question that is asked only about each heart.
@@ -61,7 +64,11 @@ MEMORIES = [
     "wintered-side-by-side", "came-for-dried-fish", "which-were-sweet",
     "asked-for-by-name", "grain-stays-at-home", "same-well",
     "kept-the-makers", "brought-some-with-him", "more-than-they-said",
-    "out-and-in-again"]
+    "out-and-in-again", "grandmothers-songs", "married-each-other",
+    "selling-onions", "laughed-at-numbers", "said-nearly-right",
+    "only-its-curses", "read-what-was-owed", "understood-the-insults",
+    "called-home", "still-going-to", "name-on-the-loot",
+    "under-the-stumps"]
 
 
 class RealContent(unittest.TestCase):
@@ -76,7 +83,7 @@ class RealContent(unittest.TestCase):
                        in by_city(history).items() if city}
                       for history in cls.histories]
         cls.derived = [t for t in cls.traits
-                       if not (t.root or t.chance or t.fixed)]
+                       if not (t.free or t.fixed)]
 
     def test_roots_come_first_in_the_design_order(self):
         roots = [t for t in self.traits if t.root]
@@ -86,7 +93,7 @@ class RealContent(unittest.TestCase):
 
     def test_derived_facts(self):
         names = [t.name for t in self.derived if not t.stub]
-        self.assertEqual(names, DERIVED)
+        self.assertEqual(names, DERIVED + NAMING)
         for trait in self.derived:
             for option in trait.options:
                 self.assertTrue(any(c.option == option.id and c.weight > 0
@@ -108,8 +115,8 @@ class RealContent(unittest.TestCase):
 
     def test_placeholders_are_marked(self):
         marked = {t.name for t in self.traits if t.stub}
-        self.assertEqual(marked, {"name", "late", "founded", "domain",
-                                  "stood", "kind", "fell"})
+        self.assertEqual(marked, {"late", "founded", "domain", "stood",
+                                  "kind", "fell"})
 
     def test_every_root_matters_to_others(self):
         for name in ROOTS:
@@ -122,8 +129,8 @@ class RealContent(unittest.TestCase):
 
     def test_every_option_has_a_sentence(self):
         for trait in self.traits:
-            if trait.name in ("name", "late"):
-                continue    # these are told in the heading
+            if trait.name == "late":
+                continue    # this is told in the heading
             for option in trait.options:
                 if trait is not self.content.loud:
                     self.assertTrue(option.text,
@@ -199,10 +206,16 @@ class RealContent(unittest.TestCase):
         """Something can happen in every combination, mostly more than one
         thing, and no reason is always true."""
         for trait in self.derived:
+            if trait.name == "stock":
+                continue    # it reads on through a reference: test_names.py
             found = self.tally(trait)
             self.assertEqual(found.none, 0, (trait.name, found.example))
             self.assertGreater(found.combinations, 1, trait.name)
-            self.assertLess(5 * found.single, found.combinations, trait.name)
+            if trait.name != "speech":
+                # Newcomers always bring a tongue of their own, and those who
+                # came back always speak the old one: that is meant.
+                self.assertLess(5 * found.single, found.combinations,
+                                trait.name)
             self.assertEqual(found.always, set(), trait.name)
 
     def test_walk_with_every_objection_loud(self):
@@ -210,7 +223,8 @@ class RealContent(unittest.TestCase):
         and nothing that speaks for one does."""
         walked = []
         for trait in self.derived:
-            if all(c.weight > 0 for c in trait.clauses):
+            if (all(c.weight > 0 for c in trait.clauses)
+                    or trait.name == "stock"):
                 continue    # that is the walk above
             walked.append(trait.name)
             found = self.tally(walk.made_loud(self.content, trait))
@@ -228,7 +242,8 @@ class RealContent(unittest.TestCase):
         """The rest are main facts, and need three ways to be noticed."""
         self.assertEqual([t.name for t in self.traits if t.minor],
                          ["loud", "turned-to", "archive"]
-                         + list(PRIVATE.values()))
+                         + list(PRIVATE.values())
+                         + ["epithet", "law", "law2"])
 
     def test_the_survey_makes_what_the_generator_makes(self):
         for seed in (0, 57, 199):
@@ -239,7 +254,7 @@ class RealContent(unittest.TestCase):
         survey = self.survey
         self.assertEqual(survey.cities, 3000)
         for trait in self.traits:
-            if trait.fixed or trait.chance:
+            if trait.fixed or trait.chance or trait.coined:
                 continue
             for option in trait.options:
                 share = survey.percent(trait.name, option.id)
@@ -284,7 +299,8 @@ class RealContent(unittest.TestCase):
         """The survey counts those that the chronicle tells."""
         for history in self.histories[:20]:
             text = " ".join(chronicle(history, self.content).split())
-            count = Counter(told(history.records))
+            count = Counter(told(history.records, state_of(
+                history, self.content)))
             for id_ in list(self.content.clauses) + list(
                     self.content.oddities):
                 self.assertEqual(text.count(self.text(id_)), count[id_], id_)
@@ -418,16 +434,23 @@ class RealContent(unittest.TestCase):
         self.assertLessEqual(repeats, 200)
 
     def test_what_can_be_seen_gives_no_reason(self):
-        """Nor a name, a date, what is loud or any placeholder but the fall."""
+        """Nor a name, a tongue, a date, what is loud or any placeholder but
+        the fall."""
         reasons = [c.text for _, c in list(self.content.clauses.values())
                    + list(self.content.oddities.values())]
         reasons += [u.text for t in self.content.odd for u in t.usual]
-        hidden = [o.id for o in self.content.trait("city", "name").options]
-        hidden += [o.text for kind, name in (("city", "stood"), (
-            "god", "domain")) for o in self.content.trait(kind, name).options]
+        hidden = [o.text for kind, name in (
+            ("city", "stood"), ("god", "domain"), ("tongue", "speech"),
+            ("tongue", "stock"), ("tongue", "law"), ("city", "named-for"),
+            ("city", "epithet"))
+            for o in self.content.trait(kind, name).options]
+        hidden += [line for t in self.traits if t.name in NAMING + [
+            "law", "law2", "name"] for _, line in t.seen]
         for history in self.histories:
             text = " ".join(seen(history, self.content).split())
-            for sentence in reasons + hidden:
+            names = [r.value for r in history.records if r.trait == "name"]
+            self.assertEqual(len(names), 15)
+            for sentence in reasons + hidden + names:
                 self.assertNotIn(sentence, text)
 
     # A word for each kind of heart that a line has to use to name the place.
@@ -510,8 +533,9 @@ class RealContent(unittest.TestCase):
         self.assertEqual(set(found), set(lines.values()))
 
     def test_200_histories_check_and_tell_their_reasons(self):
-        placeholders = {t.name for t in self.traits if t.stub or t.root}
+        placeholders = {t.name for t in self.traits if t.stub or t.free}
         for seed, history in enumerate(self.histories):
+            state = state_of(history, self.content)
             report = check(history, [], self.content)
             self.assertEqual(report.open + report.warnings, [], seed)
             text = chronicle(history, self.content)
@@ -534,7 +558,9 @@ class RealContent(unittest.TestCase):
                 if (record.trait not in placeholders
                         and record.how != "anomaly"):
                     self.assertEqual(record.how, "derived", record.key)
-                    if record.value != "none":
+                    if (record.trait != "loud" or record.value != "none") and (
+                            not is_about_names(record)
+                            or not goes_untold(state, record)):
                         self.assertIn(self.text(record.why[0]), told)
             self.assertEqual(stood, 15)
 

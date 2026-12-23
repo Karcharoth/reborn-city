@@ -18,8 +18,9 @@ open, this one takes the city that the most lines about what is the same
 underfoot fit, which should be right in at least 70% of cases, or the city
 with the most facts in common.
 
-Last comes how often each reason is told in one history: none should average
-over 2.5, or come over 6 times in more than 1% of histories.
+Next comes how often each reason is told in one history: none should average
+over 2.5, or come over 6 times in more than 1% of histories. Last come the
+names: marks.py says what they are judged by.
 
 To print only the figures from descent on:
 
@@ -48,14 +49,14 @@ from collections import Counter
 from math import log
 
 from histgen import content as content_module
-from histgen import rawfile
+from histgen import names, rawfile
 from histgen.check import check
 from histgen.generate import SOURCES, Walk, generate
-from histgen.choose import (Streams, choose, choose_oddity, chosen_record,
-                            odd_record)
+from histgen.choose import (State, Streams, choose, choose_oddity,
+                            chosen_record, odd_record)
 from histgen.content import LOUD, QUIET
 from histgen.model import CODE, MAX_CITIES, History, split_reason
-from histgen.tests import helpers
+from histgen.tests import helpers, marks
 
 
 class Survey:
@@ -147,12 +148,14 @@ class Survey:
             record = chosen_record(asking, trait, draw, value, row)
             self.clauses.update(r.split(" ")[0] for r in record.why)
             name = trait.name
-            self.values.setdefault(name, Counter())[row.option.id] += 1
+            if trait.type != "text":
+                self.values.setdefault(name, Counter())[row.option.id] += 1
             if trait is self.content.loud:
                 if value != QUIET:
                     loud[asking.city].append(value)
                 return record
-            if not (trait.root or trait.chance):
+            # What a tongue or a name comes to follows from who settled.
+            if not (trait.free or names.is_about_names(record)):
                 self.draws[name] += 1
                 live = sum(1 for r in draw.rows if r.weight > 0)
                 self.single[name] += live == 1
@@ -173,7 +176,7 @@ class Survey:
             derived.setdefault(record.city, {})[record.trait] = record.value
             return record
 
-        walk = Walk(self.content, SOURCES, decide, decide_odd)
+        walk = Walk(self.content, SOURCES, seed, decide, decide_odd)
         walk.run(range(1, MAX_CITIES + 1))
         if self.keep:
             self.kept.append(History(
@@ -182,12 +185,12 @@ class Survey:
         self.cities += MAX_CITIES
         self.histories += 1
         before = None
-        for names in loud.values():
-            names.sort()
-            self.loud.update(names)
-            self.pairs[" ".join(names)] += 1
-            self.same_loud += names == before
-            before = names
+        for pair in loud.values():
+            pair.sort()
+            self.loud.update(pair)
+            self.pairs[" ".join(pair)] += 1
+            self.same_loud += pair == before
+            before = pair
         return derived
 
     @staticmethod
@@ -288,7 +291,11 @@ def _side_by_side(one, other):
 # Facts that are about the city before by definition.
 OF_DESCENT = ("settlers", "size", "old-heart", "turned-to", "lesson")
 # What is worked out, or stands in for something better, or names other facts.
-NOT_COUNTED = ("name", "late", "founded", "stood", "fell", "domain", LOUD)
+# The tongue and the name follow from who settled, so they would make cities
+# seem to grow out of one another without being any better.
+NOT_COUNTED = ("late", "founded", "stood", "fell", "domain", LOUD,
+               "speech", "stock", "country", "kin", "law", "law2"
+               ) + names.OF_THE_NAME
 # Roots that all favour one another.
 CHAIN = {"water": "canal", "ruler": "temple", "openness": "closed",
          "death": "feared", "writing": "clay"}
@@ -314,6 +321,19 @@ def _counted(facts):
     return {k: v for k, v in facts.items() if k not in NOT_COUNTED}
 
 
+class _Nameless(Walk):
+    """A walk that makes no tongue and no names, since those rest on every
+    city before and not only on the last."""
+
+    def block(self, thing, parent, city, traits):
+        if thing.name != names.TONGUE:
+            super().block(thing, parent, city, traits)
+
+    def trait(self, trait, own, city, bound):
+        if trait.kind != "city" or trait.name not in names.OF_THE_NAME:
+            super().trait(trait, own, city, bound)
+
+
 def _odds_over(content, below, records):
     """What the chance of each choice of a city would have been, had it been
     built over another one: trait -> chance.
@@ -336,7 +356,7 @@ def _odds_over(content, below, records):
         record = replay.get(own + "/" + trait.name)
         return record if record and record.how == "anomaly" else None
 
-    walk = Walk(content, SOURCES, decide, decide_odd)
+    walk = _Nameless(content, SOURCES, 0, decide, decide_odd)
     walk.city(0)
     for record in below:
         walk.state.add(record)
@@ -347,8 +367,7 @@ def _odds_over(content, below, records):
                 walk.state.settled.add((record.key, name))
     walk.city(city)
     own = "city/%d/" % city
-    return [chance for key, chance in chances.items()
-            if key not in (own + "name", own + "late")]
+    return [chance for key, chance in chances.items() if key != own + "late"]
 
 
 def _with_the_same_fall(cities, i, city):
@@ -484,10 +503,15 @@ class _Histories:
         return self.made[seed]
 
 
-def told(records):
-    """The reasons that the chronicle tells among these records, in order."""
+def told(records, state=None):
+    """The reasons that the chronicle tells among these records, in order.
+    Without a State of the history, those for its tongues and names are left
+    out."""
     ids = []
     for r in records:
+        if names.is_about_names(r) and (
+                state is None or names.goes_untold(state, r)):
+            continue
         if r.how == "anomaly":
             ids += [r.against[0], r.why[0]]
         elif r.how == "derived" and not (r.trait == LOUD
@@ -515,12 +539,15 @@ def descent_counts(content, seeds, some, line_ups=True):
     for seed in some:
         cities = whole[seed]
         values = [facts_of(cities[n]) for n in range(1, MAX_CITIES + 1)]
-        _count_history(count, cities, values)
+        state = State(content, seed)
+        for record in (r for records in cities.values() for r in records):
+            state.add(record)
+        _count_history(count, cities, values, state)
     count.update(plain_line_up(content, whole, some))
     return count
 
 
-def _count_history(count, cities, values):
+def _count_history(count, cities, values, state):
     pairs = list(zip(values, values[1:]))
     count["histories"] += 1
     count["pairs"] += len(pairs)
@@ -577,8 +604,7 @@ def _count_history(count, cities, values):
     odd = [split_reason(r.why[0])[0] for records in cities.values()
            for r in records if r.how == "anomaly"]
     count["repeats"] += len(odd) - len(set(odd))
-    for id_, times in Counter(told(
-            r for records in cities.values() for r in records)).items():
+    for id_, times in Counter(told(state.records, state)).items():
         count["told " + id_] += times
         count["often " + id_] += times > OFTEN
         count["times %s %d" % (id_, times)] += 1
@@ -672,6 +698,17 @@ def _descent(content, count):
                 most[id_])
 
 
+def name_counts(content, seeds, some):
+    """Counter of all that is counted about names; empty without tongues."""
+    if content.trait("city", "named-for") is None:
+        return Counter()
+    count = marks.counts(content, seeds, some)
+    for seed in some:
+        count.update(marks.fact_counts(names.state_of(
+            generate(seed, content), content), MAX_CITIES))
+    return count
+
+
 # Parts of a survey
 
 
@@ -690,6 +727,7 @@ def _count(job):
             part["columns"].append(Survey(
                 content_, range(low, high), before=before).counts())
     part["descent"] = dict(descent_counts(content, seeds, range(low, high)))
+    part["names"] = dict(name_counts(content, seeds, range(low, high)))
     return part
 
 
@@ -729,9 +767,10 @@ def merge(parts):
     if at != parts[0]["seeds"]:
         raise ValueError("seed %d is missing" % at)
     whole = dict(parts[0], range=[0, at])
-    whole["descent"] = Counter()
-    for part in parts:
-        whole["descent"].update(part["descent"])
+    for name in ("descent", "names"):
+        whole[name] = Counter()
+        for part in parts:
+            whole[name].update(part[name])
     return whole, parts
 
 
@@ -751,6 +790,9 @@ def figures(content, parts):
         yield from _side_by_side(*columns)
     for name, figure in _descent(content, whole["descent"]):
         yield "%-24s %s" % (name, figure)
+    if whole["names"]:
+        for name, figure in marks.figures(whole["names"]):
+            yield "%-28s %s" % (name, figure)
 
 
 def main(arguments=None):

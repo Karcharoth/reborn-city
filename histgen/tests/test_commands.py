@@ -97,7 +97,7 @@ class Commands(unittest.TestCase):
         self.folder.write("h.json", text.replace('"won":', '"won":1', 1))
         code, out, _ = self.run_main("check", self.file)
         self.assertEqual(code, 1)
-        self.assertTrue(out.startswith("city/1/name: "), out)
+        self.assertTrue(out.startswith("city/1/late: "), out)
 
     def test_set(self):
         good = ["--set", "city/1/water=marsh", "--set", "city/1/stood=120"]

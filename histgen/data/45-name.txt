@@ -1,0 +1,107 @@
+# What the city was called, and why.
+
+# What those who built here called the old city, if they knew it: its name as
+# their tongue says it, or that with their word for 'old' or 'new'.
+trait:old-name:city:text
+fixed:yes
+
+trait:named-for:city:sym
+seen:look:The sign for a quay, a well or a tower stands in the name on every brick.
+seen:look:The name in the layer below can still be heard in this one, or it can't.
+seen:play:Reading the name tells what lies in the middle of the city before the streets do.
+option:kept:0
+text:It kept the old city's name, as they now said it.
+option:heart:0
+text:It was named for what it was laid out round.
+option:water:0
+text:It was named for its water.
+option:livelihood:0
+text:It was named for what fed it.
+clause:called-home:kept:20
+if:settlers:=:returned
+if:old-name:present
+text:They had gone on saying that they came from there, even the children who had never seen it.
+clause:still-going-to:kept:17
+if:settlers:=:neighbours
+if:old-name:present
+text:The road had gone there all their lives, and nobody renames where a road goes.
+clause:name-on-the-loot:kept:6
+if:settlers:=:conquerors
+if:old-name:present
+text:It was a prouder thing to rule a place that people had heard of.
+clause:meet-me-at:heart:8
+if:size:!=:village
+if:size:!=:town
+text:Strangers asked for it by the one thing that could be seen or smelled from the road.
+clause:worth-the-walk:heart:8
+if:size:=:town
+text:It had one thing worth walking to, and people said that they were off to that.
+clause:dug-some-of-it:water:5
+if:water:=:canal
+text:Every family there had dug some of it, and wanted that to be known.
+clause:where-to-drink:water:5
+if:water:!=:river
+if:water:!=:canal
+text:Drovers name a place for what their beasts will find to drink there.
+clause:many-on-the-river:water:5
+if:water:=:river
+text:Boatmen had named the bend before anybody built on it.
+clause:flocks-on-the-road:livelihood:5
+if:livelihood:=:herds
+text:Travellers met its flocks on the road a day before they saw a single roof.
+clause:sacks-marked:livelihood:5
+if:livelihood:!=:trade
+if:livelihood:!=:herds
+text:What came out of its gate was known in towns that had never seen the gate.
+
+trait:epithet:city:sym
+minor:yes
+when:named-for:!=:kept
+seen:look:A second sign stands beside the first in the name on the bricks.
+seen:play:The name warns whether to expect a shut gate, a full purse or a strong wall.
+option:none:0
+text:The name had one word in it and no more.
+option:great:0
+text:The name called it great.
+option:silver:0
+text:The name called it silver.
+option:shut:0
+text:The name called it shut.
+option:strong:0
+text:The name called it strong.
+option:old:0
+text:The name called it old.
+option:new:0
+text:The name called it new.
+clause:only-one-such:none:6
+if:size:=:town
+text:There was no other such place within a day's walk, so nobody needed a second word for it.
+clause:short-to-shout:none:6
+if:size:!=:great
+if:size:!=:town
+text:A name has to be shouted from a boat or across a flock, and one word carries further.
+clause:beside-the-lesser:great:8
+if:size:=:great
+text:There were others of the kind in the villages, and people had to say which one they meant.
+clause:paid-by-weight:silver:7
+if:wealth:=:rich
+text:Carriers told each other what they had been paid there, and the telling stuck to the place.
+clause:camped-outside:shut:7
+if:openness:=:closed
+text:Everyone who had slept in the ditch before its gate called it the same thing.
+clause:broken-spears:strong:6
+if:arms:=:strong
+text:Mothers in other cities used it to frighten sons who wanted to be soldiers.
+clause:under-the-stumps:old:6
+if:settlers:=:returned
+text:They wanted it remembered whose stumps their walls stood on.
+clause:nothing-of-theirs:new:4
+if:settlers:=:newcomers
+text:They had carried their own door-posts a long way, and saw nothing old in the place that was theirs.
+
+# Made by code from the words that the two facts above call for.
+trait:name:city:text
+coined:yes
+seen:look:Cut over the gate and stamped on every brick.
+seen:look:Sworn by, cursed and sung in whatever is written there.
+seen:play:A name read here can be known again on loot and letters many layers away.

@@ -1,0 +1,229 @@
+# What was spoken in the city, and where that tongue came from. The sounds and
+# words themselves are in words.txt.
+
+thing:tongue:city
+fixed:yes
+single:yes
+
+trait:speech:tongue:sym
+when:prev:present
+seen:look:Whether the names on the bricks sound like the names in the layer above.
+seen:look:Which words of the last layer's inscriptions can be read here too.
+seen:play:Whether what was learned of one city's words is worth anything in the next.
+option:same:0
+text:They spoke as the old city had spoken.
+option:cousin:0
+text:They spoke a cousin of the old city's tongue.
+option:country:0
+text:They spoke the tongue of the villages round about, which the old city had never made its own.
+option:foreign:0
+text:They brought a tongue of their own.
+# Of two reasons that are told apart by one fact, and weigh the same, one always
+# holds: so neither has to be told over and over in a history.
+clause:grandmothers-songs:same:12
+if:settlers:=:returned
+if:size:!=:town
+text:The grandmothers had minded every child while the mound lay empty, and they knew only the old songs.
+clause:married-each-other:same:12
+if:settlers:=:returned
+if:size:=:town
+text:They had married each other all the years they were away, and quarrelled in the same words.
+clause:selling-onions:same:6
+if:settlers:=:neighbours
+if:prev>size:=:great
+text:Nobody could sell an onion in so large a place without its speech, so whole villages had grown up with it.
+clause:laughed-at-numbers:cousin:8
+if:settlers:=:neighbours
+if:prev>openness:!=:wary
+text:At market each side had laughed at how the other said its numbers, and each had understood the price.
+clause:said-nearly-right:cousin:8
+if:settlers:=:neighbours
+if:prev>openness:=:wary
+text:To tell its own people from others the old city had them say one word, and the neighbours said it nearly right.
+clause:only-its-curses:country:14
+if:settlers:=:neighbours
+if:prev>tongue/speech:=:foreign
+text:The villages had picked up nothing of the old city's talk but its curses, and at home they spoke as ever.
+clause:nobody-to-teach-them:foreign:12
+if:settlers:=:newcomers
+if:prev>fall/kind:!=:famine
+text:They found nobody on the mound who could have taught them another word for bread.
+clause:named-the-thistles:foreign:12
+if:settlers:=:newcomers
+if:prev>fall/kind:=:famine
+text:Thistles stood all over the mound, and nobody was left there to say what they had been called.
+clause:orders-and-rations:foreign:10
+if:settlers:=:conquerors
+text:The captains gave orders in the language of their own hearths, and whoever wanted rations learned it.
+clause:read-what-was-owed:same:5
+if:settlers:=:conquerors
+if:prev>writing:=:clay
+text:Only the old city's clerks could read what was owed, and the new lords' sons were taught their signs by them.
+clause:understood-the-insults:cousin:4
+if:settlers:=:conquerors
+if:prev>openness:!=:closed
+text:Their quarrel with the old city had begun with insults, and each side had understood every word.
+
+trait:stock:tongue:sym
+seen:look:The run of the names: hard and short, soft and rounded, or half a whisper.
+seen:look:How many signs two inscriptions share, though they lie many layers apart.
+seen:play:Words learned far above can be read again here, where the same people came back.
+option:river:0
+text:It was a tongue of the river lands.
+option:hills:0
+text:It was a tongue of the hills.
+option:grass:0
+text:It was a tongue of the grasslands.
+option:coast:0
+text:It was a tongue of the coast.
+option:sands:0
+text:It was a tongue of the dry country.
+option:marsh:0
+text:It was a tongue of the reed country.
+clause:same-mouths:@prev>tongue/stock:sure
+if:speech:=:same
+text:A tongue does not change its kin when one city falls and the next is built.
+clause:one-tongue-once:@prev>tongue/stock:sure
+if:speech:=:cousin
+text:Both had been one tongue once, before a river or a ridge came between the villages that spoke it.
+clause:country-tongue:@prev>tongue/country>stock:sure
+if:speech:=:country
+text:Whoever held the mound, the same families had gone on ploughing round it and naming their children.
+clause:heard-it-before:@prev>tongue/stock:-60
+if:speech:=:foreign
+text:Had it been kin to the old city's tongue, somebody would have caught a word of it.
+clause:strange-to-villages:@prev>tongue/country>stock:-60
+if:speech:=:foreign
+text:Not one shepherd round about could follow their talk, though the old city's had been strange to them too.
+clause:bank-and-furrow:river:6
+if:livelihood:=:barley
+text:Their words for a furrow and a dyke were old, and nobody has either away from a great river.
+clause:terrace-words:hills:4
+if:livelihood:=:barley
+text:They had one word for a field and a step, as people do whose barley grew on terraces.
+clause:counted-by-nose:grass:6
+if:livelihood:=:herds
+text:They counted beasts by the nose and distance by the day's grazing, as is done where there are no walls.
+clause:nine-words-for-thirst:sands:4
+if:livelihood:=:herds
+text:They had nine words for thirst, and a flock teaches those only between far-off wells.
+clause:swore-by-tides:coast:6
+if:livelihood:=:fishing
+text:They reckoned by tides and swore by them, though the nearest tide was many days away.
+clause:one-word-for-boat:marsh:5
+if:livelihood:=:fishing
+text:They had one word for a boat, a bed and a bundle, since all three were tied from the same stalks.
+clause:harbour-talk:coast:5
+if:livelihood:=:trade
+text:They had learned to bargain on a beach, and their words for a price were sailors' words.
+clause:caravan-talk:sands:5
+if:livelihood:=:trade
+text:Their word for a debt was the word for a full waterskin, and nobody lends one of those beside a river.
+clause:mud-and-seed:marsh:3
+if:livelihood:=:barley
+text:They sowed from boats into wet mud, and had no word for a plough.
+clause:winter-and-summer:hills:3
+if:livelihood:=:herds
+text:Up and down were their words for summer and winter, since the flocks had always climbed.
+clause:upstream-word:river:3
+if:livelihood:=:fishing
+text:They had one word for north and upstream, as families do who have lived along a single great water.
+clause:days-behind-the-flock:grass:3
+if:livelihood:=:trade
+text:They gave every distance in days behind the flock, and had to borrow a word for a wall.
+clause:shouted-across:hills:5
+if:arms:=:strong
+text:Their orders were short and hard, made for shouting from one ridge to the next.
+clause:shaking-ground:marsh:4
+if:water:=:marsh
+text:They had a word for ground that shakes underfoot, and chose to live on it again.
+
+# The tongue of the villages round about, where it is not the city's own.
+trait:country:tongue:ref:tongue
+fixed:yes
+
+# Its nearest kin among the tongues spoken here before, if it has any.
+trait:kin:tongue:ref:tongue
+fixed:yes
+
+# What changed in it. The options are the changes that words.txt has. Code offers
+# those that are possible.
+trait:law:tongue:sym
+coined:yes
+minor:yes
+when:kin:present
+seen:look:The same sound has turned into the same other sound in every old name.
+seen:play:Whoever has worked out the change knows more of the older words on sight.
+option:final-vowels-fall:1
+text:Vowels at the end of a word fell away.
+option:k-to-kh:1
+text:k became kh.
+option:kh-to-h:1
+text:kh became h.
+option:h-falls:1
+text:h was no longer sounded.
+option:p-to-f:1
+text:p became f.
+option:p-to-b:1
+text:p between vowels became b.
+option:t-to-d:1
+text:t between vowels became d.
+option:k-to-g:1
+text:k between vowels became g.
+option:b-to-v:1
+text:b between vowels became v.
+option:d-to-z:1
+text:d between vowels became z.
+option:g-to-y:1
+text:g between vowels became y.
+option:t-to-th:1
+text:t became th.
+option:th-to-s:1
+text:th became s.
+option:s-to-h:1
+text:s at the start of a word became h.
+option:s-to-sh:1
+text:s became sh.
+option:sh-to-s:1
+text:sh became s.
+option:z-to-s:1
+text:z became s.
+option:l-to-r:1
+text:l between vowels became r.
+option:r-to-l:1
+text:r at the end of a word became l.
+option:w-to-v:1
+text:w became v.
+option:y-to-z:1
+text:y at the start of a word became z.
+option:m-to-n:1
+text:m at the end of a word became n.
+option:m-to-w:1
+text:m between vowels became w.
+option:n-falls-at-end:1
+text:n at the end of a word fell away.
+option:a-to-o:1
+text:a became o.
+option:a-to-e:1
+text:a became e.
+option:o-to-u:1
+text:o became u.
+option:u-to-o:1
+text:u became o.
+option:e-to-i:1
+text:e became i.
+option:i-to-e:1
+text:i became e.
+option:u-to-i:1
+text:u became i.
+option:v-to-f:1
+text:v became f.
+
+# A second change, where the two peoples had lived apart.
+trait:law2:tongue:sym
+coined:yes
+minor:yes
+when:kin:present
+when:speech:!=:same
+seen:look:A second sound has turned, always into the same other one.
+seen:play:Whoever has worked out both changes knows more of the older words on sight.

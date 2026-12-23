@@ -1,6 +1,7 @@
 """Explains a fact: what led to it, and what led to that."""
 import textwrap
 
+from histgen import names
 from histgen.check import draw_for
 from histgen.choose import anomaly_key
 from histgen.model import HistoryError, split_reason
@@ -18,7 +19,8 @@ class _Why:
     def __init__(self, history, content, depth):
         self.content = content
         self.depth = depth
-        self.by_key = {r.key: r for r in history.records}
+        self.state = names.state_of(history, content)
+        self.by_key = self.state.by_key
         self.by_hand = {entry.partition("=")[0] for entry in history.set}
         self.lines = []
         self.shown = {}     # key -> whether its reasons were shown too
@@ -65,6 +67,39 @@ class _Why:
             self.reasons(record, record.against, level)
             self.lines.append(indent + "  But:")
         self.reasons(record, record.why, level)
+        if (record.key == "city/%d/name" % record.city
+                and names.has_tongue(self.state, record.city)):
+            self.made_of(record, level)
+
+    def made_of(self, record, level):
+        """What went into the name of a city. The words themselves are for
+        'names' to list, for every city alike."""
+        state, own = self.state, "city/%d/" % record.city
+        pad = " " * (4 * level + 2)
+        if state.value(own + "named-for") == names.KEPT:
+            self.explain(own + "named-for", level + 1)
+            found = names.explained(state, record.city)
+            if found is None:
+                return
+            self.lines.append(pad + "It is the old city's name, as its new "
+                              "people said it.")
+            self.explain("city/%d/name" % (record.city - 1), level + 1)
+            of_law = self.content.trait(names.TONGUE, "law")
+            for law in ("law", "law2"):
+                key = own + "tongue/" + law
+                if key in self.by_key:
+                    self.lines.append(pad + of_law.option_for(
+                        self.by_key[key].value).text)
+                    self.explain(key, level + 1)
+            for sentence in names.of_carrying(found):
+                self.lines += _wrap(sentence, 4 * level + 2)
+            return
+        self.lines.append('%sIt meant "%s".' % (
+            pad, names.meaning(state, record.city)))
+        for fact in ("named-for", "epithet"):
+            self.explain(own + fact, level + 1)
+        for sentence in names.of_making(state, record.city):
+            self.lines += _wrap(sentence, 4 * level + 2)
 
     def reasons(self, record, reasons, level):
         content = self.content
@@ -92,6 +127,9 @@ def _odds(draw, key):
         return ["", "It was not a choice, so there are no odds."]
     if isinstance(draw, list):
         return _odd_odds(draw, key)
+    if draw.other:
+        # What it might have been is made of words, which 'names' lists.
+        return ["", "The odds, out of %d." % draw.total()]
     return ["", "The odds, out of %d:" % draw.total()] + _rows(draw)
 
 

@@ -1,12 +1,13 @@
-"""The command line: python3 -m histgen gen|check|chronicle|why ...
+"""The command line: python3 -m histgen gen|check|chronicle|why|names ...
 
 Exit codes: 0 good, 1 faults were found, 2 bad usage or an unreadable file.
 """
 import argparse
 import os
 import sys
+import textwrap
 
-from histgen import rawfile
+from histgen import names, rawfile
 from histgen.check import check, require_sound
 from histgen.chronicle import chronicle, seen
 from histgen.content import ContentError, load
@@ -69,6 +70,11 @@ def _parser():
                      help="how many steps back to follow the causes")
     sub.add_argument("--odds", action="store_true",
                      help="show every option and what spoke for or against it")
+    sub = command("names", "list the names and some words of each city")
+    sub.add_argument("file")
+    sub.add_argument("--blind", action="store_true",
+                     help="print only names: a line for each city, its own "
+                     "first")
     return parser
 
 
@@ -116,6 +122,18 @@ def _check(args, content):
     return 1 if report.open or report.sealed else 0
 
 
+def _names(history, content, blind):
+    if content.words is None or content.trait("city", "named-for") is None:
+        raise HistoryError("these content files have no tongues")
+    if blind:
+        return "".join(", ".join(some) + "\n"
+                       for some in names.bare(history, content))
+    return "\n".join("".join(
+        textwrap.fill(line, 78, subsequent_indent="  ",
+                      break_on_hyphens=False) + "\n" for line in lines)
+        for lines in names.listing(history, content))
+
+
 def main(argv=None):
     args = _parser().parse_args(argv)
     try:
@@ -129,6 +147,8 @@ def main(argv=None):
         require_sound(history, content)
         if args.command == "chronicle":
             text = (seen if args.seen else chronicle)(history, content)
+        elif args.command == "names":
+            text = _names(history, content, args.blind)
         else:
             text = why(history, content, args.key, args.depth, args.odds)
         sys.stdout.write(text)

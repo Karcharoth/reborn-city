@@ -20,6 +20,7 @@ from histgen.model import (HIDDEN, HOW, MANY_IN_ONE_CITY, MAX_CITIES, MAX_KEY,
                            MAX_REASON_KEYS, MAX_RECORDS, MAX_VALUE, MAX_WEIGHT,
                            MAX_WHY, WHAT, History, HistoryError, has_control,
                            is_hidden, is_number, size, split_reason)
+from histgen.words import well_formed
 
 
 @dataclass
@@ -34,7 +35,7 @@ def _bare(key):
     return key[len(HIDDEN):] if key.startswith(HIDDEN) else key
 
 
-def _value_faults(trait, value, earlier, hidden=False):
+def _value_faults(content, trait, value, earlier, hidden=False):
     """What is wrong with a value for this trait."""
     if value == "":
         return ["a fact needs a value"]
@@ -47,6 +48,11 @@ def _value_faults(trait, value, earlier, hidden=False):
         return []
     if trait.type == "int" and not (is_number(value) and len(value) < 12):
         return ["its value is not a number"]
+    if trait.coined and trait.type == "text" and not well_formed(value):
+        return ["its value is not a name"]
+    if trait.coined and trait.type == "sym" and (
+            value not in content.words.shifts):
+        return ["its value is not a change of sound"]
     if trait.options and trait.option_for(value) is None:
         return ["its value is not one of the options"]
     return []
@@ -130,7 +136,8 @@ def record_faults(record, content, earlier, cities=MAX_CITIES):
             faults.append("a thing has no value")
         value = "yes"
     else:
-        faults += _value_faults(trait, record.value, earlier, hidden)
+        faults += _value_faults(content, trait, record.value, earlier,
+                                hidden)
         value = record.value
         if trait.repeats and not 1 <= place.number <= trait.high:
             faults.append("its number is too high")
@@ -138,11 +145,12 @@ def record_faults(record, content, earlier, cities=MAX_CITIES):
         return faults
 
     # For sealed records 'how' is not compared with the content files.
-    free = trait is not None and (trait.root or trait.chance)
+    free = trait is not None and trait.free
     if not hidden and (record.how == "fixed") != owner.fixed:
         faults.append("'how' does not suit this trait")
     if record.how == "roll" and not free:
-        faults.append("only a root or a placeholder may be a roll")
+        faults.append("only a root, a placeholder or what code makes up "
+                      "may be a roll")
     odd = record.how == "anomaly"
     if odd and (trait is None or trait.root or trait.fixed):
         faults.append("this cannot be an anomaly")
@@ -162,7 +170,7 @@ def record_faults(record, content, earlier, cities=MAX_CITIES):
     faults += _reason_faults(content, "why", record.why, owner, value,
                              earlier, odd)
     if odd:
-        wrong = _value_faults(trait, record.expected, earlier)
+        wrong = _value_faults(content, trait, record.expected, earlier)
         faults += ["'expected': " + message for message in wrong]
         if not wrong:
             faults += _reason_faults(content, "against", record.against,
@@ -195,7 +203,8 @@ def _replay(history, content, sources, decide, decide_odd):
         return record
 
     by_hand = [entry.partition("=")[0] for entry in history.set]
-    walk = Walk(content, sources or SOURCES, look_up, look_up_odd, by_hand)
+    walk = Walk(content, sources or SOURCES, history.seed, look_up,
+                look_up_odd, by_hand)
     try:
         walk.run(range(1, history.cities + 1))
     except HistoryError as error:
@@ -275,7 +284,7 @@ def _compare_odd(report, odds, record):
 
 
 def _decision_faults(history, content, sources, report):
-    visited = State(content)
+    visited = State(content, history.seed)
     chosen = {}     # what each choice came to: a value, or "yes" or "no"
 
     def decide(asking, trait, draw, fixed, record):

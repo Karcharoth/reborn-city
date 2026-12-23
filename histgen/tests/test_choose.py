@@ -6,6 +6,8 @@ from histgen import content as content_module
 from histgen.choose import Draw, Row, Streams, choose
 from histgen.generate import SOURCES, Sources, generate
 from histgen.model import HistoryError
+from histgen.names import is_about_names
+from histgen.rawfile import write_record
 from histgen.tests import helpers
 from histgen.tests.test_content import BASE
 
@@ -377,17 +379,23 @@ class StreamsAndForcing(unittest.TestCase):
             streams.open("city/1/water")
 
     def test_forcing_replaces_only_the_draw(self):
+        """Apart from tongues and names: the words are another seed's."""
+        def others(history):
+            return [write_record(r) for r in history.records
+                    if not is_about_names(r)]
+
         for seed in range(20):
             free = generate(seed, self.content)
             chosen = {r.key: r.value for r in free.records
-                      if r.how != "fixed"}
+                      if r.how != "fixed" and not is_about_names(r)}
             odd = [r for r in free.records if r.how == "anomaly"]
             self.assertEqual(len(odd), 15)
             for r in odd:
                 del chosen[r.key]
                 chosen[r.of + "#anomaly"] = r.why[0].split(" ")[0]
             again = generate(seed + 1000, self.content, forced=chosen)
-            self.assertEqual(helpers.lines(again), helpers.lines(free))
+            self.assertEqual(others(again), others(free))
+            self.assertGreater(len(others(free)), 15 * 20)
 
     def test_refused(self):
         for key, value, message in (

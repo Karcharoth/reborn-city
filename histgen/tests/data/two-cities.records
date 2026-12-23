@@ -23,7 +23,7 @@
 {"key":"city/1/fall/kind","city":1,"what":"fact","of":"city/1/fall","trait":"kind","value":"invasion","how":"derived","won":8,"total":18,"why":["easy-gate city/1/arms"]}
 {"key":"city/1/fell","city":1,"what":"fact","of":"city/1","trait":"fell","value":"-3367","how":"fixed"}
 {"key":"city/2","city":2,"what":"thing","of":"world","trait":"city","how":"fixed"}
-{"key":"city/2/name","city":2,"what":"fact","of":"city/2","trait":"name","value":"Ashdubar","how":"roll","won":1,"total":3}
+{"key":"city/2/name","city":2,"what":"fact","of":"city/2","trait":"name","value":"Ashdubar","how":"roll","won":1,"total":4}
 {"key":"city/2/late","city":2,"what":"fact","of":"city/2","trait":"late","value":"41","how":"roll","won":1,"total":1}
 {"key":"city/2/founded","city":2,"what":"fact","of":"city/2","trait":"founded","value":"-3239","how":"fixed"}
 {"key":"city/2/water","city":2,"what":"fact","of":"city/2","trait":"water","value":"canal","how":"roll","won":5,"total":15}
@@ -46,7 +46,7 @@
 {"key":"city/2/fall/kind","city":2,"what":"fact","of":"city/2/fall","trait":"kind","value":"invasion","how":"derived","won":8,"total":18,"why":["easy-gate city/2/arms"]}
 {"key":"city/2/fell","city":2,"what":"fact","of":"city/2","trait":"fell","value":"-3175","how":"fixed"}
 {"key":"city/3","city":3,"what":"thing","of":"world","trait":"city","how":"fixed"}
-{"key":"city/3/name","city":3,"what":"fact","of":"city/3","trait":"name","value":"Eshkalum","how":"roll","won":1,"total":2}
+{"key":"city/3/name","city":3,"what":"fact","of":"city/3","trait":"name","value":"Eshkalum","how":"roll","won":1,"total":4}
 {"key":"city/3/late","city":3,"what":"fact","of":"city/3","trait":"late","value":"29","how":"roll","won":1,"total":1}
 {"key":"city/3/founded","city":3,"what":"fact","of":"city/3","trait":"founded","value":"-3031","how":"fixed"}
 {"key":"city/3/water","city":3,"what":"fact","of":"city/3","trait":"water","value":"canal","how":"roll","won":5,"total":15}
@@ -69,7 +69,7 @@
 {"key":"city/3/fall/kind","city":3,"what":"fact","of":"city/3/fall","trait":"kind","value":"famine","how":"derived","won":10,"total":18,"why":["salt city/3/water"]}
 {"key":"city/3/fell","city":3,"what":"fact","of":"city/3","trait":"fell","value":"-2908","how":"fixed"}
 {"key":"city/4","city":4,"what":"thing","of":"world","trait":"city","how":"fixed"}
-{"key":"city/4/name","city":4,"what":"fact","of":"city/4","trait":"name","value":"Tubarra","how":"roll","won":1,"total":1}
+{"key":"city/4/name","city":4,"what":"fact","of":"city/4","trait":"name","value":"Tubarra","how":"roll","won":1,"total":4}
 {"key":"city/4/late","city":4,"what":"fact","of":"city/4","trait":"late","value":"13","how":"roll","won":1,"total":1}
 {"key":"city/4/founded","city":4,"what":"fact","of":"city/4","trait":"founded","value":"-2827","how":"fixed"}
 {"key":"city/4/water","city":4,"what":"fact","of":"city/4","trait":"water","value":"wells","how":"derived","won":13,"total":25,"why":["salt-canals city/3/water city/3/fall/kind"]}

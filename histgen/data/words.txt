@@ -1,0 +1,179 @@
+# letters: how each is written. v vowel, s smooth (l m n r), c other
+letters:v:a e i o u
+letters:s:l m n r w y
+letters:c:b d f g h k p s t v z sh kh th
+
+# stock:id ; sounds = letter weight ; shapes ; joins = clusters allowed inside a word
+stock:river
+start:b2 d3 g2 k2 l2 m2 n3 s2 sh3 t2 z3 r1
+vowel:a5 i3 u4
+end:b1 d1 g1 k1 l3 m2 n3 r3 sh2 z1
+shape:CVC4 CVCVC3 CVCCV3 VCVC1
+join:double nd rd mg lb nz rsh ng ld
+link:a
+order:head-first
+place:um arra ishk
+man:u an im
+woman:at itu a
+god:unna ibal ezzu
+
+stock:hills
+start:k4 p3 t3 sh2 h2 kh1 w1 r2 n1
+vowel:a4 e4 i3 u1
+end:k3 sh2 r3 t3 l1 n1 p1
+shape:CVC4 CVCC4 CVCVC2 VCC1
+join:rk rt lk sht rp nk shk lt rsh kt ks lp
+link:e
+order:head-last
+place:eshk irt akken
+man:ak irsh ort
+woman:ini el ashti
+god:erkat tark ishpa
+
+stock:grass
+start:b3 g4 d3 z2 r2 y2 m1 l2 w1
+vowel:o3 e4 a3 u2
+end:g3 d2 r2 l3 z1 b2
+shape:CVC3 CVCVC4 CVCCV3 VCCVC1
+join:gz dz lz rz dg bd rg lg gd lb
+link:e
+order:head-last
+place:agdu olb uzeg
+man:ub ezg agol
+woman:edu ebi ulza
+god:agza obrel udzer
+
+stock:coast
+start:p3 t3 k2 s3 l3 n2 r2 f2 m1
+vowel:e3 i3 a3 u2 o1
+end:t3 p2 l3 n2 k1 f1
+shape:VCVC3 CVVC3 CVCV3 VCCV2 CVCVC1
+join:pt kt ps lt nt tl ft lk
+link:i
+order:head-first
+place:ipta elk ufe
+man:ot aip efel
+woman:eli iunt afi
+god:eufi etef ulept
+
+stock:sands
+start:z3 s3 th3 d2 r2 n2 h2 t1
+vowel:i4 e4 a3 o1
+end:th3 z2 s3 r2 n2 d1
+shape:CVCVC4 CVC3 VCCVC2 CVCCVC2
+join:sr zr thr sn zn rth nz ns nth
+link:i
+order:head-first
+place:izer esth anz
+man:en ozi athr
+woman:ise ez hani
+god:ethis azir onzeth
+
+stock:marsh
+start:m4 n3 l4 w3 b3 p2 h1 d1
+vowel:u4 a4 i3 e1
+end:m3 l4 n2 b1 p1
+shape:CVC3 CVCVC4 VCVC2 CVCCV2 VCCV1
+join:lm ln ml lb lp nl mn
+link:u
+order:head-last
+place:ulm imlu anul
+man:ul am ibu
+woman:ilu umi ela
+god:amlu ulip enum
+
+# What there are words for. The 33 of 'sense' are what a city can be named for,
+# and they alone decide which sounds change: altering them renames every city.
+# All others are 'more', made only when asked for. New ones go at the end of those.
+sense:quay tower high hall king market scales granary loaf fold goat well bucket
+sense:tomb grandfather river bank canal ditch marsh reed barley grain sheep road fish boat
+sense:great strong shut new old silver
+more:gate wall water wind boundary dead white black sweet
+more:servant son gift heard loves guards gave light bull lion star hand
+
+# What a city may be named for: a fact, its value, and the words for it.
+head:heart:landing:quay boat
+head:heart:tower:tower high
+head:heart:palace:hall king
+head:heart:market:market scales
+head:heart:granary:granary loaf
+head:heart:fold:fold goat
+head:heart:well:well bucket
+head:heart:tombs:tomb grandfather
+head:water:river:river bank
+head:water:canal:canal ditch
+head:water:wells:well bucket
+head:water:marsh:marsh reed
+head:livelihood:barley:barley grain
+head:livelihood:herds:sheep goat
+head:livelihood:trade:road scales
+head:livelihood:fishing:fish boat
+
+# What may stand beside another sense in a god's name.
+epithet:great high white black strong old new sweet silver
+
+# What a person may be called: two senses, or one with an ending.
+person:gift great lion light star strong bull white king son silver loves guards heard
+person2:gave hand star guards loves
+
+# How sounds change. from>to:before_after. V any vowel, C any consonant, # the
+# edge of the word, - nothing. All letters of a word change at once.
+shift:final-vowels-fall:V>-:C_#
+shift:k-to-kh:k>kh:_
+shift:kh-to-h:kh>h:_
+shift:h-falls:h>-:_
+shift:p-to-f:p>f:_
+shift:p-to-b:p>b:V_V
+shift:t-to-d:t>d:V_V
+shift:k-to-g:k>g:V_V
+shift:b-to-v:b>v:V_V
+shift:d-to-z:d>z:V_V
+shift:g-to-y:g>y:V_V
+shift:t-to-th:t>th:_
+shift:th-to-s:th>s:_
+shift:s-to-h:s>h:#_V
+shift:s-to-sh:s>sh:_
+shift:sh-to-s:sh>s:_
+shift:z-to-s:z>s:_
+shift:l-to-r:l>r:V_V
+shift:r-to-l:r>l:_#
+shift:w-to-v:w>v:_
+shift:y-to-z:y>z:#_
+shift:m-to-n:m>n:_#
+shift:m-to-w:m>w:V_V
+shift:n-falls-at-end:n>-:V_#
+shift:a-to-o:a>o:_
+shift:a-to-e:a>e:_
+shift:o-to-u:o>u:_
+shift:u-to-o:u>o:_
+shift:e-to-i:e>i:_
+shift:i-to-e:i>e:_
+shift:u-to-i:u>i:_
+shift:v-to-f:v>f:_
+
+# what a letter becomes in a tongue that lacks it: the first of these that it has
+near:p:b f m
+near:b:p v m
+near:f:p v h
+near:v:f w b
+near:t:d th s
+near:th:t s d
+near:d:t z th
+near:k:kh g
+near:g:k kh
+near:kh:h k
+near:h:kh
+near:s:sh z th
+near:sh:s z th
+near:z:s sh d
+near:l:r n
+near:r:l d
+near:m:n b
+near:n:m l
+near:w:v b u
+near:y:i z g
+near:a:e o
+near:e:i a
+near:i:e u
+near:o:u a
+near:u:o i

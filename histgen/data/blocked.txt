@@ -1,0 +1,209 @@
+# real names of gods, kings, peoples and places; whole words, and near them
+near:marduk ishtar enlil inanna enki ninurta nergal shamash ashur adad dagan
+near:tiamat apsu nabu anu utu nanna ereshkigal dumuzi tammuz ninhursag gula
+near:sin baal astarte anat yahweh asherah moloch chemosh melqart eshmun teshub
+near:hepat kumarbi telipinu osiris isis horus anubis thoth hathor amun ptah
+near:sekhmet sobek bastet aten khnum zeus hera athena apollo ares hermes hades
+near:artemis poseidon indra agni varuna shiva vishnu mitra ahura
+near:sargon gilgamesh enkidu hammurabi naram shulgi gudea urnammu
+near:nebuchadnezzar ashurbanipal sennacherib esarhaddon tiglath shalmaneser
+near:nabonidus cyrus darius xerxes solomon david ramses khufu akhenaten
+near:hattusili suppiluliuma mursili priam agamemnon minos midas croesus
+near:uruk nippur eridu lagash kish larsa isin umma babylon borsippa sippar
+near:akkad agade nineveh nimrud mari ebla ugarit byblos tyre sidon hattusa
+near:carchemish aleppo damascus susa anshan elam dilmun magan meluhha assur
+near:eshnunna girsu shuruppak jericho jerusalem memphis thebes luxor giza troy
+near:mycenae knossos athens sparta harappa persia sumer canaan egypt israel
+near:gaza petra palmyra harran urartu israel lebanon syria iran iraq oman
+near:yemen kuwait
+near:allah jesus moses muhammad buddha krishna satan mordor gondor sauron
+near:gandalf conan cthulhu nergul
+part:fuck fuk shit cunt cock dick piss tits titt slut whor rape anus nigg nigr
+part:negr fag kike spic coon chink gook wank jizz cum porn nazi hitler poop
+part:pube arse turd twat bitch bastard semen vagin penis dildo homo dyke
+part:retard spastic
+part:sex boob boner butt bum poo pee fart moron idiot
+whole:ass tit cum suck sucker wet woman man rat pig dog toilet banana potato
+whole:tomato salami pizza panda koala obama osama putin tesla toyota honda
+whole:nokia ikea lego pepsi fanta shell visa casino disco bikini yoga polo
+whole:limo taxi hello mama papa dada nana baba kebab burger soda sofa radio
+whole:video robot ninja sushi tuna mango melon lemon salad pasta karate dollar
+whole:euro
+near:mullissu ninlil ninkasi nanshe zababa ishum nusku girra nisaba ashnan
+near:lahar enkimdu tashmetu sarpanitu zarpanit kubaba pazuzu lamashtu humbaba
+near:huwawa anzu etana adapa ziusudra utnapishtim atrahasis kingu lahmu lahamu
+near:anshar kishar mammetu allatu belit siduri urshanabi shala ishara amurru
+near:sebitti gibil shara lugalbanda enmerkar aruru namtar
+near:rimush manishtushu sharkalisharri urukagina eannatum enmetena lugalzagesi
+near:rimsin samsuiluna zimrilim shamshi burnaburiash kurigalzu kadashman
+near:enheduanna puabi kubau semiramis merodach baladan nabopolassar belshazzar
+near:cambyses artaxerxes hatshepsut thutmose amenhotep nefertiti seti
+near:cleopatra ashoka chandragupta
+near:kutha tuttul terqa emar qatna alalakh nuzi arrapha kanesh opis marad
+near:kisurra adab zabalam badtibira larak akshak dilbat arbela guzana tushpa
+near:simurrum karkar shubat ekallatum subartu lullubi gutium kassite hurrian
+near:mitanni amorite aramaean chaldea media lydia phrygia lycia cilicia cyprus
+near:crete rhodes delos corinth argos pylos sardis miletus ephesus smyrna
+near:gordion abydos saqqara aswan avaris tanis lachish megiddo hazor hebron
+near:ashkelon samaria moab edom ammon
+near:amalthea althea rhea gaia cronus kronos leto demeter persephone hestia
+near:helene helen odysseus achilles orpheus theseus perseus medea circe
+near:calypso selene helios themis nike pandora daphne phoebe theseo ariadne
+near:icarus daedalus orion parvati lakshmi ganesha hanuman sarasvati krishna
+near:ravana mohenjo lothal
+whole:finish login logos sonar repel limbo samosa sagum anima lame lames dime
+whole:dimer goner hangar hanger bales tonnes nine none some home come more
+whole:here there then this that them they thin thing think wash wish with worn
+whole:worm work word wolf wool lamp land lake made make many mist moon must
+whole:name near neck nest nose note open oven over pain paper park pear pillow
+whole:pint pole pony pool port rose rule salt sand scene seat seven shame
+whole:shape sheep ship shirt shop silk silver sister skin snake soap soup
+whole:spoon stone storm sugar summer table tail tank tent tiger tower train
+whole:tree tunnel under uncle water winter window wood yellow zebra
+near:nammu
+whole:bidet nudie benda begot human laser menthe minim minimi tango tempo
+whole:verse sages sales rides rules roles edema elder boson devon diwan filter
+whole:hosel kosher kilter mover mungo niles nevis nolan petes sonoma petaluma
+whole:sikkim sharra karim hasan melba mobil congo mongo tonga tanga batter
+whole:better butter dishes geese lesser litter lotto mother modem model motor
+whole:mutter natter otter pitter polish potter reside robe rotor sherbet
+whole:shudder simmer sinner sitter siren slender solo tender timber tinker
+whole:titan total wilder wander wonder
+# more real names
+near:samas menes sothis semele latona vanir keres thales solon simois hodur
+near:othin odin ilion
+near:emesa gezer shinar mosul nisan tebet limmu ashera asherat elamu akkadu
+near:sumeru isinu eridug
+near:kesh mashkan nerab hana hanat emutbal yamhad qatanum tadmor hamath arpad
+near:gozan samal karatepe
+near:zincirli tarhunt tarhunta arinna hannahanna shaushka shauska sharruma
+near:illuyanka ullikummi alalu inara kamrushepa lelwani
+near:wurusemu runtiya santas sandas shapash yarikh yam yamm mot kothar hadad
+near:resheph rashap dagon
+near:shalim shahar arsay pidray elkunirsa qedesh anath ashtoreth derceto
+near:atargatis tanit dido hanno hannibal
+near:hamilcar elissa hiram ithobaal ahab omri jehu jezebel saul samuel joshua
+near:aaron abraham isaac
+near:jacob esau noah enoch adam midian philistia ekron ashdod askalon gath
+near:joppa jaffa haifa
+near:acre arwad arvad tartus arados beirut berytus sarepta tripolis tarsus
+near:adana antioch seleucia nisibis
+near:edessa dura bosra basra baghdad kufa samarra tikrit kirkuk erbil kerbala
+near:najaf nasiriya umm
+near:oannes berossus manetho djoser zoser snefru sneferu khafre menkaure pepi
+near:unas teti userkaf mentuhotep
+near:amenemhat senusret sesostris ahmose merneptah necho psamtik apries amasis
+near:taharqa piankhi shabaka shoshenq osorkon
+near:geb nut shu tefnut nephthys set seth neith maat mut khonsu khons min bes
+near:taweret sokar apis atum aton heket hapi hapy satis anuket wadjet nekhbet
+near:serapis montu
+near:nefertum meretseger kush nubia meroe napata kerma punt libya siwa dahshur
+near:karnak edfu dendera
+near:philae elephantine syene heliopolis sais buto bubastis mendes pelusium
+near:delta amarna akhetaten medes parthia
+near:bactria sogdia elymais susiana ecbatana pasargadae persepolis astyages
+near:cyaxares phraortes deioces achaemenes smerdis bardiya
+near:teispes roxana mithra mithras anahita verethragna zoroaster zarathustra
+near:rama sita durga kali ganga yama
+near:surya soma rudra vayu vedas arjuna bhima manu usha ushas aditi aryaman
+near:bhaga porus
+near:taxila kosala magadha kashi avanti ujjain meerut dardanus dardania ida
+near:ilos ilus tros teucer
+near:paris hector hecuba helena nestor ajax tydeus atreus pelops tantalus
+near:niobe thetis tethys nereus
+near:nereid proteus triton eos eros pan nyx erebus hecate hekate iris hebe
+near:metis maia
+near:dione styx charon cadmus cadmos europa lycaon danae inachus argus sparte
+near:doris aeolis ionia
+near:lesbos samos chios naxos paros melos thera thira milos kos rhodos lindos
+near:phaistos malia
+near:mallia zakros tylissos tiryns iolcos orchomenos nemea olympia delphi
+near:dodona eretria chalcis corfu ithaca
+near:kythera lemnos imbros thasos skyros andros tenos tinos syros keos sifnos
+near:ios nebo bel
+near:belus beltis mylitta nana nanai nanaya aya damkina ninshubur ninsun
+near:ningal ningirsu ninhursaga ninazu
+near:ningishzida ninmah ninti bau baba gatumdug gestinanna geshtinanna belili
+near:irkalla erra ira irra ishkum
+near:papsukkal ilabrat mamitu mami damu dingir igigi anunna anunnaki lilith
+near:lilitu lilu gallu utukku
+near:asag imdugud mushhushshu ellil sud urash uras tishpak inshushinak humban
+near:napirisha kiririsha pinikir nahhunte
+near:manzat simut hutran maru marru mara ashshur kalhu kalah calah ninua
+near:ninuwa nina imgur
+near:balawat harranu tushhan nairi urartian musasir musashir argishti rusa
+near:sarduri menua ishpuini bitani hatti
+near:hattus hattush nesa kussara zalpa purushanda tarhuntassa arzawa wilusa
+near:ahhiyawa lukka mira hapalla masa
+near:kizzuwatna tarsa kummanni karkemish ibla armi tuba tunip qadesh kadesh
+near:siyannu ushnatu sumur gubla
+near:sidunu surru surri tyros akko hasura shechem shiloh bethel dan beersheba
+near:arad gerar ibbi
+near:ibbisin shusin amarsin gungunum ishbierra lipit iddin utuhegal urbau
+near:lugal enmebaragesi mebaragesi agga aga
+near:akka meskalamdug mesannepada mesilim urnanshe entemena enanatum sharrukin
+near:rimus naramsin shudurul dudu ili sumuabum
+near:sumulael sabium apilsin sinmuballit abieshuh ammiditana ammisaduqa agum
+near:karaindash nazimaruttash hittite hurri hurrite kassu
+near:kassi kashshu suteans sutu ahlamu aramu arami kaldu chaldu guti gutian
+near:lulu lullu elamite
+near:shasu hyksos habiru hapiru apiru peleset sherden shardana shekelesh
+near:tjeker weshesh denyen danuna hanigalbat
+near:mongol hindu oromo mashona parisian tibet nepal kenya ghana congo angola
+near:sudan malawi tunis
+near:algiers kabul delhi lahore hanoi tokyo seoul osaka kyoto manila lima
+near:bogota havana london
+near:berlin madrid rome roma milan turin oslo rabat ankara izmir bursa amman
+near:doha riyadh
+near:aden sanaa tehran shiraz isfahan bilbo frodo vader gotham saruman boromir
+near:faramir elrond gimli
+near:legolas morgoth morgul melkor moria rohan shire smaug beren luthien
+near:feanor hurin hador haleth
+near:thorin balin durin arwen numenor valinor eressea erebor
+near:irene linus rufus zagros taurus amanus hamrin tigris euphrates khabur
+near:balikh diyala indus ganges danube volga gezer shinar kaldu samas satis
+near:london chios
+# living peoples and languages
+near:abkhaz afghan ainu albanian amazigh amhara arab aramean armenian assamese
+near:assyrian aymara azeri baloch baluch bantu bashkir basque bedouin bengali
+near:berber bihari bosniak breton bulgar burman buryat catalan chechen
+near:cherokee chuvash copt croat dalit danes dinka druze estonian fulani fulbe
+near:georgian gikuyu greek guarani gujarati hausa hebrew hindi hmong hopi hutu
+near:igbo inuit iranian ingush irish israeli kabyle kalmyk kannada karen
+near:kashmiri kazakh khmer khoisan kikuyu kirghiz kongo korean kurd kurmanji
+near:lakota latvian lezgin lingala luba luhya luo maasai magyar malay malayali
+near:maltese mande manipuri maori marathi maronite masai mayan mongol moor
+near:moro moslem muslim nahua navajo ndebele nepali nubian nuer odia ojibwa
+near:oromo ossetian ovambo pashtun pathan persian polish punjabi quechua
+near:rohingya roma romani russian saami sami samoan shona sikh sindhi sinhala
+near:sinhalese slovak slovene somali sorani sotho sudani swahili swazi tagalog
+near:tamil tatar telugu thai tibetan tigre tigray tigrinya tsonga tswana
+near:tuareg turk turkmen tutsi udmurt uighur urdu uygur uzbek venda wolof
+near:xhosa yakut yazidi yiddish yoruba zaza zulu
+part:goy yid dago wog wop kunt vulv urin enema tumor leper paki kafir kaffir
+part:koon kyke gyps gipsy arab kurd zulu hutu tutsi negro negre darki sambo
+part:pikey tranny lesb homos sodom injun squaw spaz gimp kuli raghead wetbak
+part:infidel hindu mongol islam moslem muslim muham allah yahw jesu krist nude
+part:nudi obes sperm testi rekt genit klit dildo fetis nazis fashis hitl
+part:himmler stalin lenin taliban halal kosher demon devil satan turk mong
+# real names of three or four letters, at the start of any name
+start:ashur asur assur uruk nabu enki anat utu inana inann isht mari ebla elam
+start:susa kish lagash larsa agade akkad sumer hatti isis eros nippur anu
+start:enlil zeus hera ares amun baal troy allah hitit shinar
+whole:eros iris othin serum alone feline pinkish inkish denote iron biker
+whole:binder molder hobos tithe abuse nasal genome hiroshi demon devil urina
+whole:leper obese nudes nudish penes demo limmu nisan tebet gallu
+near:selim kazim shekel amala akasa sunda antep perak pamela hershel hendon
+near:hinkel harappa adalat salat seldun shaban gandhi orsini
+whole:bonum fires garum peril tarrish alper artel badan bannat bedub beget
+whole:bulbul bulged danda delved dosed ferfel gules gumma henna hires hosen
+whole:idola intel ledged loges lunna mirren mordu murena musette nihilum numen
+whole:parel pikel randa ronda rakel rasers razed rebused relot repot resize
+whole:resort retort riden risen rosel senna serra shilla sines sires solid
+whole:somma sores summa tiles tilda tires useful venom winkel zanza
+near:benito patel perot nelsen sarin senusi bashan
+whole:adora badged barid belda benet berat dirdum dolan duggan gemma gilim
+whole:hereof ingot mabel mabela marsha nelda nella panel pilaf pilot pilus
+whole:relent renet tamma teles tunga usenet washin
+near:tongan tonga ronga kiluba luba dorset malibu zahedan meshed kariba tarim
+near:sarazen saracen pekinese sulla sarah dardan

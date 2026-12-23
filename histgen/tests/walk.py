@@ -62,6 +62,8 @@ def facts_read(content, trait):
 def _values(trait):
     """Every value, and None for a fact that may be missing."""
     missing = [None] if trait.when else []
+    if trait.fixed and not trait.options:
+        return ["there", None]      # code works it out, if it can
     if trait.type == "int":
         return [str(option.low) for option in trait.options] + missing
     return [option.id for option in trait.options] + missing
@@ -76,7 +78,7 @@ def _key(content, city, kind):
 
 
 def _state(content, cities):
-    state = State(content)
+    state = State(content, 0)
     state.add(Record("world", 0, "thing", "world", "fixed"))
     for city in cities:
         state.add(Record("city/%d" % city, city, "thing", "city", "fixed",

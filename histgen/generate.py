@@ -6,6 +6,7 @@ up in a file. Neither knows the order for itself.
 """
 from dataclasses import dataclass, field
 
+from histgen import names
 from histgen.choose import (Asking, State, Streams, anomaly_key, choose,
                             choose_oddity, chosen_record, conditions_hold,
                             existence, odd_record, weigh, weigh_oddities)
@@ -25,20 +26,16 @@ class Sources:
             order, each with the names bound for it: [(1, {"old": key})].
             Without one there is a single slot, number 1.
     options (kind, trait) -> f(state, asking): the candidates, as a list of
-            (value, weight)
+            (value, weight), for a trait that is coined or lists none
+    others  (kind, trait) -> f(state, asking, value): whether a value that is
+            no candidate may be set by hand
     fixed   (kind, trait) -> f(state, asking): the list of values of a fixed
             fact: none, one, or several if it repeats
     """
     slots: dict = field(default_factory=dict)
     options: dict = field(default_factory=dict)
+    others: dict = field(default_factory=dict)
     fixed: dict = field(default_factory=dict)
-
-
-def _unused_names(state, asking):
-    used = [r.value for r in state.records
-            if r.trait == "name" and r.of.startswith("city/")]
-    trait = state.content.trait("city", "name")
-    return [(o.id, o.weight) for o in trait.options if o.id not in used]
 
 
 def _founded(state, asking):
@@ -52,8 +49,9 @@ def _fell(state, asking):
 
 
 SOURCES = Sources(
-    options={("city", "name"): _unused_names},
-    fixed={("city", "founded"): _founded, ("city", "fell"): _fell})
+    options=dict(names.OPTIONS), others=dict(names.OTHERS),
+    fixed={("city", "founded"): _founded, ("city", "fell"): _fell,
+           **names.FIXED})
 
 
 class Walk:
@@ -73,13 +71,14 @@ class Walk:
     for them odds is empty.
     """
 
-    def __init__(self, content, sources, decide, decide_odd=None, by_hand=()):
+    def __init__(self, content, sources, seed, decide, decide_odd=None,
+                 by_hand=()):
         self.content = content
         self.sources = sources
         self.decide = decide
         self.decide_odd = decide_odd
         self.by_hand = by_hand
-        self.state = State(content)
+        self.state = State(content, seed)
         self.names = {}         # key of a thing -> names bound for it
         self.spent = set()      # cities that have had their anomaly
         self.used = set()       # ids of the oddities there have been
@@ -219,14 +218,23 @@ class Walk:
         for number in range(1, trait.high + 1):
             one = self.numbered(trait, asking, number)
             draw = weigh(self.state, one, trait, self.options(trait, one))
+            draw.other = self.others(trait, one)
             self.ask(one, trait, draw, None)
+
+    def others(self, trait, asking):
+        """What tells whether another value may be set by hand, or None."""
+        source = self.sources.others.get((trait.kind, trait.name))
+        if source is None or not trait.coined:
+            return None
+        return lambda value: source(self.state, asking, value)
 
     def options(self, trait, asking):
         """The options still open: a repeated trait never repeats a value."""
-        source = self.sources.options.get((trait.kind, trait.name))
+        source = None
+        if trait.coined or not trait.options:
+            source = self.sources.options.get((trait.kind, trait.name))
         if source:
-            options = [Option(value, weight, trait.where,
-                              free=trait.root or trait.chance)
+            options = [Option(value, weight, trait.where, free=trait.free)
                        for value, weight in source(self.state, asking)]
         else:
             options = trait.options
@@ -286,7 +294,7 @@ def generate(seed, content, cities=MAX_CITIES, forced=None, sources=None):
             used[key] = True
         return odd_record(odds, odd)
 
-    walk = Walk(content, sources or SOURCES, decide, decide_odd, forced)
+    walk = Walk(content, sources or SOURCES, seed, decide, decide_odd, forced)
     walk.run(numbers)
     for key in forced:
         if key not in used:

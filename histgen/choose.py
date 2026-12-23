@@ -26,10 +26,13 @@ class State:
 
     settled holds (key of a thing, name of a trait or kind) pairs: whether that
     fact or those things exist is known. It is only ever asked, never listed.
+    world has the words of this history, once names.world_of() was asked.
     """
 
-    def __init__(self, content):
+    def __init__(self, content, seed):
         self.content = content
+        self.seed = seed
+        self.world = None
         self.records = []
         self.by_key = {}
         self.children = {}      # (key, kind) -> keys of things, in order
@@ -83,13 +86,17 @@ class Row:
 class Draw:
     rows: list
     free: bool              # chance alone may decide it
+    other: object = None    # f(value): may it be set, though it has no row?
 
     def row(self, value, trait=None):
-        """The row a value belongs to, or None."""
+        """The row a value belongs to, or None. A value that may be set all
+        the same gets one of its own, which is not among the others."""
         option = trait.option_for(value) if trait and trait.options else None
         for row in self.rows:
             if row.option is option or row.option.id == value:
                 return row
+        if self.other and self.other(value):
+            return Row(Option(value, 1, (), free=True), 1, [])
         return None
 
     def total(self):
@@ -344,7 +351,7 @@ def weigh(state, asking, owner, options):
         reason = row.option.free or any(f.weight > 0 for f in row.fired)
         if weight > 0 and reason and (sure is None or row.option is sure):
             row.weight = weight
-    draw = Draw(rows, trait is not None and (trait.root or trait.chance))
+    draw = Draw(rows, trait is not None and trait.free)
     if draw.total() == 0:
         raise HistoryError("nothing is left in the draw for %s of %s"
                            % (asking.name, asking.parent

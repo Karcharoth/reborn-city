@@ -5,6 +5,7 @@ is true and why; seen() tells only what somebody walking about would see.
 """
 import textwrap
 
+from histgen import names
 from histgen.content import HEART
 from histgen.model import HistoryError, split_reason
 
@@ -22,7 +23,7 @@ def _year(text):
     return "%d BC" % -year if year < 0 else "AD %d" % (year + 1)
 
 
-def _heading(city, facts, layer):
+def _heading(state, city, facts, layer):
     values = []
     for name in ("name", "founded", "fell"):
         key = "city/%d/%s" % (city, name)
@@ -30,7 +31,8 @@ def _heading(city, facts, layer):
             raise HistoryError("%s is needed and is missing" % key)
         values.append(facts[key].value)
     return ("%s, layer %d. Founded %s, fell %s."
-            % (values[0], layer, _year(values[1]), _year(values[2])))
+            % (names.called(state, city), layer, _year(values[1]),
+               _year(values[2])))
 
 
 def _sentence(content, record):
@@ -40,6 +42,42 @@ def _sentence(content, record):
         raise HistoryError("the content files have no sentence for %s = %s"
                            % (record.key, record.value))
     return option.text
+
+
+def _with_reason(content, record):
+    found = [_sentence(content, record)]
+    if record.why:
+        found.append(_reason(content, record.why[0]))
+    return found
+
+
+def _tongue(state, city):
+    """What the city spoke and why it was called what it was, as one line.
+
+    A stock that came with the old city's tongue, or with the villages', is
+    not worth a sentence. The words themselves are for 'names' to list.
+    """
+    content, own = state.content, "city/%d/" % city
+    of_law = content.trait(names.TONGUE, "law")
+    told = []
+    for key in ("tongue/speech", "tongue/stock", "tongue/law", "tongue/law2",
+                "named-for", "epithet"):
+        record = state.by_key.get(own + key)
+        if record is None or names.goes_untold(state, record):
+            continue
+        if record.trait in ("law", "law2"):
+            told.append(of_law.option_for(record.value).text)
+            continue
+        sentences = _with_reason(content, record)
+        if (record.trait == "epithet" and record.value != names.PLAIN
+                and not names.says_epithet(state, city)):
+            sentences[0] = ("People called it %s, though its name did not say "
+                            "so." % record.value)
+        told += sentences
+        if record.trait == "named-for":
+            found = names.explained(state, city)
+            told += names.of_carrying(found) if found else []
+    return told
 
 
 def _reason(content, reason):
@@ -100,15 +138,19 @@ def _city(content, records, facts, city):
 def chronicle(history, content):
     """The chronicle as text. history has the open records only.
 
-    For each city: its loud roots, each with what makes it loud; its other
-    roots and the facts that follow; its anomaly; and then its things.
+    For each city: its tongue and its name; its loud roots, each with what
+    makes it loud; its other roots and the facts that follow; its anomaly; and
+    then its things.
     """
+    state = names.state_of(history, content)
     facts = {r.key: r for r in history.records if r.what == "fact"}
     cities = []
     for city in range(1, history.cities + 1):
-        lines = _city(content, [r for r in history.records
-                                if r.city == city], facts, city)
-        heading = _heading(city, facts, history.cities + 1 - city)
+        lines = _city(content, [r for r in history.records if r.city == city
+                                and not names.is_about_names(r)], facts, city)
+        if names.has_tongue(state, city):
+            lines.insert(0, _tongue(state, city))
+        heading = _heading(state, city, facts, history.cities + 1 - city)
         body = [textwrap.fill(" ".join(line), WIDTH, break_on_hyphens=False)
                 for line in lines if line]
         cities.append("\n".join([heading, ""] + body) + "\n")
@@ -169,14 +211,16 @@ def _seen_in(content, records, facts, city):
 def seen(history, content):
     """What can be seen in each city, oldest first, as text.
 
-    There are no names, dates, layers or reasons in it, nothing says which
-    fact is loud or odd, and placeholders are left out, except for the fall.
+    There are no names, tongues, dates, layers or reasons in it, nothing says
+    which fact is loud or odd, and placeholders are left out, except for the
+    fall.
     """
     facts = {r.key: r for r in history.records if r.what == "fact"}
     cities = []
     for city in range(1, history.cities + 1):
         lines = _seen_in(content, [r for r in history.records
-                                   if r.city == city], facts, city)
+                                   if r.city == city and not
+                                   names.is_about_names(r)], facts, city)
         cities.append("City %d\n\n%s\n" % (city, textwrap.fill(
             " ".join(line for line in lines if line), WIDTH,
             break_on_hyphens=False)))

@@ -370,6 +370,7 @@ clause:never-deep-enough:bones:7
 if:burial:=:field
 text:Dogs dig and ditches are moved, and a grave out in the fields is never deep enough for both.
 clause:turned-out-with-blocks:bones:5
+if:death:!=:honoured
 if:old-heart:=:quarried
 text:Blocks were cut from on top of older graves, and what lay in those was turned out with them.
 clause:through-the-floor:bones:5
@@ -388,7 +389,7 @@ if:heart:=:tombs
 text:Room has to be made for each new grandfather, and one who is moved up too often comes apart.
 clause:nobody-put-them-back:bones:5
 if:death:=:ignored
-text:Whatever a dog or a drain-digger turned up was left where it lay, since it was nobody's business.
+text:Whatever a dog or a spade turned up was left where it lay, since it was nobody's business.
 clause:seen-lower-down:drowned:8
 if:burial:=:water
 text:Those who were let go upstream were seen again lower down.

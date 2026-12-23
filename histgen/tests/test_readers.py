@@ -63,8 +63,11 @@ class Tasks(unittest.TestCase):
             text = shown[2 * n]
             self.assertTrue(self.shows(text, facts))
             self.assertEqual(facts[time_marks.DEED], deed)
-            self.assertIn(self.content.trait("king", "deed").option_for(
-                deed).seen, text)
+            deeds = self.content.trait("king", "deed")
+            lines = [deeds.option_for(deed).seen] + [
+                clause.seen for clause in deeds.clauses
+                if clause.option == deed and clause.seen]
+            self.assertTrue(any(line in text for line in lines), text)
             self.assertIn(fall, FALLS)
             self.assertEqual(self.facts(int(seed), int(layer) + 1)[
                 "fall/kind"], fall)

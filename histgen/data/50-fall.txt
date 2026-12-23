@@ -52,7 +52,7 @@ if:livelihood:=:herds
 text:The flocks ate the near grass first, and each summer the young men camped further off.
 clause:loaded-on-a-donkey:short:5
 if:livelihood:=:trade
-text:Traders can load what they own on a donkey, and whenever business was bad some did.
+text:Traders can pack up all that they own in one night, and whenever business was bad some did.
 clause:ten-year-field:long:5
 if:livelihood:=:barley
 text:A family needs ten years to get a field right, and does not leave it willingly.

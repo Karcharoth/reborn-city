@@ -100,6 +100,7 @@ clause:ploughs-in-a-reed-bed:fishing:7
 if:water:=:marsh
 text:Nobody can plough a reed bed, and a boat of reeds took one day to make.
 clause:marked-stop:trade:5
+if:water:!=:marsh
 if:prev>openness:=:open
 if:settlers:!=:newcomers
 text:Donkey-drivers' songs still named the old city as a stopping place, and so the drivers stopped.

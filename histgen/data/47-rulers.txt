@@ -112,10 +112,10 @@ text:He had heard every guest at his table tell the same three stories, and want
 clause:counted-the-boats:road:5
 if:water:=:marsh
 text:He wanted to know where the water went, and sent a boat to see.
-clause:spoons-went-missing:gate:7
+clause:pedlars-and-his-spoons:gate:7
 if:openness:=:closed
 if:guards:!=:nobody
-text:Two carters had gone off with his spoons, and he counted what was left every evening.
+text:Two pedlars had gone off with his spoons, and he counted what was left every evening.
 clause:carts-want-in:gate:-60
 if:livelihood:=:trade
 text:A city that lives by what comes in at its gate cannot keep it shut for long.

@@ -29,7 +29,7 @@ text:The grandmothers had minded every child while the mound lay empty, and they
 clause:married-each-other:same:12
 if:settlers:=:returned
 if:size:=:town
-text:They had married each other all the years they were away, and quarrelled in the same words.
+text:They had married each other the whole time they were away, and quarrelled in the same words.
 clause:selling-onions:same:6
 if:settlers:=:neighbours
 if:prev>size:=:great

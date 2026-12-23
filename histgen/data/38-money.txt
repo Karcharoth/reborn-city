@@ -64,7 +64,7 @@ if:livelihood:=:herds
 text:A fleece was the one thing every family had at shearing.
 clause:two-month-road:silver:7
 if:livelihood:=:trade
-text:Grain spoils on a donkey, and a caravan wants pay that will still be pay in two months.
+text:Grain spoils on the road, and a trader wants pay that will still be pay in two months.
 clause:pair-of-scales:silver:5
 if:openness:=:open
 text:Traders from five valleys agreed on nothing except a pair of scales.

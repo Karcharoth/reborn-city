@@ -41,7 +41,7 @@ if:livelihood:=:herds
 text:Every quarrel was over where one flock's grass stopped, and people needed someone to swear by.
 clause:forty-donkeys:roads:8
 if:livelihood:=:trade
-text:A man with his savings on forty donkeys wants to leave an offering with somebody.
+text:A man with his savings in forty bales wants to leave an offering with somebody.
 clause:beer-at-dawn:deep-water:8
 if:livelihood:=:fishing
 text:Each crew poured beer over the bow at dawn, and beer has to be poured to someone.

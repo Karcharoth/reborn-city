@@ -67,19 +67,19 @@ text:The god had a new robe every year, and the old ones were too holy to wear a
 clause:where-he-can-see-it:metal:5
 if:heart:=:palace
 text:A king gives a good blade to a man he trusts, and keeps the rest where he can see them.
-clause:taxes-into-silver:silver:5
+clause:taxes-into-silver:silver:6
 if:heart:=:palace
 text:Taxes came in alive or going bad, and the king had them turned into something that would keep.
 clause:too-good-for-damp:cloth:5
 if:heart:=:market
 text:Cloth takes the damp, so what had not been sold was never carried home at night.
-clause:takings-left-there:silver:5
+clause:takings-left-there:silver:6
 if:heart:=:market
 text:No stallkeeper cared to walk home with his takings on him, so there was one strong house for all of them.
 clause:off-the-last-boat:oil:6
 if:heart:=:landing
 text:What came off the last boat had to wait there until morning, and only oil was worth the price of a watchman.
-clause:dues-in-silver:silver:5
+clause:dues-in-silver:silver:6
 if:heart:=:landing
 text:Every boat paid its dues there before it might untie, and what was paid in silver was never let out again.
 clause:bread-for-a-winter:grain:6

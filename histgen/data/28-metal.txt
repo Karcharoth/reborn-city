@@ -168,7 +168,7 @@ text:The clerks were paid for knowing six hundred signs, and saw nothing wrong w
 clause:still-on-stone:pictures:4
 if:age:=:iron
 if:writing:=:stone
-text:The masons cut the signs that their fathers had cut, whether or not anybody else could still read them.
+text:The masons cut the signs that their masters had cut, whether or not anybody else could still read them.
 lost:look:The old writing is all short strokes, and a mason copies an ox line for line from his father's board, and can't say what the word was.
 clause:one-for-each-sound:letters:9
 if:age:=:letters

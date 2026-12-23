@@ -213,9 +213,9 @@ class RealContent(unittest.TestCase):
             walked.append(trait.name)
             found = self.tally(walk.made_loud(self.content, trait))
             self.assertEqual(found.none, 0, (trait.name, found.example))
-        self.assertEqual(walked, ["lesson", "burial", "walls", "guards", "craft",
-                                  "streets", "boats", "prize", "money",
-                                  "speech", "deed", "kind"])
+        self.assertEqual(walked, [
+            "lesson", "burial", "walls", "guards", "craft", "streets",
+            "boats", "prize", "money", "speech", "deed", "kind"])
 
     def test_every_root_has_something_left(self):
         for trait in self.traits:

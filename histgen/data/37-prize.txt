@@ -12,7 +12,7 @@ option:silver:1
 seen:look:silver is kept bowl inside bowl, and somebody counts the bowls at dusk.
 text:The best of what it had was silver.
 option:metal:1
-seen:look:good blades lie greased and wrapped in rags, just as they were put away.
+seen:look:good blades are kept greased and wrapped in rags, just as they were put away.
 text:The best of what it had was good metal.
 option:cloth:1
 seen:look:bales of dyed cloth are stacked, and a loose thread would pay for supper.
@@ -30,7 +30,7 @@ option:beads:1
 seen:look:blue and red beads are kept by the string, and no two strings are alike.
 text:The best of what it had was beads.
 option:relics:1
-seen:look:things out of the old city stand in a row, worn smooth where people have touched them for luck.
+seen:look:things out of the old city stand in a row, and some shine where hands have rubbed them for luck.
 text:The best of what it had had come out of the old city.
 option:coin:1
 seen:look:coin lies in jars, sorted by the beast on it, and somebody bites one in every ten.

@@ -100,7 +100,7 @@ text:The mound lay empty until those who had left it were old.
 option:ages:0
 range:60:260
 seen:look:The old floors lie deep down under dust, and there are grass roots all the way through it.
-text:The mound lay empty until there was hardly anybody left who had seen a city on it.
+text:The mound lay empty until nobody was left who could remember a city on it.
 clause:never-left:no-time:8
 if:settlers:=:conquerors
 text:The army was already inside, and it was easier to roof a house than to march home.

@@ -1,8 +1,8 @@
 """The real content: what must hold for every city it can make.
 
-One class goes through 200 seeds. The other has the shares that 200 are too few
-to judge, and counts them over 1,000. After a change to the content, also run by
-hand
+One class goes through 200 seeds. The other has the shares that 200 are too
+few to judge, and counts them over 1,000. After a change to the content, also
+run by hand
 
     python3 -m histgen.tests.survey 1000
     python3 -m histgen.tests.survey --check 1000

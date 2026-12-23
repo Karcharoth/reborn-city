@@ -148,8 +148,8 @@ class Shown(unittest.TestCase):
         why = " ".join(self.run_main("why", path, "city/9/name", "--depth",
                                      "1").split())
         for shown in (last, why):
-            self.assertIn("They said v for the b in it and r for the l and z for "
-                          "the sh, which came easier to them.", shown)
+            self.assertIn("They said v for the b in it and r for the l and z "
+                          "for the sh, which came easier to them.", shown)
         self.assertIn("They spoke the tongue of the villages round about, "
                       "which the old city had never made its own.", last)
         self.assertIn("Tongue: sands, country. Kin: Rikodur.", listed)

@@ -28,10 +28,10 @@ clause:first-thing-they-dug:canal:6
 if:prev>water:=:wells
 if:prev>fall/kind:=:famine
 text:The old wells gave nothing but mud, so the first thing that anybody dug was a ditch from the river.
-clause:steps-to-the-river:river:8
+clause:river-had-shifted:river:8
 if:prev>water:=:wells
 if:prev>fall/kind:=:famine
-text:The old wells gave nothing but mud, so steps were cut down to the river, and every jar came up them.
+text:The old wells gave nothing but mud, but the river had shifted since then, and now it ran close under the mound.
 clause:no-reeds-so-soon:marsh:-60
 if:prev>water:!=:marsh
 if:prev>fall/kind:!=:flood
@@ -145,7 +145,7 @@ option:city:2
 seen:look:Quarters with their own gates, and people who need to ask the way.
 text:It grew into a city.
 option:great:2
-seen:look:Houses three storeys high, and in the middle a gate with no wall to it, left from when the city was smaller.
+seen:look:Houses three storeys high, and people who have never been to the far side of their own city.
 text:It grew into a great city.
 clause:first-huts:village:sure
 if:prev:absent
@@ -167,10 +167,15 @@ if:prev>size:!=:village
 if:prev>fall/kind:=:invasion
 if:settlers:!=:newcomers
 text:A sack empties a city sooner than it knocks it down, and there was room for anyone who could put up a roof.
+clause:hunger-all-round:town:7
+if:prev>size:!=:village
+if:prev>fall/kind:=:famine
+if:settlers:=:neighbours
+text:The hunger had reached the villages too, and people who have starved once have small families for a long time after.
 clause:small-families:town:7
 if:prev>size:!=:village
 if:prev>fall/kind:=:famine
-if:settlers:!=:newcomers
+if:settlers:=:returned
 text:People who have starved once have small families for a long time after, and lanes are slow to fill.
 clause:daughters-elsewhere:town:6
 if:prev>size:!=:village
@@ -207,6 +212,7 @@ if:livelihood:=:trade
 text:There was buying and selling six days in seven, and people grew tired of walking home between.
 clause:green-for-two-days:great:9
 if:prev>size:=:city
+if:prev>fall/kind:!=:famine
 if:water:=:canal
 text:The ditches kept the land green for two days' walk around, and most of those who lived by it wanted to sleep behind one wall.
 clause:proper-size:great:8

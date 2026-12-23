@@ -22,9 +22,15 @@ text:They brought a tongue of their own.
 # holds: so neither has to be told over and over in a history. Of the four on how
 # neighbours were understood, one holds, and it fits what the old city says of
 # its gate and of how it knew its own people.
+clause:not-away-long-enough:same:12
+if:settlers:=:returned
+if:size:!=:town
+if:empty:!=:a-generation
+text:They had not been away for long enough to pick up anybody else's words.
 clause:grandmothers-songs:same:12
 if:settlers:=:returned
 if:size:!=:town
+if:empty:=:a-generation
 text:The grandmothers had minded every child while the mound lay empty, and they knew only the old songs.
 clause:married-each-other:same:12
 if:settlers:=:returned

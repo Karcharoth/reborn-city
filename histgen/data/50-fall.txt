@@ -114,15 +114,16 @@ if:stood:=:long
 text:Generation after generation had cut the hill trees for firewood, and bare hills hold no rain.
 clause:salt:famine:7
 if:water:=:canal
+if:livelihood:!=:fishing
 text:The canal water left its salt in the fields, and each harvest came up thinner.
 clause:longer-ropes:famine:7
 if:water:=:wells
 text:The ropes had to be longer every year, and in the end the buckets came up with mud.
-clause:nobody-knew-the-way:famine:4
+clause:no-seller-let-in:famine:4
 if:openness:=:closed
 if:livelihood:!=:trade
 if:ruler:!=:merchants
-text:No grain-seller knew the way there, so none came when their own jars ran low.
+text:No grain-seller was let in there, so none came when their own jars ran low.
 clause:nothing-to-give-up:famine:4
 if:wealth:=:poor
 text:People who eat once a day have nothing to give up when there is less.
@@ -135,9 +136,9 @@ text:Chaff hung in the air of every granary, and the threshing went on by lampli
 clause:pitch-and-oil:fire:5
 if:livelihood:=:trade
 text:Pitch, oil and baled cloth were stacked to the rafters in every yard off the market.
-clause:leaning-walls:fire:6
+clause:lamp-by-the-door:fire:6
 if:walls:=:timber
-text:House leaned on house down every lane, and each kept a lamp burning by the door.
+text:Every house was of timber, and each kept a lamp burning by the door.
 clause:supper-beside-it:fire:6
 if:walls:=:reed
 text:By midsummer the bundles were dry as tinder, and every supper was cooked beside them.

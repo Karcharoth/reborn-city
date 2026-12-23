@@ -12,7 +12,7 @@ option:silver:1
 seen:look:silver is kept bowl inside bowl, and somebody counts the bowls at dusk.
 text:The best of what it had was silver.
 option:metal:1
-seen:look:good blades are kept, every one of them greased and wrapped in a rag.
+seen:look:good blades lie greased and wrapped in rags, just as they were put away.
 text:The best of what it had was good metal.
 option:cloth:1
 seen:look:bales of dyed cloth are stacked, and a loose thread would pay for supper.
@@ -30,7 +30,7 @@ option:beads:1
 seen:look:blue and red beads are kept by the string, and no two strings are alike.
 text:The best of what it had was beads.
 option:relics:1
-seen:look:things out of the old city stand in a row, and whoever goes in touches them for luck.
+seen:look:things out of the old city stand in a row, worn smooth where people have touched them for luck.
 text:The best of what it had had come out of the old city.
 option:coin:1
 seen:look:coin lies in jars, sorted by the beast on it, and somebody bites one in every ten.
@@ -85,6 +85,9 @@ text:Every boat paid its dues there before it might untie, and what was paid in 
 clause:bread-for-a-winter:grain:6
 if:heart:=:granary
 text:There was bread in there for a whole winter, and a city can spare anything sooner than that.
+clause:only-family-in:pledges:-60
+if:tomb-rule:=:sealed-tombs
+text:A pledge has to be fetched by whoever left it, and only the family could break the seal.
 clause:left-for-a-loan:pledges:5
 if:heart:=:granary
 text:Grain was lent out from there, and whoever borrowed it had to leave something that he would want back.

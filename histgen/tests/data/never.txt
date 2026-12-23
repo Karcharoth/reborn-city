@@ -19,13 +19,22 @@ marked-stop + water=marsh : donkey-drivers stopped where only boats can go
 # The next two: a marsh where there was none, soon after and with no flood.
 water=marsh + !prev.water=marsh + !prev.fall/kind=flood + empty=some-years
 water=marsh + !prev.water=marsh + !prev.fall/kind=flood + empty=a-generation
+water=wells + prev.water=marsh + empty=some-years : wells where it was still wet
+kept-to-itself + prev.livelihood=trade : nobody knew of a city that lived by trade
+seen-from-every-village + prev.livelihood=herds : best land, and never ploughed
+raised-floor + lesson=platforms : only the shrine stood dry, and every house did
+salt + livelihood=fishing : its harvests failed, and it lived on fish
+green-for-two-days + prev.fall/kind=famine : green land, and the fields white with salt
+small-families + settlers=neighbours : they had starved, and it was the old city
+grandmothers-songs + empty=some-years : children brought up in three years
+prize=pledges + tomb-rule=sealed-tombs : pledges where only one family may go in
 selling-onions + prev.openness=closed : sold onions where nobody was let in
 turned-out-with-blocks + death=honoured : grandfathers thrown out with the rubble
 iron-was-worse + prev.metal=iron : the first iron
 tin-road-forgotten + prev.metal=copper : they never had the tin that they forgot
 tin-road-forgotten + prev.metal=stone : the same
 paid-too-little + death=ignored : little thought, and a coin to pay his way
-counted-by-feel + lesson=cold-hearths : no light after the evening horn
+by-lamplight + lesson=cold-hearths : no light after the evening horn
 king/deed=rebuilt + old-heart=kept : pulled down, and still standing
 king/deed=rebuilt + heart=tombs : pulled down the tombs
 king/deed=rebuilt + heart=well : pulled down a well
@@ -160,3 +169,9 @@ draw-the-thing + prev.signs=strokes : nobody had thought of what lay below
 mud-and-seed + furrows-set-by-it : no word for a plough, and ploughmen
 could-not-feed-a-team + flock=oxen : nobody could feed a team, and one is penned
 could-not-feed-a-team + flock=onagers : the same
+ditch-god + size=village : a few huts, and forty families
+leaning-walls + size=village : a few huts, and houses down every lane
+nobody-knew-the-way + asked-for-by-name : its work was known in other valleys
+dearer-than-the-loot + flock=onagers : a team too dear, and wild asses for nothing
+counted-by-feel + money=silver : coin by feel, and pay by the scales
+still-on-stone + archive=standing-stones : nobody could read the public records

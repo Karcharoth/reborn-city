@@ -359,6 +359,7 @@ clause:sworn-lambs:temple-store:5
 if:livelihood:=:herds
 text:The count of lambs was sworn in front of the god, and left there with the oath.
 clause:raised-floor:temple-store:5
+if:lesson:!=:platforms
 if:livelihood:=:fishing
 if:writing:=:clay
 text:Houses down by the boats were damp all winter, and the shrine had a raised floor.

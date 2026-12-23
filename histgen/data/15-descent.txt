@@ -24,10 +24,10 @@ text:Newcomers from far off built on the mound.
 option:conquerors:2
 seen:look:Old door-bosses and broken standards are nailed over the gate, and the porters have the old city's accent.
 text:The people who had sacked the old city built on its mound.
-clause:stayed-to-plant:conquerors:10
+clause:came-for-bracelets:conquerors:10
 if:prev>fall/kind:=:invasion
 if:prev>size:!=:village
-text:Men who had come for bracelets saw the black soil, and sent home for their wives.
+text:Men who had come for bracelets saw the place, and sent home for their wives.
 clause:only-wet:returned:8
 if:prev>fall/kind:=:flood
 text:Every other valley belonged to somebody already, and their own ground was only wet.
@@ -59,6 +59,7 @@ if:prev>livelihood:=:fishing
 text:They had always gone to the old city for dried fish, and knew the way there better than the way to anywhere else.
 clause:seen-from-every-village:neighbours:6
 if:prev>fall/kind:=:fire
+if:prev>livelihood:!=:herds
 text:The fire had been seen from every village round about, and nobody had come back to plough the best land in the valley.
 clause:no-one-warned-them:newcomers:9
 if:prev>fall/kind:=:plague
@@ -68,6 +69,7 @@ if:prev>fall/kind:=:famine
 text:Whoever could still walk had walked away, and the next people to come by found nobody to ask.
 clause:kept-to-itself:newcomers:5
 if:prev>openness:=:closed
+if:prev>livelihood:!=:trade
 text:The old city had let nobody in, so no village near by knew of anything there worth moving for.
 clause:foot-of-silt:neighbours:5
 if:prev>fall/kind:=:flood
@@ -98,7 +100,7 @@ text:The mound lay empty until those who had left it were old.
 option:ages:0
 range:60:260
 seen:look:The old floors lie deep down under dust, and there are grass roots all the way through it.
-text:The mound lay empty for longer than anyone could count.
+text:The mound lay empty until there was hardly anybody left who had seen a city on it.
 clause:never-left:no-time:8
 if:settlers:=:conquerors
 text:The army was already inside, and it was easier to roof a house than to march home.

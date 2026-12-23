@@ -20,7 +20,7 @@ option:shells:2
 text:It paid in shells.
 option:tokens:2
 text:It paid in stamped lumps of clay.
-same:look:Children dig up the old city's stamped lumps, and play at paying each other with them.
+same:look:The old city's stamped lumps turn up whole, and nobody will take one: the house that stamped it is gone.
 option:coin:2
 text:It paid in coin.
 clause:not-yet-money:silver:-60

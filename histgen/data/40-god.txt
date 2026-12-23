@@ -21,9 +21,9 @@ option:roads:2
 text:Its god had charge of roads.
 option:deep-water:2
 text:Its god had charge of whatever lives under water.
-clause:ditch-god:ditches:8
+clause:one-blocked-sluice:ditches:8
 if:water:=:canal
-text:One blocked sluice could ruin forty families, so they paid someone to pray over the sluices.
+text:One blocked sluice could ruin every family below it, so they paid someone to pray over the sluices.
 clause:asked-politely:wind:8
 if:water:=:wells
 text:One night's sand could fill a shaft, so they gave the sand's master a name and asked him politely.

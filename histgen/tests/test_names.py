@@ -180,34 +180,62 @@ class Tongues(unittest.TestCase):
 
 
 class Possible(unittest.TestCase):
-    def test_what_may_change_next(self):
-        """Each change offered alters 12 to 70% of the core words, is new, is
-        not undone, and leaves enough sounds; and no other does all that."""
+    def by_the_rule(self, tongue):
+        """What may change next, and whether any of it is regular: it alters
+        12 to 70% of the core words, is new, undoes nothing, and leaves enough
+        sounds. Failing that, what is new and alters a core word; and failing
+        that, whatever alters one."""
         shifts = CONTENT.words.shifts
+        core = [tongue.word(s) for s in CONTENT.words.core]
+        heard = {x for word in core for x in word}
+        vowels = {x for x in heard if vowel(x)}
+        regular, new, alters = [], [], []
+        for id_, shift in shifts.items():
+            a, b = shift[:2]
+            hit = sum(change(w, shift) != w for w in core)
+            if not hit:
+                continue
+            alters.append(id_)
+            if id_ in tongue.laws:
+                continue
+            new.append(id_)
+            merges = b in heard and (
+                len(vowels) <= 3 if vowel(b) else len(heard - vowels) <= 8)
+            undoes = any(shifts[x][0] == b and shifts[x][1] == a
+                         for x in tongue.laws)
+            if (12 * len(core) <= 100 * hit <= 70 * len(core)
+                    and not merges and not undoes):
+                regular.append(id_)
+        return regular or new or alters, bool(regular)
+
+    def test_what_may_change_next(self):
         offered = 0
         for state in STATES[:25]:
             for n in range(1, 16):
                 tongue = tongue_of(state, "city/%d/tongue" % n)
-                core = [tongue.word(s) for s in CONTENT.words.core]
-                heard = {x for word in core for x in word}
-                vowels = {x for x in heard if vowel(x)}
-                good = []
-                for id_, shift in shifts.items():
-                    a, b = shift[:2]
-                    hit = sum(change(w, shift) != w for w in core)
-                    merges = b in heard and (
-                        len(vowels) <= 3 if vowel(b)
-                        else len(heard - vowels) <= 8)
-                    undoes = any(shifts[x][0] == b and shifts[x][1] == a
-                                 for x in tongue.laws)
-                    if (12 * len(core) <= 100 * hit <= 70 * len(core)
-                            and id_ not in tongue.laws and not merges
-                            and not undoes):
-                        good.append(id_)
-                offered += len(good)
-                self.assertEqual(tongue.possible(), good or tongue.possible())
-                self.assertTrue(tongue.possible())
+                expected, regular = self.by_the_rule(tongue)
+                offered += len(expected) if regular else 0
+                self.assertEqual(tongue.possible(), expected)
+                self.assertTrue(expected)
         self.assertGreater(offered, 25 * 15 * 3)
+
+    def test_what_may_change_when_nothing_regular_is_left(self):
+        """Tongues put through one change after another until that is so, and
+        then through a few more."""
+        irregular = 0
+        for seed in range(5):
+            world = World(CONTENT.words, seed)
+            for stock in CONTENT.words.stocks:
+                tongue, left = world.tongue(stock), 4
+                while left:
+                    expected, regular = self.by_the_rule(tongue)
+                    self.assertEqual(tongue.possible(), expected,
+                                     (seed, stock, tongue.laws))
+                    irregular += not regular
+                    left -= not regular
+                    tongue = world.tongue(stock, tongue.laws + (
+                        expected[len(tongue.laws) % len(expected)],))
+        self.assertEqual(irregular, 5 * len(CONTENT.words.stocks) * 4)
 
     def test_the_last_resorts(self):
         """If nothing new is left, a change comes again."""

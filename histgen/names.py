@@ -184,11 +184,10 @@ class Tongue:
         others = len(self.letters) - vowels
         good_, new, any_ = [], [], []
         for id_, shift in shifts.items():
-            a, b, before, after = shift
+            a, b = shift[:2]
             if a != "V" and a not in self.letters:
                 continue
-            hit = 100 * len([w for w in words if (a == "V" or a in w) and (
-                not (before or after) or change(w, shift) != w)])
+            hit = 100 * len([w for w in words if change(w, shift) != w])
             if hit:
                 any_.append(id_)
             if not hit or id_ in self.laws or id_ in bar:

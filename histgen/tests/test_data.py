@@ -57,7 +57,7 @@ class RealContent(unittest.TestCase):
     def test_derived_facts(self):
         names = [t.name for t in self.derived if not t.stub]
         self.assertEqual(names, DERIVED + NAMING[:2] + ["stood"]
-                         + NAMING[2:])
+                         + NAMING[2:] + ["deed"])
         for trait in self.derived:
             for option in trait.options:
                 self.assertTrue(any(c.option == option.id and c.weight > 0
@@ -213,7 +213,7 @@ class RealContent(unittest.TestCase):
             self.assertEqual(found.none, 0, (trait.name, found.example))
         self.assertEqual(walked, ["burial", "walls", "guards", "craft",
                                   "streets", "boats", "prize", "money",
-                                  "kind"])
+                                  "deed", "kind"])
 
     def test_every_root_has_something_left(self):
         for trait in self.traits:
@@ -227,7 +227,7 @@ class RealContent(unittest.TestCase):
                          ["first-year"] + list(years.AGES)
                          + ["loud", "turned-to", "archive"]
                          + list(PRIVATE.values())
-                         + ["epithet", "law", "law2"])
+                         + ["epithet", "law", "law2", "name"])
 
     def test_what_is_seen_fits_all_that_it_can_meet(self):
         """Words that some reason or another line for the same city denies."""

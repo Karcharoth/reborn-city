@@ -57,6 +57,7 @@ from histgen.choose import (State, Streams, choose, choose_oddity,
                             chosen_record, odd_record)
 from histgen.content import LOUD, QUIET
 from histgen.model import CODE, MAX_CITIES, History, split_reason
+from histgen.rulers import KING
 from histgen.tests import helpers, marks, time_marks
 
 
@@ -314,8 +315,10 @@ def by_city(history):
 
 
 def facts_of(records):
-    """trait -> value for the facts of a city, its god and its fall."""
-    return {r.trait: r.value for r in records if r.what == "fact"}
+    """trait -> value for the facts of a city, its god and its fall. Its ruler
+    has a name too, which would hide its own."""
+    return {r.trait: r.value for r in records if r.what == "fact"
+            and not r.of.endswith("/" + KING)}
 
 
 def _counted(facts):
@@ -323,11 +326,11 @@ def _counted(facts):
 
 
 class _Nameless(Walk):
-    """A walk that makes no tongue and no names, since those rest on every
-    city before and not only on the last."""
+    """A walk that makes no tongue, no names and no ruler, since those rest on
+    every city before and not only on the last."""
 
     def block(self, thing, parent, city, traits):
-        if thing.name != names.TONGUE:
+        if thing.name not in (names.TONGUE, KING):
             super().block(thing, parent, city, traits)
 
     def trait(self, trait, own, city, bound):
@@ -493,8 +496,8 @@ def _first_reasons(cities):
 
 
 def _without_names(content, seed):
-    """by_city() of a history that has all but its tongues and names, which
-    take much of the time. Nothing else depends on them."""
+    """by_city() of a history that has all but its tongues, names and rulers,
+    which take much of the time. Nothing else depends on them."""
     streams = Streams(seed)
 
     def decide(asking, trait, draw, fixed):

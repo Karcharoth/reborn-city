@@ -6,7 +6,7 @@ up in a file. Neither knows the order for itself.
 """
 from dataclasses import dataclass, field, replace
 
-from histgen import names, years
+from histgen import names, rulers, years
 from histgen.choose import (Asking, NothingLeft, State, Streams, anomaly_key,
                             choose, choose_oddity, chosen_record,
                             conditions_hold, existence, odd_record, weigh,
@@ -47,8 +47,10 @@ class Sources:
 
 
 SOURCES = Sources(
-    options=dict(names.OPTIONS), others=dict(names.OTHERS),
-    fixed={**years.FIXED, **names.FIXED}, ranges=dict(years.RANGES))
+    slots=dict(rulers.SLOTS), options={**names.OPTIONS, **rulers.OPTIONS},
+    others={**names.OTHERS, **rulers.OTHERS},
+    fixed={**years.FIXED, **names.FIXED}, ranges=dict(years.RANGES),
+    tired=dict(rulers.TIRED))
 
 
 class Walk:

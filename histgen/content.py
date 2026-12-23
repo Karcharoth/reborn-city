@@ -66,7 +66,8 @@ class Outside:
     listed  (kind, trait) pairs whose options are worked out by code
     """
     names: dict = field(default_factory=dict)
-    listed: tuple = (("city", "name"), ("tongue", "law"), ("tongue", "law2"))
+    listed: tuple = (("city", "name"), ("king", "name"), ("tongue", "law"),
+                     ("tongue", "law2"))
 
 
 class ContentError(Exception):

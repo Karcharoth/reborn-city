@@ -1,4 +1,4 @@
-"""The command line: python3 -m histgen gen|check|chronicle|why|names ...
+"""The command line: python3 -m histgen gen|check|chronicle|years|why|names
 
 Exit codes: 0 good, 1 faults were found, 2 bad usage or an unreadable file.
 """
@@ -9,7 +9,7 @@ import textwrap
 
 from histgen import names, rawfile
 from histgen.check import check, require_sound
-from histgen.chronicle import chronicle, seen
+from histgen.chronicle import chronicle, seen, years
 from histgen.content import ContentError, load
 from histgen.generate import generate
 from histgen.model import MAX_CITIES, HistoryError, is_number
@@ -61,8 +61,10 @@ def _parser():
     sub = command("chronicle", "tell a history in sentences")
     sub.add_argument("file")
     sub.add_argument("--seen", action="store_true",
-                     help="only what can be seen there, without names, dates "
-                     "or reasons")
+                     help="only what can be seen there, without dates or "
+                     "reasons")
+    sub = command("years", "print one line for each city, the newest first")
+    sub.add_argument("file")
     sub = command("why", "explain one fact")
     sub.add_argument("file")
     sub.add_argument("key")
@@ -147,6 +149,8 @@ def main(argv=None):
         require_sound(history, content)
         if args.command == "chronicle":
             text = (seen if args.seen else chronicle)(history, content)
+        elif args.command == "years":
+            text = years(history, content)
         elif args.command == "names":
             text = _names(history, content, args.blind)
         else:

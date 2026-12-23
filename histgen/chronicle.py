@@ -1,7 +1,8 @@
 """The bare chronicle: every city's facts in plain sentences, oldest first.
 
 It reads only the open records and the content files. chronicle() tells what
-is true and why; seen() tells only what somebody walking about would see.
+is true and why; seen() tells only what somebody walking about would see;
+years() gives a line for each city, to look at them side by side.
 """
 import textwrap
 
@@ -12,6 +13,7 @@ from histgen.model import HistoryError, split_reason
 WIDTH = 78
 IN_HEADING = ("name", "founded", "fell")
 OLD_HEART = "old-heart"     # what became of the heart of the city before
+DEED = "deed"               # what the ruler is remembered for
 PRIZE = "prize"             # what is worth stealing; it lies in the heart
 # What seen() says nothing of, since nobody would remark on it.
 UNREMARKABLE = (("openness", "wary"), ("wealth", "middling"),
@@ -99,6 +101,15 @@ def _anomaly(content, record):
             _sentence(content, record), _reason(content, record.why[0])]
 
 
+def _quoted(facts, city):
+    """Who it was that people went on quoting. Where no one man rules, he is
+    not called a ruler."""
+    own = "city/%d/" % city
+    several = facts[own + "ruler"].value in ("elders", "merchants")
+    return "The %s they went on quoting was %s." % (
+        "man" if several else "ruler", facts[own + names.RULER].value)
+
+
 def _city(content, records, facts, city):
     """The sentences about one city, as a list of lines."""
     own = "city/%d" % city
@@ -130,6 +141,10 @@ def _city(content, records, facts, city):
         if (record.what == "thing" or record.how in ("fixed", "anomaly")
                 or record.trait in IN_HEADING or record.key in loud
                 or content.locate(record.key).trait is content.loud):
+            continue
+        if record.trait == DEED:
+            lines += [[_quoted(facts, city)] + _with_reason(content, record),
+                      []]
             continue
         tell(record)
     return lines + [_anomaly(content, r) for r in odd]
@@ -176,6 +191,14 @@ def _heart_first(content, records, city):
     return ordered
 
 
+def _name_seen(facts, record):
+    """How somebody who walks about comes to know the ruler's name."""
+    written = facts["city/%d/writing" % record.city].value not in (
+        "none", "counters")
+    return ("One name is cut over doors and stamped on bricks: %s." if written
+            else "In the market people swear by one name, %s.") % record.value
+
+
 def _seen_in(content, records, facts, city):
     """What shows each fact of a city that is no placeholder, and its fall."""
     lines = []
@@ -186,6 +209,9 @@ def _seen_in(content, records, facts, city):
                 or trait.stub and not falls
                 or (record.key == "city/%d/%s" % (city, trait.name)
                     and (trait.name, record.value) in UNREMARKABLE)):
+            continue
+        if record.key == "city/%d/%s" % (city, names.RULER):
+            lines.append(_name_seen(facts, record))
             continue
         line = (trait.option_for(record.value).seen
                 or _sentence(content, record))
@@ -211,9 +237,9 @@ def _seen_in(content, records, facts, city):
 def seen(history, content):
     """What can be seen in each city, oldest first, as text.
 
-    There are no names, tongues, dates, layers or reasons in it, nothing says
-    which fact is loud or odd, and placeholders are left out, except for the
-    fall.
+    There are no tongues, dates, layers or reasons in it, and no name but the
+    one that people there quote; nothing says which fact is loud or odd, and
+    placeholders are left out, except for the fall.
     """
     facts = {r.key: r for r in history.records if r.what == "fact"}
     cities = []
@@ -225,3 +251,23 @@ def seen(history, content):
             " ".join(line for line in lines if line), WIDTH,
             break_on_hyphens=False)))
     return "\n\n".join(cities)
+
+
+def years(history, content):
+    """One line for each city, the newest first, as they are dug: its layer,
+    its name, its years, what it had of its age, and whom it quoted."""
+    if content.trait("city", "age") is None:
+        raise HistoryError("these content files have no ages")
+    facts = {r.key: r.value for r in history.records if r.what == "fact"}
+    columns = ("name", "founded", "fell", "age", "metal", "signs", "money",
+               names.RULER)
+    rows = [("layer",) + columns[:-1] + ("ruler",)]
+    for city in range(history.cities, 0, -1):
+        found = [facts.get("city/%d/%s" % (city, name), "-")
+                 for name in columns]
+        found[1:3] = [_year(year) for year in found[1:3]]
+        rows.append([str(history.cities + 1 - city)] + found)
+    wide = [max(len(row[n]) for row in rows) for n in range(len(rows[0]))]
+    return "".join("  ".join(
+        text.ljust(width) for text, width in zip(row, wide)).rstrip() + "\n"
+        for row in rows)

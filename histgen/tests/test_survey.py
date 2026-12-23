@@ -6,6 +6,7 @@ import tempfile
 import unittest
 
 from histgen import names
+from histgen.rulers import KING
 from histgen.tests import helpers, survey
 
 SEEDS = 12
@@ -61,7 +62,8 @@ class Parts(unittest.TestCase):
             full = survey.by_city(helpers.history(content, seed))
             less = survey._without_names(content, seed)
             self.assertEqual(less, {city: [
-                r for r in records if not names.is_about_names(r)]
+                r for r in records if not (
+                    names.is_about_names(r) or KING in r.key.split("/"))]
                 for city, records in full.items()})
 
     def test_parts_that_are_no_whole(self):

@@ -59,3 +59,22 @@ no-charcoal + walls=timber : no young tree for miles, and houses of poplar
 changed-at-the-gate + guards=nobody : somebody sat at a gate that nobody kept
 nobody-near-enough + fall/kind=invasion : nobody was strong enough, and it was sacked
 counted-by-feel + lesson=cold-hearths : no light after the evening horn
+
+# What the ruler is remembered for
+king/deed=rebuilt + old-heart=kept : pulled down, and still standing
+king/deed=rebuilt + heart=tombs : pulled down the tombs
+king/deed=rebuilt + heart=well : pulled down a well
+king/deed=rebuilt + heart=fold : pulled down the pens
+never-buried-at-all + livelihood=fishing : ploughs
+never-buried-at-all + livelihood=herds : ploughs
+one-well-too-many + water=canal : a second well
+one-well-too-many + water=river : a second well
+one-well-too-many + water=marsh : a second well
+raiders-came-once-more + king/deed=paid-off : not expected again, and paid
+not-worth-a-march + king/deed=paid-off : passed it by, and were paid
+not-worth-a-march + king/deed=victory : passed it by, and an army was met
+king/deed=gate + careful-tolls : it stayed shut, and carters paid tolls
+king/deed=gate + last-years-toll : it stayed shut, and carts went through
+king/deed=gate + livelihood=trade : it stayed shut
+king/deed=gate + lesson=left-spears : it stayed shut, and visitors left spears
+king/deed=gate + insider=escort : it stayed shut, and strangers walked about

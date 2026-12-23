@@ -1,0 +1,221 @@
+# The one of all who ruled the city whom people went on quoting. A village has
+# nobody whose name would be cut into anything.
+#
+# What he is remembered for looks forward or back. About half of these look back
+# at the last fall, so that a name on a wall warns of the city below. No
+# reason is given that the last four had.
+
+thing:king:city
+fixed:yes
+single:yes
+
+trait:name:king:text
+coined:yes
+minor:yes
+seen:look:What people swear by in the market, and cut over their doors where anybody can write.
+seen:play:Whoever knows the name knows which stretch of wall is older than which.
+
+trait:deed:king:sym
+seen:look:What is carved, painted or sung beside the name.
+seen:look:Which of the city's works is older and better made than what stands round it.
+seen:play:What people here are proud of, or what the city below died of.
+option:rebuilt:0
+seen:look:The middle of the city is all one piece, larger and squarer than the lanes that run into it.
+text:He had the middle of the city pulled down and built again, larger.
+option:water:0
+seen:look:People in one quarter touch a certain stone before they drink, and say thank you to somebody.
+text:He brought water to a quarter that had none.
+option:victory:0
+seen:look:Broken shields hang in a row where everybody has to pass, and boys can tell you who dropped each one.
+text:He met an army in the open and sent it home.
+option:stores:0
+seen:look:One old measure hangs by the door of the stores, larger than the ones in use, and people pat it.
+text:He opened the stores in a hungry year.
+option:judgment:0
+seen:look:Two families sit on two benches with one judgment between them, and each reads out the half it likes.
+text:He settled the oldest quarrel in the city, and had it put in writing.
+option:road:0
+seen:look:A wall is painted with places that nobody here has seen, and the people in them are the wrong size.
+text:He sent men further than anyone there had been, and most of them came back.
+option:gate:0
+seen:look:The bar of the gate has grown a crust of old offerings, and it takes four men to lift.
+text:He shut the gate to strangers, and it stayed shut.
+option:banks:0
+seen:look:A line is cut on a stone by the water, higher than a man's head: so high it stood in the old city.
+text:He raised the banks above the mark that the old city's flood had left.
+option:wide-streets:0
+seen:look:Two streets cross the whole city, far too wide, and nobody may so much as set down a basket in them.
+text:He had two streets cut wide enough to stop a fire like the one that had burned the old city.
+option:oath:0
+seen:look:At noon everybody stops and says a few words with a hand on the nearest loaf. It is about the old city, and hunger.
+text:He had everyone swear that nobody there would starve as the old city had.
+option:paid-off:0
+seen:look:Sacks stand packed by the gate, and people say whom they are for: the ones who sacked the old city.
+text:He paid the people who had sacked the old city to stay at home.
+option:boast:0
+seen:look:A long wall is carved with the taking of the old city, every ladder of it.
+text:He had the taking of the old city carved all the way round one wall.
+option:pits:0
+seen:look:There is a walled square with no gate in it, and people pass on the other side. The old city's sick lie there.
+text:He had a wall put round the pits where the old city had thrown its dead.
+option:gathered:0
+seen:look:There is one very long low grave outside the walls, with nobody's name on it. The old city is in it.
+text:He had the bones of the old city gathered up and buried again.
+clause:taller-than-his-father:rebuilt:7
+if:heart:=:palace
+if:old-heart:!=:kept
+text:His father's hall was only as high as his grandfather's, and he could see it from his bed.
+clause:god-had-complained:rebuilt:6
+if:heart:=:tower
+if:old-heart:!=:kept
+text:The god told him in a dream that the stair was too narrow, and he had dreamt of nothing else since.
+clause:no-room-to-turn:rebuilt:7
+if:heart:=:market
+if:old-heart:!=:kept
+text:Two loaded donkeys could no longer pass each other there, and both sides had started carrying sticks.
+clause:owed-days-himself:water:6
+if:water:=:canal
+text:There was a stretch of ditch that nobody would own to, and he dug it with his own household.
+clause:went-on-digging:water:6
+if:water:=:wells
+text:The diggers wanted to stop at forty cubits, and he went down the shaft himself to talk to them.
+clause:outnumbered:victory:7
+if:arms:=:strong
+text:His men had been drilled until they were bored, and were glad to see somebody.
+clause:stood-on-the-carts:victory:5
+if:arms:=:middling
+text:He put every cart in the city in a row across the road, and the other side had come without a plan for carts.
+clause:before-they-asked:stores:8
+if:livelihood:=:barley
+if:lesson:!=:sealed-store
+text:He knew to a jar what was in there, and gave it out a week before anyone had meant to ask.
+clause:smelled-the-bread:stores:8
+if:heart:=:granary
+if:lesson:!=:sealed-store
+text:Everyone could see the great stores from his own door, and he said that he was tired of being looked at.
+clause:cut-over-the-bench:judgment:6
+if:writing:=:stone
+text:It was cut over the bench where both families had to sit, and neither could sit there without reading it.
+clause:two-copies:judgment:5
+if:writing:=:clay
+text:Each side was given a copy, and a third was kept for the day when somebody lost his.
+clause:read-out-yearly:judgment:6
+if:writing:=:ink
+text:It was read out once a year, and people stood in the street to hear their own grandfathers called liars.
+clause:asked-what-was-beyond:road:5
+if:livelihood:=:trade
+text:He asked every carter what lay past the last stop, and at last he paid some of them to find out.
+clause:ran-out-of-guests:road:5
+if:openness:=:open
+text:He had heard every guest at his table tell the same three stories, and wanted a fourth.
+clause:counted-the-boats:road:5
+if:water:=:marsh
+text:He wanted to know where the water went, and sent a boat to see.
+clause:spoons-went-missing:gate:7
+if:openness:=:closed
+if:guards:!=:nobody
+text:Two carters had gone off with his spoons, and he counted what was left every evening.
+clause:carts-want-in:gate:-60
+if:livelihood:=:trade
+text:A city that lives by what comes in at its gate cannot keep it shut for long.
+clause:half-of-it-in-tolls:gate:-60
+if:ruler:=:merchants
+text:Half of what the great houses lived on was paid by somebody who was coming in.
+clause:table-by-the-gate:gate:-60
+if:archive:=:gate-office
+text:There was a table at the gate for people to pay their tolls at, so there had to be people.
+clause:spears-on-the-rack:gate:-60
+if:lesson:=:left-spears
+text:There was some visitor's spear on the rack inside the gate every night of the year.
+clause:somebody-beside-him:gate:-60
+if:insider:=:escort
+text:Every stranger had one of the city's people beside him, so there had to be strangers.
+clause:somewhere-further-up:road:5
+if:water:=:river
+text:The river had to come from somewhere, and he did not like to be told that it was none of his business.
+clause:a-cubit-for-luck:banks:14
+if:prev>fall/kind:=:flood
+if:water:!=:wells
+if:settlers:!=:newcomers
+text:Every old man had a different mark to show him, so he took the highest and added a cubit.
+clause:baskets-for-everyone:banks:14
+if:prev>fall/kind:=:flood
+if:water:!=:wells
+if:settlers:!=:newcomers
+text:He walked the whole bank every spring, and anybody whom he met on it was handed a basket of earth.
+clause:as-high-as-the-silt:banks:20
+if:prev>fall/kind:=:flood
+if:water:!=:wells
+if:settlers:=:newcomers
+text:The diggers showed him how far up the slope the old silt went, and he stood there and looked down at the roofs.
+clause:somebody-in-the-bucket:gathered:20
+if:prev>fall/kind:=:flood
+if:water:=:wells
+text:Every new shaft went down through the old city's silt, and brought somebody up in the bucket.
+clause:under-the-rope:wide-streets:14
+if:prev>fall/kind:=:fire
+if:settlers:!=:newcomers
+text:He had a rope stretched from gate to gate, and whatever stood under it was gone by the new moon.
+clause:his-own-house-first:wide-streets:14
+if:prev>fall/kind:=:fire
+if:settlers:!=:newcomers
+text:He began by pulling down his own house, and after that nobody else could very well refuse.
+clause:black-all-the-way-down:wide-streets:20
+if:prev>fall/kind:=:fire
+if:settlers:=:newcomers
+text:Every footing went through a hand of black ash, and he asked what sort of fire leaves that much.
+clause:kept-it-short:oath:14
+if:prev>fall/kind:=:famine
+if:settlers:!=:newcomers
+text:He said it first himself, on an empty stomach, and it was noticed that he kept it short.
+clause:what-they-had-eaten:oath:14
+if:prev>fall/kind:=:famine
+if:settlers:!=:newcomers
+text:The old people had told him what was eaten at the end, and he could not put it out of his mind.
+clause:never-buried:gathered:20
+if:prev>fall/kind:=:famine
+if:settlers:=:newcomers
+text:Spades kept turning them up, thin ones and small ones, and most had never been buried at all.
+clause:cheaper-than-a-sack:paid-off:14
+if:prev>fall/kind:=:invasion
+if:settlers:!=:newcomers
+if:settlers:!=:conquerors
+if:wealth:!=:poor
+text:Somebody had worked out what the sack had cost, and a hundred sheep a year came to a good deal less.
+clause:supper-as-well:paid-off:14
+if:prev>fall/kind:=:invasion
+if:settlers:!=:newcomers
+if:settlers:!=:conquerors
+if:wealth:!=:poor
+text:They came for it every autumn, and were given supper as well, at a table with a good view of the spears.
+clause:drawn-very-small:boast:20
+if:settlers:=:conquerors
+text:Every captain wanted to be in it, and some of them had to be made very small.
+clause:four-to-a-hole:gathered:20
+if:prev>fall/kind:=:invasion
+if:settlers:!=:newcomers
+if:settlers:!=:conquerors
+if:wealth:=:poor
+text:They had been put under in a hurry, four to a hole, and their families wanted each of them called by name.
+clause:where-they-had-lain:gathered:20
+if:prev>fall/kind:=:invasion
+if:settlers:=:newcomers
+text:They lay in the streets where they had dropped, some with the arrow still in, and people wanted to use the streets.
+clause:greenest-grass:pits:14
+if:prev>fall/kind:=:plague
+if:settlers:!=:newcomers
+text:No grass anywhere was so green as the grass there, and he did not want it to be anybody's mutton.
+clause:children-played-there:pits:14
+if:prev>fall/kind:=:plague
+if:settlers:!=:newcomers
+text:Everyone's grandmother knew where they were, and children had begun to play there.
+clause:house-over-one:pits:20
+if:prev>fall/kind:=:plague
+if:settlers:=:newcomers
+if:water:!=:wells
+text:Somebody dug his footings down into one of them, and nobody would live in the house, or next to it.
+clause:one-well-too-many:pits:20
+if:prev>fall/kind:=:plague
+if:settlers:=:newcomers
+if:water:=:wells
+text:The second well went down through one of them, and nobody would drink from the third either.

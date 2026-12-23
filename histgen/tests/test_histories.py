@@ -15,7 +15,7 @@ from collections import Counter
 from histgen.check import check
 from histgen.chronicle import chronicle, seen
 from histgen.generate import generate
-from histgen.names import goes_untold, is_about_names, state_of
+from histgen.names import RULER, goes_untold, is_about_names, state_of
 from histgen.tests import helpers, time_marks
 from histgen.tests.survey import (
     CHAIN, Survey, by_city, descent_counts, facts_of, line_up, one_heart,
@@ -303,7 +303,7 @@ class Histories(unittest.TestCase):
         self.assertLessEqual(repeats, 200)
 
     def test_what_can_be_seen_gives_no_reason(self):
-        """Nor a name, a tongue, a date, what is loud or any placeholder but
+        """Nor a name but the ruler's, a tongue, a date, what is loud or any placeholder but
         the fall."""
         reasons = [c.text for _, c in list(self.content.clauses.values())
                    + list(self.content.oddities.values())]
@@ -317,9 +317,14 @@ class Histories(unittest.TestCase):
             "law", "law2", "name"] for _, line in t.seen]
         for history, text in zip(self.histories, self.seen):
             names = [r.value for r in history.records if r.trait == "name"]
-            self.assertEqual(len(names), 15)
-            for sentence in reasons + hidden + names:
+            quoted = [r.value for r in history.records
+                      if r.key.endswith("/" + RULER)]
+            self.assertEqual(len(names), 15 + len(quoted))
+            for sentence in reasons + hidden:
                 self.assertNotIn(sentence, text)
+            words = [word.strip(".") for word in text.split()]
+            self.assertEqual([name for name in words if name in names],
+                             quoted)
 
     # A word for each kind of heart that a line has to use to name the place.
     PLACES = {"tower": "tower", "palace": "palace", "market": "market",
@@ -556,7 +561,8 @@ class Histories(unittest.TestCase):
     def test_names_are_not_reused(self):
         for history in self.histories[:20]:
             names = [r.value for r in history.records if r.trait == "name"]
-            self.assertEqual(len(set(names)), 15)
+            self.assertGreaterEqual(len(names), 15 + 10)
+            self.assertEqual(len(set(names)), len(names))
 
 
 class Shares(unittest.TestCase):
@@ -704,6 +710,15 @@ class Time(unittest.TestCase):
         """Mostly; but now and then something was lost again."""
         self.assertShare("ordered right", "ordered", 85, 100)
         self.assertShare("backwards", "settled", 8, 20)
+
+    def test_rulers(self):
+        """About half of what they are remembered for warns of the city below,
+        and in few histories do three have the same reason."""
+        self.assertShare("looks back", "rulers", 40, 60)
+        self.assertShare("one reason of three", "histories", 0, 15)
+        for option in self.content.trait("king", "deed").options:
+            self.assertShare("deed " + option.id, "rulers", 1, 20)
+        self.assertTrue(12 * MANY <= self.count["rulers"] <= 14 * MANY)
 
     def test_coin(self):
         self.assertShare("coin somewhere", "histories", 85, 100)

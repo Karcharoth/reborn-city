@@ -10,6 +10,8 @@ parts can be added up. These have a mark:
                 of writing, and says which is older. Guessing gives 50%.
     backwards   8 to 20%. The share of neighbours of which the older city has
                 the better metal.
+    rulers      at least 40% of their deeds rest first on the city below, and
+                in at most 15% of histories three rulers have the same reason.
     coin        at least 85% of histories have a city that pays in coin, and in
                 at least 65% the newest does.
 """
@@ -18,10 +20,12 @@ from collections import Counter
 
 from histgen import years
 from histgen.model import MAX_CITIES, split_reason
+from histgen.rulers import KING
 from histgen.tests import helpers
 
 NEVER = os.path.join(helpers.DATA, "never.txt")
 AGES = ("early",) + years.AGES
+DEED = KING + "/deed"
 # What a reader of 'order' goes by, the oldest first. Two that are as old as
 # each other stand together.
 RANKS = {"metal": (("stone",), ("copper",), ("bronze",), ("iron",)),
@@ -137,6 +141,7 @@ def counts(content, seeds):
         count.update("never " + " + ".join(row) for row in denied)
         _count_years(count, cities)
         _count_things(count, cities)
+        _count_rulers(count, cities)
     return count
 
 
@@ -207,6 +212,25 @@ def _count_years(count, cities):
             count["settlers %s %s" % (value["settlers"], value["empty"])] += 1
 
 
+def looks_back(cities, n):
+    """Whether the first reason for its ruler's deed names the city below."""
+    deed = cities[n].why.get(DEED)
+    return deed is not None and any(key.startswith("city/%d/" % (n - 1))
+                                    for key in split_reason(deed[0])[1])
+
+
+def _count_rulers(count, cities):
+    first = Counter()
+    for n, city in enumerate(cities[1:], 1):
+        if DEED not in city.value:
+            continue
+        first[split_reason(city.why[DEED][0])[0]] += 1
+        count["rulers"] += 1
+        count["deed " + city.value[DEED]] += 1
+        count["looks back"] += looks_back(cities, n)
+    count["one reason of three"] += max(first.values(), default=0) >= 3
+
+
 # Printing
 
 
@@ -275,3 +299,11 @@ def figures(content, count):
     yield "coin, in its age", "as money: %s, as prize: %s" % tuple(
         share(count["coin as " + name], count["age coin"])
         for name in ("money", "prize"))
+    yield "rulers", "%.1f a history, %s look back; three with one reason in " \
+        "%s of histories" % (
+            count["rulers"] / seeds,
+            share(count["looks back"], count["rulers"]),
+            share(count["one reason of three"], seeds))
+    for option in content.trait(KING, "deed").options:
+        yield "  " + option.id, share(count["deed " + option.id],
+                                      count["rulers"])

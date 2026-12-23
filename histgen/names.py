@@ -9,8 +9,9 @@ words.txt, and the facts of a city's tongue say which changes to put them
 through. So whoever has the seed, the content files and the records has the
 words. No stream used here is the key of a record.
 
-For other parts of the generator: tongue_of(), coin_name(), carry_name() and
-unlike(). A name is a tuple of letters there; words.spell() writes it.
+For other parts of the generator: tongue_of(), coin_name(), names_so_far(),
+carry_name() and unlike(). A name is a tuple of letters there; words.spell()
+writes it.
 """
 from dataclasses import dataclass
 from functools import cached_property
@@ -27,6 +28,7 @@ ALIKE = 40              # a name this unlike another, or less, sounds like kin
 TRIES = 200             # to find a root that is fit
 TONGUE = "tongue"       # the kind of thing that a city's tongue is
 KEPT = "kept"           # what 'named-for' is if the old city's name was kept
+RULER = "king/name"     # the fact of a city that names the ruler it quotes
 PLAIN = "none"          # what 'epithet' is if there is none
 # The facts of a city that are about its name.
 OF_THE_NAME = ("old-name", "named-for", "epithet", "name")
@@ -442,7 +444,21 @@ def _laws(state, asking):
 
 
 def _names_before(state, city):
-    return [split(state.value("city/%d/name" % n)) for n in range(1, city)]
+    """The names of every city before this one, and of the ruler whom each
+    went on quoting."""
+    found = []
+    for n in range(1, city):
+        found.append(split(state.value("city/%d/name" % n)))
+        ruler = _fact(state, "city/%d/%s" % (n, RULER))
+        if ruler:
+            found.append(split(ruler))
+    return found
+
+
+def names_so_far(state, city):
+    """The same, and the name of this city."""
+    return _names_before(state, city) + [
+        split(state.value("city/%d/name" % city))]
 
 
 @dataclass

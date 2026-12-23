@@ -336,15 +336,38 @@ def _parts(facts, trait):
     return [(sorted(some), clauses, when) for some, clauses, when in parts]
 
 
+def _situations(content, city, trait):
+    """[(options taken, Asking, record of what was taken)]: how a draw may
+    stand. A fact that comes once has one; of two numbers, the second comes
+    after any option."""
+    asking = _asking(content, city, trait)
+    if not trait.repeats:
+        return [((), asking, None)]
+    both = [copy.copy(asking), copy.copy(asking)]
+    for number, one in enumerate(both, 1):
+        one.key, one.number = "%s/%d" % (asking.key, number), number
+    return [((), both[0], None)] + [
+        ((option.id,), both[1], Record(
+            both[0].key, city, "fact", trait.name, "derived", asking.own,
+            option.id)) for option in trait.options]
+
+
+def _live(options, mark, taken):
+    """The options left in a draw, if this speaks for and against them."""
+    return [option.id for option, (weight, reason) in zip(options, mark)
+            if option.id not in taken and option.weight + weight > 0
+            and (reason or option.free)]
+
+
 def tally(content, trait, cannot=()):
-    """Count what draws() would give, for a trait that does not repeat and has
-    no clause that is 'sure'.
+    """Count what draws() would give, for a trait that has no clause that is
+    'sure' and comes at most twice.
 
     cannot lists facts of a city that never meet, as dicts. They are left out
     where one clause or 'when' ties them together; elsewhere they are counted,
     since there it makes no difference that they can't meet.
     """
-    if trait.repeats or any(c.sure for c in trait.clauses):
+    if trait.high > 2 or any(c.sure for c in trait.clauses):
         raise ValueError("%s has to be walked with draws()" % trait.name)
     total = Tally(0, 0, 0, None, {c.id for c in trait.clauses})
     # In this draw every option stays, so that all that fired can be read.
@@ -354,17 +377,17 @@ def tally(content, trait, cannot=()):
     for facts, city in _cases(content, trait):
         groups_ = groups(content, trait, facts)
         empty = _state(content, range(1, city + 1))
-        asking = _asking(content, city, trait)
-        # (weight, whether anything speaks for it) of each option -> how many
-        # combinations come to that, and one of them.
-        sums = {((0, False),) * len(options): (1, ())}
-        always = set()
+        stands = _situations(content, city, trait)
+        # For each situation (weight, whether anything speaks for it) of each
+        # option -> how many combinations come to that, and one of them.
+        sums = {(((0, False),) * len(options),) * len(stands): (1, ())}
+        always = [set() for _ in stands]
         for places, clauses, when in _parts(facts, trait):
             part = copy.copy(trait)
             part.clauses = clauses
             chosen = [facts[at] for at in places]
             whens = _whens(content, chosen, city)
-            found, holds = {}, {c.id for c in clauses}
+            found, holds = {}, [{c.id for c in clauses} for _ in stands]
             for values, state in _states(content, chosen, [
                     [alike[0] for alike in groups_[at]] for at in places],
                                          empty, whens):
@@ -372,37 +395,45 @@ def tally(content, trait, cannot=()):
                         in zip(chosen, values) if not fact[0]}
                 if any(facts_.items() <= here.items() for facts_ in cannot):
                     continue
-                if when and conditions_hold(state, asking,
+                if when and conditions_hold(state, stands[0][1],
                                             trait.when) is None:
                     continue
-                rows = weigh(state, asking, part, options).rows
-                holds &= {f.clause.id for row in rows for f in row.fired}
-                mark = tuple((sum(f.weight for f in row.fired),
-                              any(f.weight > 0 for f in row.fired))
-                             for row in rows)
-                many, example = found.get(mark, (0, values))
-                found[mark] = (many + 1, example)
-            always |= holds
+                marks = []
+                for n, (taken, asking, record) in enumerate(stands):
+                    if record is not None:
+                        state.by_key[record.key] = record
+                    rows = weigh(state, asking, part, options).rows
+                    holds[n] &= {f.clause.id for row in rows
+                                 if row.option.id not in taken
+                                 for f in row.fired}
+                    marks.append(tuple((sum(f.weight for f in row.fired),
+                                        any(f.weight > 0 for f in row.fired))
+                                       for row in rows))
+                many, example = found.get(tuple(marks), (0, values))
+                found[tuple(marks)] = (many + 1, example)
+            for ids, more in zip(always, holds):
+                ids |= more
             added = {}
             for one, (many, example) in sums.items():
                 for other, (times, values) in found.items():
-                    mark = tuple((a[0] + b[0], a[1] or b[1])
-                                 for a, b in zip(one, other))
-                    before, first = added.get(mark, (0, example + values))
-                    added[mark] = (before + many * times, first)
+                    marks = tuple(tuple((a[0] + b[0], a[1] or b[1])
+                                        for a, b in zip(x, y))
+                                  for x, y in zip(one, other))
+                    before, first = added.get(marks, (0, example + values))
+                    added[marks] = (before + many * times, first)
             sums = added
-        if sums:
-            total.always &= always
-        for mark, (many, example) in sums.items():
-            live = sum(1 for option, (weight, reason) in zip(
-                trait.options, mark) if option.weight + weight > 0
-                and (reason or option.free))
-            total.combinations += many
-            if live == 1:
-                total.single += many
-            elif live == 0:
-                total.none += many
-                total.example = total.example or example
+        for marks, (many, example) in sums.items():
+            first = _live(trait.options, marks[0], ())
+            for n, (taken, _, _) in enumerate(stands):
+                if taken and taken[0] not in first:
+                    continue
+                live = len(_live(trait.options, marks[n], taken))
+                total.always &= always[n]
+                total.combinations += many
+                total.single += many * (live == 1)
+                total.none += many * (live == 0)
+                if live == 0:
+                    total.example = total.example or example + taken
     return total
 
 

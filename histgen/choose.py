@@ -351,6 +351,47 @@ def _fire(state, asking, trait, clause, options):
     return []
 
 
+class _Index:
+    """For speed only: the clauses of an owner by their first condition. Most
+    ask first whether one fact has one value, so that value says at once which
+    of them may hold."""
+
+    def __init__(self, clauses):
+        self.clauses = clauses
+        self.rest = []      # places of the clauses that ask something else
+        self.asked = {}     # (start, fact) -> {value: places}, a Path of it
+        for place, clause in enumerate(clauses):
+            first = clause.conditions[0] if clause.conditions else None
+            if (first is None or not first.plain or first.op != "="
+                    or first.path.start == "it"):
+                self.rest.append(place)
+                continue
+            key = first.path.start, first.path.steps[0].name
+            values, _ = self.asked.setdefault(key, ({}, first.path))
+            values.setdefault(first.literal, []).append(place)
+
+    def may_hold(self, state, asking):
+        """The clauses worth asking about, in the order of the file."""
+        places = list(self.rest)
+        for (_, name), (values, path) in self.asked.items():
+            at = _start(state, asking, path, "")
+            if not at:
+                continue
+            if (at, name) not in state.settled:
+                _guard(state, asking, at, name)
+            record = state.by_key.get(at + "/" + name)
+            if record is not None and record.value in values:
+                places += values[record.value]
+        places.sort()
+        return [self.clauses[place] for place in places]
+
+
+def _may_hold(state, asking, owner):
+    if owner.index is None or owner.index.clauses is not owner.clauses:
+        owner.index = _Index(owner.clauses)
+    return owner.index.may_hold(state, asking)
+
+
 def weigh(state, asking, owner, options):
     """Add up every clause that holds. Raises HistoryError if nothing is left.
 
@@ -362,12 +403,7 @@ def weigh(state, asking, owner, options):
     trait = None if isinstance(owner, Thing) else owner
     rows = [Row(option, 0, []) for option in options]
     sure = None
-    for clause in owner.clauses:
-        # For speed only: most clauses fail at their first condition.
-        first = clause.conditions[0] if clause.conditions else None
-        if (first is not None and first.plain and clause.option != "*"
-                and _holds(state, asking, first, "", "") is None):
-            continue
+    for clause in _may_hold(state, asking, owner):
         for option, keys in _fire(state, asking, trait, clause, options):
             for row in rows:
                 if row.option is option:

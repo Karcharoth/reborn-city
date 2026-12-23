@@ -177,6 +177,7 @@ class Trait:
     may_be_odd: bool = False
     usual: list = field(default_factory=list)
     oddities: list = field(default_factory=list)
+    index: object = field(default=None, repr=False, compare=False)
 
     @property
     def free(self):
@@ -222,6 +223,7 @@ class Thing:
     traits: list = field(default_factory=list)      # all, in order
     children: list = field(default_factory=list)    # names of kinds
     sealed: bool = False
+    index: object = field(default=None, repr=False, compare=False)
 
 
 @dataclass

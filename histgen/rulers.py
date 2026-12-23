@@ -27,10 +27,14 @@ def _name(state, asking):
     turn = city % len(senses)
     senses = senses[turn:] + senses[:turn]
     tongue = names.tongue_of(state, "city/%d/%s" % (city, names.TONGUE))
-    used = names.names_so_far(state, city)
-    found = (names.coin_name(tongue, senses, "man", used, used)
-             or names.coin_name(tongue, senses, "man", used))
+    found = tongue.world.once(_coined, tongue, senses,
+                              tuple(names.names_so_far(state, city)))
     return [(spell(found[0]), 1)] if found else []
+
+
+def _coined(tongue, senses, used):
+    return (names.coin_name(tongue, senses, "man", used, used)
+            or names.coin_name(tongue, senses, "man", used))
 
 
 def _may_be_set(state, asking, value):

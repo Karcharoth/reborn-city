@@ -41,6 +41,7 @@ together they give exactly what one run would:
     python3 -m histgen.tests.survey --merge a.json b.json
 """
 import argparse
+import gc
 import json
 import multiprocessing
 import os
@@ -788,7 +789,8 @@ def side_by_side(work, jobs):
     """map(), each job in a process of its own."""
     if len(jobs) == 1:
         return [work(jobs[0])]
-    with multiprocessing.Pool(len(jobs)) as pool:
+    # These processes make much and keep it, so there is nothing to collect.
+    with multiprocessing.Pool(len(jobs), gc.disable) as pool:
         return pool.map(work, jobs, 1)
 
 

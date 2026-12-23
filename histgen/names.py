@@ -40,6 +40,16 @@ class World:
     def __init__(self, words, seed):
         self.words, self.seed = words, seed
         self.palettes, self.known, self.tongues = {}, {}, {}
+        self.found = {}
+
+    def once(self, work, *given):
+        """What a function gives, worked out only the first time. For speed
+        only: whoever checks or tells a history asks again what its maker
+        asked. What is given must be all that the answer rests on."""
+        key = (work.__name__,) + given
+        if key not in self.found:
+            self.found[key] = work(*given)
+        return self.found[key]
 
     def tongue(self, name, laws=()):
         """The Tongue of a stock after these changes, made only once."""
@@ -198,7 +208,8 @@ class Tongue:
             a, b = shift[:2]
             if a != "V" and a not in self.letters:
                 continue
-            hit = 100 * len([w for w in words if change(w, shift) != w])
+            hit = 100 * len([w for w in words if (a == "V" or a in w)
+                             and change(w, shift) != w])
             if hit:
                 any_.append(id_)
             if not hit or id_ in self.laws or id_ in bar:
@@ -275,13 +286,17 @@ class Tongue:
                 else [other, head])
 
 
+def fresh(table, name, used, low=5, high=9):
+    """good(), but for whether it is a real name, which takes the longest."""
+    return (low <= len(name) <= high and len("".join(name)) <= LONGEST
+            and sayable(name) and name not in used and not echoes(name)
+            and not heavy(name) and not table.unfit(name))
+
+
 def good(table, name, used, low=5, high=9):
     """Whether a new name may be given. used has every name so far, and table
     is the Words that say what is blocked."""
-    return (low <= len(name) <= high and len("".join(name)) <= LONGEST
-            and sayable(name) and name not in used and not echoes(name)
-            and not heavy(name) and not table.unfit(name)
-            and not table.real(name))
+    return (fresh(table, name, used, low, high) and not table.real(name))
 
 
 def clear(name, others):
@@ -303,6 +318,14 @@ def distance(a, b):
 def unlike(a, b):
     """0 for the same name, 100 for nothing in common."""
     return distance(a, b) * 100 // max(len(a), len(b))
+
+
+def alike(a, b):
+    """Whether one sounds like kin of the other. Letters that a longer name
+    has more than a shorter one all have to be added: often that says it."""
+    long = max(len(a), len(b))
+    return (abs(len(a) - len(b)) * 100 // long <= ALIKE
+            and unlike(a, b) <= ALIKE)
 
 
 def carry_name(name, old, new, laws):
@@ -359,9 +382,9 @@ def coin_name(tongue, senses, kind, used, apart_from=(), clear_of=()):
 
     for name, sense in tries():
         # What is quickly asked is asked first.
-        if (clear(name, clear_of) and not any(
-                unlike(name, other) <= ALIKE for other in apart_from)
-                and good(tongue.table, name, used)):
+        if (fresh(tongue.table, name, used) and clear(name, clear_of)
+                and not any(alike(name, other) for other in apart_from)
+                and not tongue.table.real(name)):
             return name, sense
     return None
 
@@ -440,7 +463,9 @@ def _laws(state, asking):
     bar = ()
     if _fact(state, asking.own + "/speech") == "cousin":
         bar = own_laws(state, _of_city(asking.city - 1))
-    return [(law, 1) for law in tongue_of(state, asking.own).possible(bar)]
+    tongue = tongue_of(state, asking.own)
+    return [(law, 1) for law in tongue.world.once(Tongue.possible, tongue,
+                                                  tuple(bar))]
 
 
 def _names_before(state, city):
@@ -505,7 +530,15 @@ def candidates(state, city):
     named_for = state.value(own + "/named-for")
     if named_for == KEPT:
         return [(split(state.value(own + "/old-name")), ())]
-    tongue, used = tongue_of(state, _of_city(city)), _names_before(state, city)
+    tongue = tongue_of(state, _of_city(city))
+    return tongue.world.once(
+        _new_names, tongue, named_for, state.value("%s/%s" % (own, named_for)),
+        state.value(own + "/epithet"), tuple(_names_before(state, city)))
+
+
+def _new_names(tongue, named_for, value, epithet, used):
+    """The candidates for a city with these facts. used has the names before
+    it."""
     table, out = tongue.table, []
 
     def offer(name, senses, *limits):
@@ -516,8 +549,7 @@ def candidates(state, city):
             return True
         return False
 
-    heads = table.heads[named_for, state.value("%s/%s" % (own, named_for))]
-    epithet = state.value(own + "/epithet")
+    heads = table.heads[named_for, value]
     if epithet != PLAIN:
         for head in heads:
             offer(tongue.join(tongue.both(head, epithet)), (head, epithet),

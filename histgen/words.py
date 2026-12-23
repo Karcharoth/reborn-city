@@ -201,11 +201,13 @@ class Words:
         self._parts = re.compile("|".join(self.blocked["part"]) or r"(?!)")
         long = [word for word in map(split, near) if len(word) >= NEAR]
         self._inside = re.compile("|".join(map("".join, long)) or r"(?!)")
-        # Two names can be close only if they begin or end alike.
+        # Two names can be close only if they begin or end alike, and if their
+        # lengths are at most one apart.
         self._ends = {}
         for word in long:
-            for end in ((0, word[0]), (1, word[-1])):
-                self._ends.setdefault(end, []).append(word)
+            for size in (len(word) - 1, len(word), len(word) + 1):
+                for end in ((0, word[0], size), (1, word[-1], size)):
+                    self._ends.setdefault(end, []).append(word)
 
     def unfit(self, word):
         """Unfortunate in English, whatever it is the name of."""
@@ -224,7 +226,8 @@ class Words:
         return (text in self._names or text.startswith(self._starts)
                 or self._inside.search(text) is not None
                 or any(close(word, name)
-                       for end in ((0, word[0]), (1, word[-1]))
+                       for end in ((0, word[0], len(word)),
+                                   (1, word[-1], len(word)))
                        for name in self._ends.get(end, ())))
 
 

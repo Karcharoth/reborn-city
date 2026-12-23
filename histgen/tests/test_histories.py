@@ -24,9 +24,9 @@ from histgen.tests.test_data import NAMING, PRIVATE, ROOTS
 
 SEEDS = 200
 MANY = 1000
-# The parts, each for a process of its own. A seed of the first 200 takes almost
-# four times as long as another.
-PARTS = ((0, 104), (104, 230), (230, 615), (615, MANY))
+# The parts, each for a process of its own. A seed of the first 200 takes three
+# times as long as another.
+PARTS = ((0, 115), (115, 293), (293, 647), (647, MANY))
 SIZES = ["village", "town", "city", "great"]
 # What is done because of each fall. The first of each pair also makes the same
 # fall less likely.
@@ -70,16 +70,18 @@ def _part(seeds):
     they must be those that the generator makes."""
     content, (low, high) = helpers.real_content(), seeds
     before = Survey(content, [low - 1]).last if 0 < low < SEEDS else None
-    survey = Survey(content, range(low, min(high, SEEDS)), keep=True,
-                    before=before)
-    found = []
-    for history in survey.kept:
+    whole, found = Survey(content, ()), []
+    for seed in range(low, min(high, SEEDS)):
+        # One by one, since the words of the last history are kept at hand.
+        survey = Survey(content, [seed], keep=True, before=before)
+        whole.add(survey.counts())
+        before, history = survey.last, survey.kept[0]
         report = check(history, [], content)
-        same = history == helpers.history(content, history.seed)
+        same = history == helpers.history(content, seed)
         found.append((history, report.open + report.warnings
                       + ([] if same else ["the generator makes another"]),
                       chronicle(history, content), seen(history, content)))
-    return (survey.counts(), found, descent_counts(
+    return (whole.counts(), found, descent_counts(
         content, MANY, range(low, high), line_ups=False),
             time_marks.counts(content, range(low, high)))
 

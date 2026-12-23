@@ -173,7 +173,7 @@ class RealContent(unittest.TestCase):
 
     def tally(self, trait):
         """walk.tally(), or the same by hand where that cannot be used."""
-        if not (trait.repeats or any(c.sure for c in trait.clauses)):
+        if not any(c.sure for c in trait.clauses):
             return walk.tally(self.content, trait, CANNOT_BE)
         found = walk.Tally(0, 0, 0, None, {c.id for c in trait.clauses})
         for values, draw in walk.draws(self.content, trait):

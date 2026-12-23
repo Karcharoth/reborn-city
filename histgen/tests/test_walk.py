@@ -9,6 +9,14 @@ SMALL = HEAD + clause("a", "brick", 4, "water:=:canal") + clause(
     "b", "brick", -9, "arms:=:weak", "water:=:canal") + clause(
     "c", "stone", 4, "water:=:wells")
 
+CRAFTS = HEAD[:HEAD.index("trait:walls")] + (
+    "trait:craft:city:sym\nrepeats:2:2\nminor:yes\n"
+    "seen:look:Pots.\nseen:play:Padding.\n"
+    "option:pots:2\noption:nets:2\noption:bricks:1\n"
+    + clause("a", "pots", 4, "water:=:canal")
+    + clause("b", "nets", 5, "arms:=:weak")
+    + clause("c", "bricks", 6, "craft/1:=:nets"))
+
 
 def outcome(draw):
     return None if draw is None else [
@@ -87,14 +95,7 @@ class ShortCut(unittest.TestCase):
 
     def test_repeated_facts(self):
         """Two crafts, the second with or without nets as the first."""
-        text = HEAD[:HEAD.index("trait:walls")] + (
-            "trait:craft:city:sym\nrepeats:2:2\nminor:yes\n"
-            "seen:look:Pots.\nseen:play:Padding.\n"
-            "option:pots:2\noption:nets:2\noption:bricks:1\n"
-            + clause("a", "pots", 4, "water:=:canal")
-            + clause("b", "nets", 5, "arms:=:weak")
-            + clause("c", "bricks", 6, "craft/1:=:nets"))
-        full, short, empty = self.compare(*self.small(text))
+        full, short, empty = self.compare(*self.small(CRAFTS))
         # With canals, pots and then nothing unless the army is weak too.
         self.assertEqual(empty, [("canal", "strong", "pots"),
                                  ("wells", "strong")])
@@ -135,6 +136,11 @@ class ShortCut(unittest.TestCase):
             "seen:play:Padding.\noption:wide:1\noption:shut:2\n"
             + clause("e", "wide", 4, "walls:!=:reed")
             + clause("f", "shut", 4, "arms:=:weak")))
+        # Facts that come twice: the loud roots, and two crafts, of which the
+        # second may lean on the first or have nothing left.
+        small = helpers.odd_content()
+        cases.append((small, small.loud))
+        cases.append(self.small(CRAFTS))
         empty = 0
         for where, trait in cases:
             found = [d for _, d in walk.draws(where, trait)]

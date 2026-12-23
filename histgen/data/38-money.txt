@@ -20,6 +20,26 @@ option:shells:2
 text:It paid in shells.
 option:tokens:2
 text:It paid in stamped lumps of clay.
+option:coin:2
+text:It paid in coin.
+clause:not-yet-money:silver:-60
+if:age:=:early
+text:Silver was a kind of stone that shone, and nobody had thought of owing it to anyone.
+clause:too-little-of-it:silver:-60
+if:age:=:signs
+text:All the silver that anyone there had seen would have gone onto one hand.
+clause:face-on-one-side:coin:20
+if:age:=:coin
+if:ruler:=:palace
+text:The king had his bull stamped on one side, and whoever would not take it could explain that to his officers.
+clause:same-weight-every-time:coin:20
+if:age:=:coin
+if:ruler:!=:palace
+text:Little lumps of silver that all weighed the same had come up the road, and nobody missed the scales.
+clause:somebody-to-say:coin:10
+if:age:=:coin
+if:openness:=:open
+text:Strangers had coin and nothing else, and there was always somebody with a table out to say what each was worth.
 clause:ration-jars:barley:7
 if:ruler:=:temple
 text:The temple counted everything in rations, and every house already owned a measuring jar.
@@ -32,6 +52,12 @@ text:Nobody had anything saved, and people wanted wages that they could eat that
 clause:like-for-like:barley:5
 if:ruler:=:elders
 text:The old families kept the granary between them, and a measure of grain was the one thing they all trusted.
+clause:up-from-the-coast:shells:7
+if:age:=:early
+text:Shells came up from the coast a handful at a time, and nobody could make more of them at home.
+clause:cut-from-a-bar:silver:8
+if:age:=:horses
+text:Everyone who had silver had it in a coil at the wrist, and cut off a finger's breadth to pay with.
 clause:shearing-day:wool:8
 if:livelihood:=:herds
 text:A fleece was the one thing every family had at shearing.
@@ -81,6 +107,31 @@ usual:wool
 text:It should have paid in wool by weight.
 usual:shells
 text:It should have paid in shells.
+clause:soldiers-want-coin:coin:10
+if:age:=:coin
+if:arms:!=:weak
+text:A soldier will take his pay in coin or in somebody else's sheep, and coin was thought the cheaper.
+clause:no-scales-wanted:coin:20
+if:age:=:coin
+if:size:!=:village
+text:A stamped lump needs no scales, no clerk and no cousin to swear to it, and a crowd can be paid before noon.
+clause:not-past-the-gate:tokens:-20
+if:age:=:coin
+text:Nobody beyond the gate would take a lump of clay, and by then everyone bought something from beyond the gate.
+clause:nowhere-to-put-it:wool:-20
+if:age:=:coin
+text:A man with a purse was served while the man with the fleece was still looking for a dry place to put it down.
+clause:somebody-bites-it:coin:20
+if:prize:=:coin
+text:There was so much coin about that children knew the beasts on it before they knew their aunts.
+clause:nobody-waits-for-it:barley:-20
+if:age:=:coin
+text:Nobody with a purse would stand and wait while the man in front had his barley measured.
+clause:laughed-at-shells:shells:-20
+if:age:=:coin
+text:Carriers laughed at shells by then, and told the story at every stop.
+usual:coin
+text:It should have paid in coin.
 usual:tokens
 text:It should have paid in stamped lumps of clay.
 # In every city at least two of the six that follow are possible, and they are
@@ -91,30 +142,44 @@ text:Shells need only be counted, and a man was paid in front of people who had 
 oddity:every-seal-known:tokens:2
 if:openness:=:closed
 text:Everyone inside knew every seal, so a stamped lump was as good as a witness.
+oddity:counted-on-the-string:shells:2
+if:openness:=:wary
+text:Strangers had to wear their shells on a string outside the cloak, where anyone could count what they had come with.
 oddity:strangers-silver:silver:2
 if:openness:=:wary
+if:age:!=:early
+if:age:!=:signs
+if:age:!=:coin
 text:Strangers brought their silver in and carried it out again, and it was the one thing of theirs that could be weighed and believed.
 oddity:hard-to-hide:wool:2
 if:openness:=:wary
 text:A fleece is hard to hide under a cloak, and people liked to see what a stranger was carrying.
-oddity:too-many-purities:barley:2
+oddity:too-many-kinds:barley:2
 if:openness:=:open
-text:Foreign silver came in so many purities that people would sooner be paid in something they could eat.
+text:Strangers offered so many kinds of payment that people would sooner be paid in something they could eat.
 oddity:spent-before-leaving:tokens:2
 if:openness:=:open
 text:A stranger could be paid with a lump that only local houses would honour, so he spent it before he left.
 oddity:reckoned-in-fleeces:wool:8
 if:settlers:=:newcomers
+if:age:!=:coin
 text:They had reckoned everything in fleeces on the way there, and did not mean to learn other people's sums.
 oddity:owed-to-the-army:silver:8
 if:settlers:=:conquerors
+if:age:!=:early
+if:age:!=:signs
+if:age:!=:coin
 text:The army had been promised silver, and would not hear of being paid in goats.
 oddity:grain-stays-at-home:shells:8
 if:prev>fall/kind:=:famine
 if:settlers:!=:newcomers
+if:age:!=:coin
 text:After what they had heard of the old city's last year, nobody would let grain or a sheep out of the house to pay for anything.
 oddity:drop-it-in-hot-water:silver:8
 if:lesson:=:washing-gate
+if:age:!=:early
+if:age:!=:signs
+if:age:!=:coin
 text:Silver can be dropped in hot water before anyone picks it up, and a fleece or a sack of grain cannot.
 oddity:dug-up-silver:silver:8
 if:prev>money:=:silver

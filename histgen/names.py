@@ -356,9 +356,10 @@ def coin_name(tongue, senses, kind, used, apart_from=(), clear_of=()):
                     yield tongue.join([sense], ending), sense
 
     for name, sense in tries():
-        if (good(tongue.table, name, used) and clear(name, clear_of)
-                and not any(unlike(name, other) <= ALIKE
-                            for other in apart_from)):
+        # What is quickly asked is asked first.
+        if (clear(name, clear_of) and not any(
+                unlike(name, other) <= ALIKE for other in apart_from)
+                and good(tongue.table, name, used)):
             return name, sense
     return None
 

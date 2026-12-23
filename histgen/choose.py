@@ -243,7 +243,8 @@ def _holds(state, asking, condition, candidate, anyone):
         at, name = _start(state, asking, path, candidate), path.steps[0].name
         if not at:
             return None
-        _guard(state, asking, at, name)
+        if (at, name) not in state.settled:
+            _guard(state, asking, at, name)
         record = state.by_key.get(at + "/" + name)
         if record is None or (record.value == condition.literal) != (
                 condition.op == "="):
@@ -288,6 +289,17 @@ def conditions_hold(state, asking, conditions, candidate=""):
 
     The keys are in the order of the lines, without repeats.
     """
+    keys = []
+    for condition in conditions:
+        # For speed only: what follows would give the same.
+        if not condition.plain:
+            break
+        found = _holds(state, asking, condition, candidate, "")
+        if found is None:
+            return None
+        keys += found
+    else:
+        return list(dict.fromkeys(keys))
     anyones = [""]
     for condition in conditions:
         if condition.plain:
@@ -351,6 +363,11 @@ def weigh(state, asking, owner, options):
     rows = [Row(option, 0, []) for option in options]
     sure = None
     for clause in owner.clauses:
+        # For speed only: most clauses fail at their first condition.
+        first = clause.conditions[0] if clause.conditions else None
+        if (first is not None and first.plain and clause.option != "*"
+                and _holds(state, asking, first, "", "") is None):
+            continue
         for option, keys in _fire(state, asking, trait, clause, options):
             for row in rows:
                 if row.option is option:

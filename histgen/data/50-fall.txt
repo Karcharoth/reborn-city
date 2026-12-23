@@ -17,12 +17,12 @@ option:long:2
 range:200:300
 seen:look:The doorsteps have been worn through, turned over, and worn again.
 text:It outlasted the memory of its founders.
-clause:nobody-near-enough:long:6
+clause:for-a-long-time:long:6
 if:age:=:early
-text:There was nobody within ten days' walk who was strong enough to want it.
-clause:cheap-iron:short:6
+text:For a long time there was nobody within ten days' walk who was strong enough to want it.
+clause:arm-a-crowd:short:6
 if:age:=:iron
-text:Iron was cheap enough to put a blade in every hand, and there were more wars than there had ever been.
+text:Anyone with a red hill and some charcoal could arm a crowd by then, and there were more wars than ever before.
 clause:over-in-a-day:short:5
 if:age:=:letters
 text:Riders could be at the gate before the news of them, and a city could be lost between two meals.

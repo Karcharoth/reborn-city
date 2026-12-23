@@ -222,15 +222,15 @@ text:Spades had struck bodies there lying three deep.
 clause:somebody-elses-pride:quarried:7
 if:settlers:=:conquerors
 text:To them it was a heap of good building stuff with somebody else's pride in it.
-clause:nobody-to-say-no:quarried:6
+clause:short-of-stuff:quarried:6
 if:settlers:=:neighbours
-text:Their villages had always wanted good square stone, and there was nobody left to say no.
+text:Their villages were always short of something to build with, and there was nobody left to say no.
 clause:no-idea-what:turned:7
 if:settlers:=:newcomers
 text:Nobody could tell what it had been for, so nobody minded what was done with it.
-clause:half-remembered:turned:6
+clause:widest-for-miles:turned:6
 if:settlers:=:neighbours
-text:People half remembered that it had been important, and it was the widest space for miles.
+text:It had meant a great deal to the old city and not much to them, and it was the widest space for miles.
 clause:waited-for-bread:shunned:6
 if:prev>fall/kind:=:famine
 if:settlers:=:returned

@@ -28,3 +28,34 @@ only-thistles + salt-bush : nothing but thistles
 only-thistles + greener-lines : nothing but thistles
 mud-to-the-lintels + helping-themselves : since the week it fell
 looked-over-the-wall + helping-themselves : waited a decent while
+worn-well-heads + settlers=conquerors : through the dust, after two winters
+still-afraid-of-it + no-one-warned-them : nobody could say why; some knew why
+no-plough-in-it + nobody-to-ask : anyone's grandfather, where nobody was left
+next-to-their-grass + whose-was-it : no better claim, and every village claimed
+half-remembered + empty=some-years : three years later
+
+# What the city had of its age
+last-reader-dead + !older.signs=* : nobody there ever could read
+last-reader-dead + age=early : no signs anywhere
+iron-was-worse + prev.metal=iron : the first iron
+tin-road-forgotten + prev.metal=copper : they never had the tin that they forgot
+tin-road-forgotten + prev.metal=stone : the same
+river-bed-of-flint + water=wells : a river bed
+river-bed-of-flint + water=marsh : a river bed, and reeds and mud were free
+cheap-iron + iron-was-worse : a blade in every hand, and few were glad of it
+hooks-first + metal=stone : metal went into knives, and the blades were flint
+sees-to-itself + chase=asses : nobody could afford to feed a beast
+sees-to-itself + chase=chariots : nobody could afford to feed a beast
+sees-to-itself + chase=riders : nobody could afford to feed a beast
+paid-too-little + death=ignored : little thought, and a coin to pay his way
+red-metal + nothing-let-in : donkeys brought it, and nobody was let in
+boys-on-the-wall + guards=hired : the watch was mostly boys, and hillmen kept it
+boys-on-the-wall + guards=spearmen : the watch was mostly boys, or the king's men
+boys-on-the-wall + guards=porters : the watch was mostly boys, or temple porters
+boys-on-the-wall + guards=nobody : the watch was mostly boys, or nobody at all
+few-to-send + guards=nobody : not far from the gate, and nobody was at it
+sledges-only + mended-cart : oxen and a sledge, and carts at every hour
+no-charcoal + walls=timber : no young tree for miles, and houses of poplar
+changed-at-the-gate + guards=nobody : somebody sat at a gate that nobody kept
+nobody-near-enough + fall/kind=invasion : nobody was strong enough, and it was sacked
+counted-by-feel + lesson=cold-hearths : no light after the evening horn

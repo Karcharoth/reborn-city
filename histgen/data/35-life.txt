@@ -10,8 +10,8 @@ when:size:!=:village
 seen:look:What is stacked in the lanes to dry or cool, and what the lanes smell of.
 seen:play:What the workshops hold that is worth carrying off, and what it weighs.
 seen:play:What makes a likely present, bribe or disguise here, because everybody has some.
-option:bronze:2
-text:It was known for its bronze.
+option:smiths:2
+text:It was known for its smiths.
 same:look:The slag underfoot is older than the houses, and there is new slag on top of it.
 option:weaving:2
 text:It was known for its cloth.
@@ -31,10 +31,10 @@ same:look:The mud is full of old boat pegs, cut to the same length as the ones o
 option:dyes:2
 text:It was known for its dyes.
 same:look:The earth under the lanes is stained red a spade deep, and the gutters above it run red.
-clause:smith-in-every-lane:bronze:6
+clause:smith-in-every-lane:smiths:6
 if:arms:=:strong
 text:A spearhead bends, breaks or gets lent to a cousin, so there was work for a smith in every lane.
-clause:pins-paid-better:bronze:6
+clause:pins-paid-better:smiths:5
 if:settlers:=:conquerors
 text:The army's smiths had come with it, and they found that pins paid better than spearheads.
 clause:rest-was-spun:weaving:8
@@ -76,9 +76,12 @@ text:The old city's work was still asked for by name in other valleys, and nobod
 clause:kept-the-makers:@prev>craft:20
 if:settlers:=:conquerors
 text:They had killed the men who fought, and kept the men who could make things.
-clause:tin-from-far-off:bronze:-60
+clause:tin-from-far-off:smiths:-60
 if:wealth:=:poor
-text:Tin comes from a long way off, and nobody there could have paid the carter for it.
+text:Good metal comes from a long way off, and nobody there could have paid the carter for it.
+clause:no-smith-for-flint:smiths:-60
+if:metal:=:stone
+text:Any grandfather can knock an edge onto a flint, and nobody walks two days to have it done.
 clause:no-shellfish-there:dyes:-40
 if:wealth:=:poor
 if:openness:=:closed
@@ -177,6 +180,14 @@ usual:curfew
 text:Its streets should have been cleared after dark.
 usual:all-hours
 text:Its streets should have been busy at all hours.
+oddity:counted-by-feel:all-hours:8
+if:age:=:coin
+if:prev>fall/kind:!=:fire
+text:Coin can be counted by feel, so a stall that had always shut at dusk could stay open until the oil ran out.
+oddity:cut-purses:curfew:8
+if:age:=:coin
+if:guards:!=:nobody
+text:A purse comes away more quietly than a goat, and nobody who carried one cared to be out after dark.
 oddity:thief-or-customer:curfew:8
 if:livelihood:=:trade
 if:openness:=:open
@@ -385,6 +396,18 @@ usual:dried
 text:Its dead should have gone about dry and whole.
 usual:drowned
 text:Its dead should have gone about dripping wet.
+# These three keep 'money' from taking the anomaly of a city with coin.
+oddity:coin-in-the-mouth:bones:8
+if:age:=:coin
+if:burial:!=:water
+text:It had got about that people were buried with coin in their mouths, and after that no grave was left shut.
+oddity:paid-too-little:specters:8
+if:age:=:coin
+if:death:!=:ignored
+text:A dead man was given a coin to pay his way with, and some of them came back to say that it had been too little.
+oddity:stamped-by-the-dozen:images:8
+if:age:=:coin
+text:The man who cut the stamps for the coin found that he could stamp grandfathers too, by the dozen.
 oddity:takes-one-every-summer:drowned:8
 if:water:=:canal
 if:burial:!=:water
@@ -470,11 +493,11 @@ if:livelihood:=:herds
 text:The herdsmen could pay a winter's tax with one live wolf, and the king never sent one back.
 clause:counted-at-breakfast:armoury:7
 if:arms:=:strong
-text:The king's own spearmen had the best bronze in the city, and he liked to count it before breakfast.
+text:The king's own spearmen had the best blades in the city, and he liked to count them before breakfast.
 clause:behind-one-door:armoury:5
 if:wealth:=:poor
 if:arms:!=:weak
-text:There was so little bronze in the city that the king wanted all the best of it behind one door.
+text:There was so little good metal in the city that the king wanted all of it behind one door.
 
 trait:wares:city:sym
 minor:yes
@@ -493,7 +516,7 @@ text:People with money like to have it in a shape that they can wear.
 clause:bent-hooks:metal:5
 if:openness:!=:open
 if:wealth:!=:poor
-text:Old bronze can be melted and sold again as new, and everyone had a bent hook or a broken pin to sell.
+text:Old metal can be melted and sold again as new, and everyone had a bent hook or a broken pin to sell.
 clause:everyone-elses-ewes:livestock:7
 if:livelihood:=:herds
 text:Everyone had a ewe to sell, and an opinion of everyone else's.
@@ -593,18 +616,29 @@ option:onagers:2
 text:Its pens held wild asses as well as sheep.
 option:oxen:2
 text:Its pens held oxen as well as sheep.
+option:horses:2
+text:Its pens held horses as well as sheep.
+clause:foals-in-spring:horses:12
+if:chase:=:chariots
+text:Two horses to a car, two more to rest them, and somebody has to have the foals.
+clause:one-for-each-man:horses:12
+if:chase:=:riders
+text:A man who rides wants a horse of his own, and will not lend it to his brother.
 clause:eats-the-rope:goats:6
 if:water:=:wells
 text:A goat will do on what one bucket holds, and eat the rope as well.
-clause:sees-to-itself:goats:5
+clause:finds-its-supper:goats:5
 if:wealth:=:poor
-text:Nobody could afford to feed a beast, and a goat sees to that by itself.
-clause:cart-at-a-run:onagers:6
-if:arms:=:strong
-text:Spearmen like to be driven to a war, and nothing else would pull a cart at a run.
+text:A goat finds its own supper, and most people there had enough trouble finding theirs.
+clause:cart-at-a-run:onagers:8
+if:chase:=:asses
+text:Four were wanted at the gate, and one in three could never be broken to it.
 clause:few-broken-ribs:onagers:5
-if:wealth:!=:rich
+if:chase:=:foot
 text:They were there to be caught by anyone who dared, and cost nothing but a few broken ribs.
+clause:caught-as-foals:onagers:5
+if:chase:absent
+text:A foal that was caught wild cost nothing, and every family had one son who thought that he could tame it.
 clause:trough-at-one-go:oxen:6
 if:water:!=:wells
 text:There was water enough for a beast that drinks a trough dry at one go.
@@ -664,7 +698,7 @@ if:death:!=:feared
 text:A door that has been properly sealed keeps out damp, nephews and thieves.
 clause:buried-good-bronze:tomb-dogs:6
 if:wealth:=:rich
-text:Rich families bury good bronze with a man, and everybody knows it.
+text:Rich families bury good knives with a man, and everybody knows it.
 clause:could-feed-a-dog:tomb-dogs:5
 if:wealth:!=:rich
 text:Families that could not pay a watchman could feed a dog.

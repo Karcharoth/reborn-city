@@ -385,7 +385,7 @@ text:The dead of that place were none of theirs, and they had left their own in 
 trait:writing:city:sym
 root:yes
 seen:look:Marks on jar stoppers, doorposts and gates, or bare clay.
-seen:play:Tablets to read and take, or none.
+seen:play:Whether there is anything to read and take, and whether rain would spoil it.
 seen:play:Whether an order can be forged, or has to be learned by heart.
 option:clay:5
 text:It wrote on clay.
@@ -393,6 +393,50 @@ option:stone:3
 text:It wrote on stone.
 option:none:4
 text:It wrote nothing down.
+option:counters:2
+text:It kept its counts in small clay shapes, one for each sheep or sack.
+option:ink:2
+text:It wrote in ink, on skins and broken pots.
+clause:no-sign-for-it:clay:-60
+if:age:=:early
+text:Nobody within a month's walk had yet made a mark that meant a word.
+clause:no-mason-knew-one:stone:-60
+if:age:=:early
+text:A mason could cut a bull or a wheel, but not yet a name.
+clause:ink-was-to-come:ink:-60
+if:age:!=:letters
+if:age:!=:coin
+text:The signs of those days were too many and too slow for a pen.
+clause:gave-up-counters:counters:-60
+if:age:!=:early
+if:age:!=:signs
+if:empty:!=:ages
+text:People who have seen a list do not go back to a bag of little clay sheep.
+clause:one-shape-one-sheep:counters:9
+if:age:=:early
+if:livelihood:=:herds
+text:The herd boy was given a clay ram for every ram, and had to bring back as many of both.
+clause:sealed-in-a-ball:counters:7
+if:age:=:early
+if:ruler:=:temple
+text:What a house owed was shut up in a ball of clay, and the priest broke the ball in front of them.
+clause:nobody-to-show-them:none:9
+if:empty:=:ages
+if:age:!=:early
+if:prev>signs:absent
+text:Nobody had come by in generations who could have shown them how.
+clause:last-reader-dead:none:9
+if:empty:=:ages
+if:age:!=:letters
+if:age:!=:coin
+if:prev>signs:present
+text:The last man for miles who could read had been dead for generations, and nobody had missed him.
+clause:two-dozen-signs:ink:9
+if:age:=:letters
+text:Two dozen signs can be learned in a winter, and a broken pot costs nothing to write on.
+clause:roll-under-his-arm:ink:12
+if:age:=:coin
+text:A man could carry a year of accounts under one arm, if they were on skins.
 clause:whose-sheep:clay:7
 if:ruler:=:temple
 if:size:!=:great
@@ -416,7 +460,7 @@ if:livelihood:=:fishing
 text:What a crew knew about the shoals it kept to itself.
 clause:copied-slabs:stone:5
 if:prev>writing:=:stone
-text:Lettered slabs stuck out of the mound, and masons learned their signs by copying them.
+text:Lettered slabs stuck out of the mound, and people asked their own masons for the same again.
 clause:high-letters:stone:7
 if:ruler:=:temple
 if:size:=:great
@@ -443,7 +487,7 @@ clause:nothing-let-in:poor:5
 if:openness:=:closed
 if:livelihood:!=:trade
 if:ruler:!=:merchants
-text:Tin, copper and dyes all come from somewhere else, and nobody was let in to sell them.
+text:Most things worth having came from somewhere else, and nobody was let in to sell them.
 clause:free-mud:poor:5
 if:water:=:marsh
 text:Reeds, eels and mud were free to everyone, so nobody would pay for them.
@@ -489,10 +533,10 @@ if:ruler:=:temple
 text:Boys with strong backs were taken to carry offerings, and nobody taught them anything else.
 clause:spear-by-door:strong:5
 if:wealth:=:rich
-text:Bronze was dear, and here every household could afford to hang some beside the door.
-clause:hooks-first:weak:6
+text:A good spear was dear, and here every household could afford to hang one beside the door.
+clause:pot-first:weak:6
 if:wealth:=:poor
-text:What bronze there was went into knives and needles, and none was left over for spearheads.
+text:Few people could afford a spear as well as a cooking pot, and they had bought the pot.
 clause:watch-fires:middling:7
 if:openness:=:closed
 text:Every man took his turn beside the watch-fire, and learned at least which end to hold.

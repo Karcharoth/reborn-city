@@ -337,6 +337,7 @@ text:The shrine's doorkeepers were the only men in the city who had sworn never 
 
 trait:archive:city:sym
 when:writing:!=:none
+when:writing:!=:counters
 when:size:!=:village
 minor:yes
 seen:look:Shelves, jars, or rows of slabs.
@@ -405,6 +406,12 @@ text:Each family set up its marriages beside its own front door, where no cousin
 clause:tax-lists:strongroom:8
 if:ruler:=:palace
 text:The tax lists were kept behind the king's own bedroom, where only his steward went.
+clause:jar-under-the-bed:house-jars:6
+if:writing:=:ink
+text:Skins go into a jar, the jar goes under the bed, and the mice go somewhere else.
+clause:cat-and-a-lock:strongroom:6
+if:writing:=:ink
+text:Skins need a dry floor, a good door and a cat, and only one house in the city had all three.
 clause:sound-roof:strongroom:5
 if:writing:=:clay
 text:One leak turns a year of accounts back into mud, so they went under the best roof in the city.

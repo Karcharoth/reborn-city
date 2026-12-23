@@ -45,11 +45,11 @@ MEMORIES = [
     "still-armed", "open-mouths", "near-their-own", "same-centre",
     "same-tombs", "same-quay", "same-hall", "in-sight-of-them",
     "king-came-to-them",
-    "piece-in-a-chest", "nobody-to-say-no", "half-remembered",
+    "piece-in-a-chest", "short-of-stuff", "widest-for-miles",
     "waited-for-bread", "forty-men-to-take", "grandfathers-built-it",
     "way-their-parents-went", "slept-on-top", "washed-at-the-gate",
     "other-peoples-sons", "old-debts", "only-road-they-knew",
-    "next-to-their-grass", "way-to-the-fish", "which-were-sweet",
+    "no-line-in-the-grass", "way-to-the-fish", "which-were-sweet",
     "asked-for-by-name", "grain-stays-at-home", "same-well",
     "kept-the-makers", "brought-some-with-him", "more-than-they-said",
     "out-and-in-again", "grandmothers-songs", "married-each-other",
@@ -131,6 +131,8 @@ class Histories(unittest.TestCase):
                     low, high = 5, 45
                 if trait.name == "prize":
                     low, high = 5, 30
+                    if option.id == "coin":     # Time counts it in its age
+                        low = 1
                 if trait.root:
                     low = 3
                 elif trait.name == "kind":
@@ -451,7 +453,9 @@ class Histories(unittest.TestCase):
             ({"size": "village"}, {"heart": "tombs"}),
             ({"craft": "boats"}, {"water": "wells"}),
             ({"craft": "boats"}, {"boats": "hide-floats"}),
-            ({"craft": "bronze"}, {"wealth": "poor"}),
+            ({"craft": "smiths"}, {"wealth": "poor"}),
+            ({"craft": "smiths"}, {"metal": "stone"}),
+            ({"prize": "metal"}, {"metal": "stone"}),
             ({"streets": "curfew"}, {"guards": "nobody"}),
             ({"streets": "all-hours"}, {"lesson": "cold-hearths"}),
             ({"streets": "emptied"}, {"heart": "market"}),
@@ -531,7 +535,7 @@ class Histories(unittest.TestCase):
             ("no-cousins", "known-mothers"),
             ("other-peoples-sons", "sons-at-scales"),
             ("feast-every-day", "summer-camps"),
-            ("behind-one-door", "hooks-first")]
+            ("behind-one-door", "pot-first")]
         for first, second in impossible:
             self.assertTrue(self.text(first) and self.text(second))
         for seed, history in enumerate(self.histories):
@@ -680,6 +684,32 @@ class Time(unittest.TestCase):
                  in time_marks.ages_by_layer(self.count)[1:14]
                  if 100 * number > 85 * MANY]
         self.assertLessEqual(len(plain), 2)
+
+    def test_nothing_comes_before_its_age(self):
+        self.assertEqual([name for name in self.count
+                          if name.startswith("too early")], [])
+        self.assertEqual(self.count["oldest can be read"], 0)
+
+    def test_metal_writing_and_chase(self):
+        for name, low, high in (
+                ("metal stone", 5, 55), ("metal copper", 5, 55),
+                ("metal bronze", 5, 55), ("metal iron", 5, 55),
+                ("writing counters", 4, 10), ("writing ink", 5, 13),
+                ("writing none", 30, 40), ("chase foot", 12, 45),
+                ("chase asses", 12, 45), ("chase chariots", 12, 45),
+                ("chase riders", 12, 45)):
+            self.assertShare(name, "there " + name.split(" ")[0], low, high)
+
+    def test_what_is_older_can_be_told(self):
+        """Mostly; but now and then something was lost again."""
+        self.assertShare("ordered right", "ordered", 85, 100)
+        self.assertShare("backwards", "settled", 8, 20)
+
+    def test_coin(self):
+        self.assertShare("coin somewhere", "histories", 85, 100)
+        self.assertShare("coin in the newest", "histories", 65, 100)
+        self.assertShare("coin as money", "age coin", 70, 100)
+        self.assertShare("coin as prize", "age coin", 10, 30)
 
 
 if __name__ == "__main__":

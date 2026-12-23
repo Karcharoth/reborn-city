@@ -1,10 +1,17 @@
-"""What the years of many histories come to.
+"""What the years of many histories come to, and what goes with them.
 
 The survey prints these figures, and test_histories.py holds them to their
 limits over 1,000 histories. Everything is counted in whole numbers, so that
-parts can be added up.
+parts can be added up. These have a mark:
 
     never       histories in which a pair of data/never.txt meets. None may.
+    order       at least 85%. A reader sees two layers of one history, at least
+                four apart, with only their metal, signs, chase, money and kind
+                of writing, and says which is older. Guessing gives 50%.
+    backwards   8 to 20%. The share of neighbours of which the older city has
+                the better metal.
+    coin        at least 85% of histories have a city that pays in coin, and in
+                at least 65% the newest does.
 """
 import os
 from collections import Counter
@@ -15,7 +22,24 @@ from histgen.tests import helpers
 
 NEVER = os.path.join(helpers.DATA, "never.txt")
 AGES = ("early",) + years.AGES
-KING = "king/"
+# What a reader of 'order' goes by, the oldest first. Two that are as old as
+# each other stand together.
+RANKS = {"metal": (("stone",), ("copper",), ("bronze",), ("iron",)),
+         "signs": (("pictures",), ("strokes",), ("letters",)),
+         "chase": (("foot",), ("asses",), ("chariots",), ("riders",)),
+         "money": (("barley", "silver", "wool", "shells", "tokens"),
+                   ("coin",)),
+         "writing": (("counters",), ("clay", "stone"), ("ink",))}
+FAR = 4                 # layers apart, for that reader
+# What has no business in an age, and the first age that may have it.
+FIRST = {("metal", "copper"): "early", ("metal", "bronze"): "bronze",
+         ("metal", "iron"): "iron", ("writing", "clay"): "signs",
+         ("writing", "stone"): "signs", ("writing", "ink"): "letters",
+         ("signs", "letters"): "letters", ("money", "silver"): "bronze",
+         ("prize", "silver"): "bronze", ("money", "coin"): "coin",
+         ("prize", "coin"): "coin", ("chase", "asses"): "bronze",
+         ("chase", "chariots"): "horses", ("chase", "riders"): "iron",
+         ("flock", "horses"): "horses"}
 AFTER = -200            # the last city should have fallen by this year
 
 
@@ -69,9 +93,8 @@ def can_fail(content, row):
         if not equals:
             there &= name in content.clauses or name in content.oddities
             continue
-        kind, trait = ("king", name[len(KING):]) if name.startswith(
-            KING) else ("city", name)
-        found = content.trait(kind, trait)
+        kind, _, trait = name.rpartition("/")
+        found = content.trait(kind or "city", trait)
         if found is None or option not in ["*"] + [
                 o.id for o in found.options]:
             raise ValueError("never.txt: there is no %s" % item)
@@ -113,7 +136,60 @@ def counts(content, seeds):
         count["denied"] += bool(denied)
         count.update("never " + " + ".join(row) for row in denied)
         _count_years(count, cities)
+        _count_things(count, cities)
     return count
+
+
+def rank(city, name):
+    """How new something of a city is, or None if it has no such thing."""
+    value = city.value.get(name)
+    return next((n for n, some in enumerate(RANKS[name]) if value in some),
+                None)
+
+
+def is_worse(cities, n, name):
+    """Whether a city lacks what the one before it had, or has it in an older
+    kind."""
+    now, before = rank(cities[n], name), rank(cities[n - 1], name)
+    if name == "writing" and now is None:
+        now = -1            # it wrote nothing down
+    return None not in (now, before) and now < before
+
+
+def newer(one, other):
+    """1 if the plain reader takes the first city for the newer one, -1 for
+    the older one, and 0 if there is nothing to tell them apart."""
+    score = 0
+    for name in RANKS:
+        a, b = rank(one, name), rank(other, name)
+        if a is not None and b is not None:
+            score += (a > b) - (a < b)
+    return (score > 0) - (score < 0)
+
+
+def _count_things(count, cities):
+    for n, city in enumerate(cities[1:], 1):
+        value = city.value
+        for name in ("metal", "writing", "chase"):
+            if name in value:
+                count["there " + name] += 1
+                count["%s %s" % (name, value[name])] += 1
+        count["layer metal %d %s" % (n, value["metal"])] += 1
+        count.update("too early: %s=%s" % item for item, age in FIRST.items()
+                     if value.get(item[0]) == item[1]
+                     and AGES.index(value["age"]) < AGES.index(age))
+        if value["age"] == "coin":
+            for name in ("money", "prize"):
+                count["coin as " + name] += value.get(name) == "coin"
+        for other in cities[n + FAR:]:
+            count["ordered"] += 2
+            count["ordered right"] += 1 + newer(other, city)
+        if n > 1:
+            count["backwards"] += is_worse(cities, n, "metal")
+    count["oldest can be read"] += "signs" in cities[1].value
+    coin = [city.value["money"] == "coin" for city in cities[1:]]
+    count["coin somewhere"] += any(coin)
+    count["coin in the newest"] += coin[-1]
 
 
 def _count_years(count, cities):
@@ -181,3 +257,21 @@ def figures(content, count):
     yield "commonest age by layer", ", ".join(
         "%d %s %s" % (layer, age, share(number, seeds))
         for layer, age, number in ages_by_layer(count))
+    yield "metal, from the number", share(sum(
+        commonest(count, "layer metal %d " % n)[1]
+        for n in range(1, MAX_CITIES + 1)), count["cities"])
+    for name in ("metal", "writing", "chase"):
+        found = [item for item in sorted(count)
+                 if item.startswith(name + " ")]
+        yield name, ", ".join("%s %s" % (
+            item[len(name) + 1:], share(count[item], count["there " + name]))
+            for item in found)
+    yield "which is older", "order: %s" % share(count["ordered right"],
+                                                count["ordered"])
+    yield "backwards", share(count["backwards"], count["settled"])
+    yield "a city pays in coin", "%s of histories; the newest: %s" % (
+        share(count["coin somewhere"], seeds),
+        share(count["coin in the newest"], seeds))
+    yield "coin, in its age", "as money: %s, as prize: %s" % tuple(
+        share(count["coin as " + name], count["age coin"])
+        for name in ("money", "prize"))

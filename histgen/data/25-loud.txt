@@ -76,6 +76,12 @@ text:Nobody believed a promise until it was on a tablet, and lovers asked each o
 clause:masons-at-weddings:writing:8
 if:writing:=:stone
 text:Masons were asked to weddings before cousins were, since only they could cut the two names.
+clause:shapes-in-a-bag:writing:8
+if:writing:=:counters
+text:Every man wore his debts in a bag at his belt, and people could hear them click as he walked by.
+clause:scribbled-on:writing:6
+if:writing:=:ink
+text:There was no wall, jar or bench that somebody had not written on, mostly about somebody else.
 clause:three-times-over:writing:6
 if:writing:=:none
 text:Children were made to repeat each errand three times over, since no one could be sent a note.

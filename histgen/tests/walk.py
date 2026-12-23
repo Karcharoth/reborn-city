@@ -306,9 +306,14 @@ def _parts(facts, trait):
     return [(sorted(some), clauses, when) for some, clauses, when in parts]
 
 
-def tally(content, trait):
+def tally(content, trait, cannot=()):
     """Count what draws() would give, for a trait that does not repeat and has
-    no clause that is 'sure'."""
+    no clause that is 'sure'.
+
+    cannot lists facts of a city that never meet, as dicts. They are left out
+    where one clause or 'when' ties them together; elsewhere they are counted,
+    since there it makes no difference that they can't meet.
+    """
     if trait.repeats or any(c.sure for c in trait.clauses):
         raise ValueError("%s has to be walked with draws()" % trait.name)
     total = Tally(0, 0, 0, None, {c.id for c in trait.clauses})
@@ -335,6 +340,10 @@ def tally(content, trait):
                 state = _copy(empty)
                 for fact, value in zip(chosen, values):
                     _add(state, content, fact, value, city)
+                here = {fact[2].name: value for fact, value
+                        in zip(chosen, values) if not fact[0]}
+                if any(facts_.items() <= here.items() for facts_ in cannot):
+                    continue
                 if not _possible(state, values, whens) or when and (
                         conditions_hold(state, asking, trait.when) is None):
                     continue

@@ -11,9 +11,9 @@ seen:look:What there is at the heart of the city that people keep an eye on.
 option:silver:1
 seen:look:silver is kept bowl inside bowl, and somebody counts the bowls at dusk.
 text:The best of what it had was silver.
-option:bronze:1
-seen:look:good bronze is kept, every piece of it oiled and wrapped in a rag.
-text:The best of what it had was bronze.
+option:metal:1
+seen:look:good blades are kept, every one of them greased and wrapped in a rag.
+text:The best of what it had was good metal.
 option:cloth:1
 seen:look:bales of dyed cloth are stacked, and a loose thread would pay for supper.
 text:The best of what it had was cloth.
@@ -32,15 +32,41 @@ text:The best of what it had was beads.
 option:relics:1
 seen:look:things out of the old city stand in a row, and whoever goes in touches them for luck.
 text:The best of what it had had come out of the old city.
+option:coin:1
+seen:look:coin lies in jars, sorted by the beast on it, and somebody bites one in every ten.
+text:The best of what it had was coin.
+clause:no-such-thing-yet:coin:-60
+if:age:!=:coin
+text:Nobody had yet thought of putting a stamp on silver.
+clause:jar-for-each-beast:coin:14
+if:age:=:coin
+if:heart:=:market
+text:Every stall changed its takings there at dusk, and foreign beasts went into a jar of their own.
+clause:tax-in-coin:coin:14
+if:age:=:coin
+if:heart:=:palace
+text:Taxes had to be paid in the king's own coin, so all of it came home to him in the end.
+clause:landing-dues:coin:14
+if:age:=:coin
+if:heart:=:landing
+text:Boats paid their dues in whatever coin they had, and it was sorted there on wet days.
+clause:one-for-a-prayer:coin:14
+if:age:=:coin
+if:heart:=:tower
+text:A small coin was the price of a prayer, and people prayed a great deal.
+clause:left-for-a-loan-of-coin:coin:8
+if:age:=:coin
+if:ruler:=:merchants
+text:Coin was lent there, and it always came back with a little more than had gone out.
 clause:left-for-the-god:silver:6
 if:heart:=:tower
 text:Whoever had asked the god for something left silver there, and the god never gave any back.
 clause:gods-old-robes:cloth:5
 if:heart:=:tower
 text:The god had a new robe every year, and the old ones were too holy to wear and too good to burn.
-clause:where-he-can-see-it:bronze:5
+clause:where-he-can-see-it:metal:5
 if:heart:=:palace
-text:A king gives bronze to the men he trusts, and keeps the rest where he can see it.
+text:A king gives a good blade to a man he trusts, and keeps the rest where he can see them.
 clause:taxes-into-silver:silver:5
 if:heart:=:palace
 text:Taxes came in alive or going bad, and the king had them turned into something that would keep.
@@ -65,10 +91,10 @@ text:Grain was lent out from there, and whoever borrowed it had to leave somethi
 clause:finest-of-the-wool:cloth:5
 if:heart:=:fold
 text:The sheep were shorn there, and cloth from the finest wool was locked up before it could go home under somebody's shirt.
-clause:harness:bronze:5
+clause:harness:metal:5
 if:heart:=:fold
 if:wealth:!=:poor
-text:Bits, bells and buckles were hung up there out of the dung, and all of them were good bronze.
+text:Shears, sickles and knives were hung up there out of the dung, and nobody had better ones at home.
 clause:one-bead-a-wish:beads:6
 if:heart:=:well
 text:People dropped a bead in before they asked for anything, and once a year a boy was let down to fetch them up.
@@ -78,11 +104,11 @@ text:Bargains were sworn over the water, and what had been pledged stayed there 
 clause:lie-without-her-beads:beads:7
 if:heart:=:tombs
 text:People would go short themselves sooner than let a grandmother lie there without her beads.
-clause:his-best-knife:bronze:5
+clause:his-best-knife:metal:5
 if:heart:=:tombs
 text:A man was given his own knife and razor to take with him, and nobody dared to give him the second-best ones.
-clause:own-smiths-best:bronze:7
-if:craft:=:bronze
+clause:own-smiths-best:metal:7
+if:craft:=:smiths
 text:The smiths were judged by their best piece, and that one was never sold.
 clause:own-looms-best:cloth:7
 if:craft:=:weaving
@@ -99,15 +125,15 @@ text:With seals like theirs a thing could be shut up for ten years, and everyone
 clause:sound-barley:grain:5
 if:craft:=:beer
 text:One mouldy sack will spoil a brewing, so the sound barley was kept apart and watched.
-clause:from-the-best-stalls:bronze:12
+clause:from-the-best-stalls:metal:12
 if:wares:=:metal
 text:The metal stalls had the best corner of the market, and the strongest shutters.
 clause:from-the-sweet-stalls:oil:12
 if:wares:=:oils
 text:The oil sellers had the best corner of the market, and slept across the door of it.
-clause:all-of-it-in-there:bronze:10
+clause:all-of-it-in-there:metal:10
 if:court:=:armoury
-text:There was no better bronze outside the king's own armoury, and he had seen to that.
+text:There were no better blades outside the king's own armoury, and he had seen to that.
 clause:never-called-for:pledges:6
 if:ruler:=:merchants
 text:Every loan had a ring or a good knife behind it, and a surprising number were never called for.
@@ -117,6 +143,21 @@ text:Most people owed something to somebody, and the best that they had was on a
 clause:under-everyones-eye:grain:20
 if:lesson:=:sealed-store
 text:The sealed store was put where the most people would walk past it, so that nobody could be alone with the door.
+clause:nobody-wanted-it:silver:-60
+if:age:=:early
+text:Silver was a kind of stone that shone, and children were given it to play with.
+clause:rings-and-nothing-more:silver:-60
+if:age:=:signs
+text:There was silver enough for a few rings, and whoever had one was wearing it.
+clause:nothing-to-grease:metal:-60
+if:metal:=:stone
+text:Nobody posts a guard over flints, since anyone can pick up another on the way home.
+clause:blue-stones-for-a-king:beads:5
+if:heart:=:palace
+text:Whoever wanted something of the king brought blue stones, and he had them strung and counted.
+clause:left-by-boatmen:beads:5
+if:heart:=:landing
+text:Boatmen who could not pay their dues in anything better paid them in beads.
 clause:would-not-fill-a-bowl:silver:-40
 if:wealth:=:poor
 text:All the silver in the place would not have filled one bowl.

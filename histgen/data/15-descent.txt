@@ -49,10 +49,10 @@ clause:only-road-they-knew:neighbours:6
 if:prev>openness:!=:closed
 if:prev>livelihood:=:trade
 text:Every road that their donkeys had worn led to the old city's gate, and nobody cares to wear a new one.
-clause:next-to-their-grass:neighbours:6
+clause:no-line-in-the-grass:neighbours:6
 if:prev>openness:!=:closed
 if:prev>livelihood:=:herds
-text:Their winter grass lay next to the old city's, and nobody else had a better claim to the rest of it.
+text:Their winter grass lay next to the old city's, and a flock does not know where one ends and the other begins.
 clause:way-to-the-fish:neighbours:6
 if:prev>openness:!=:closed
 if:prev>livelihood:=:fishing
@@ -139,14 +139,14 @@ clause:whose-was-it:a-generation:6
 if:settlers:=:neighbours
 if:prev>size:!=:village
 text:Every village said that the mound was its own, and it took a generation of weddings to settle it.
-clause:still-afraid-of-it:ages:8
+clause:long-way-round:ages:8
 if:settlers:=:newcomers
 if:prev>fall/kind:=:plague
-text:It had a bad name long after anyone could say why, and shepherds took the long way round it.
-clause:no-plough-in-it:ages:8
+text:It had had a bad name for longer than anyone had been alive, and shepherds took the long way round it.
+clause:larks-on-the-ground:ages:8
 if:settlers:=:newcomers
 if:prev>fall/kind:=:famine
-text:Nobody had put a plough into it for as long as anyone's grandfather could remember.
+text:Nobody had lit a fire up there for so long that larks nested on the ground.
 clause:nobody-came-by:ages:8
 if:settlers:=:newcomers
 if:prev>fall/kind:!=:plague

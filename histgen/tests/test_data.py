@@ -14,11 +14,11 @@ from histgen.tests import helpers, walk
 
 ROOTS = ["water", "livelihood", "ruler", "openness", "death", "writing",
          "wealth", "arms"]
-DERIVED = ["settlers", "empty", "size", "loud", "heart", "old-heart", "turned-to",
-           "lesson", "burial", "walls", "guards", "archive", "craft",
-           "streets", "insider", "shades", "steps", "court", "wares",
-           "boats", "dole", "flock", "turns", "tomb-rule", "prize",
-           "money"]
+DERIVED = ["settlers", "empty", "size", "loud", "heart", "old-heart",
+           "turned-to", "lesson", "metal", "signs", "chase", "burial",
+           "walls", "guards", "archive", "craft", "streets", "insider",
+           "shades", "steps", "court", "wares", "boats", "dole", "flock",
+           "turns", "tomb-rule", "prize", "money"]
 # The same of a city's name and of its tongue, which test_names.py looks into.
 NAMING = ["named-for", "epithet", "speech", "stock"]
 ODD = ["heart", "old-heart", "burial", "guards", "streets", "insider",
@@ -28,8 +28,14 @@ PRIVATE = {"tower": "steps", "palace": "court", "market": "wares",
            "landing": "boats", "granary": "dole", "fold": "flock",
            "well": "turns", "tombs": "tomb-rule"}
 # What one other fact often decides alone, as it is meant to: newcomers always
-# bring a tongue of their own, and only they come after ages.
-SETTLED_BY_ONE = ("speech", "empty")
+# bring a tongue of their own, and only they come after ages. In most ages there
+# is one best metal, one way to write on clay, and nothing or one thing that a
+# man can drive.
+SETTLED_BY_ONE = ("speech", "empty", "metal", "signs", "chase")
+# What the roots never come to, so that nothing need follow from it. (That they
+# never do is a test in test_histories.py: nothing comes before its age.)
+CANNOT_BE = [{"age": "early", "writing": writing}
+             for writing in ("clay", "stone", "ink")]
 FALLS = ["flood", "fire", "famine", "invasion", "plague"]
 
 
@@ -70,6 +76,26 @@ class RealContent(unittest.TestCase):
     def test_falls(self):
         self.assertEqual([o.id for o in self.content.trait(
             "fall", "kind").options], FALLS)
+
+    def test_worse_metal_than_the_age_has_needs_a_reason(self):
+        """An age alone gives only the best that it has, or the first copper
+        and the flint beside it."""
+        best = {"early": 1, "signs": 1, "bronze": 2, "horses": 2, "iron": 3,
+                "letters": 3, "coin": 3}
+        metal = self.content.trait("city", "metal")
+        order = [option.id for option in metal.options]
+        self.assertEqual(order, ["stone", "copper", "bronze", "iron"])
+        worse = 0
+        for clause in metal.clauses:
+            asked = {c.path.text: c.literal for c in clause.conditions}
+            place = order.index(clause.option)
+            self.assertLessEqual(place, best[asked["age"]], clause.id)
+            if place < best[asked["age"]]:
+                worse += 1
+                self.assertGreater(len(asked), 1, clause.id)
+            if clause.id in ("iron-was-worse", "trusted-bronze"):
+                self.assertEqual(asked["prev>metal"], "iron")   # with '!='
+        self.assertGreaterEqual(worse, 10)
 
     def test_placeholders_are_marked(self):
         marked = {t.name for t in self.traits if t.stub}
@@ -138,7 +164,8 @@ class RealContent(unittest.TestCase):
         # The test must see a gap: take away any one that the anchor needs.
         trait = self.content.trait("city", "money")
         for oddity in trait.oddities:
-            if oddity.conditions[0].path.trait.name != "openness":
+            if (len(oddity.conditions) > 1
+                    or oddity.conditions[0].path.trait.name != "openness"):
                 continue    # one that comes on top of those
             less = copy.copy(trait)
             less.oddities = [o for o in trait.oddities if o is not oddity]
@@ -147,7 +174,7 @@ class RealContent(unittest.TestCase):
     def tally(self, trait):
         """walk.tally(), or the same by hand where that cannot be used."""
         if not (trait.repeats or any(c.sure for c in trait.clauses)):
-            return walk.tally(self.content, trait)
+            return walk.tally(self.content, trait, CANNOT_BE)
         found = walk.Tally(0, 0, 0, None, {c.id for c in trait.clauses})
         for values, draw in walk.draws(self.content, trait):
             found.combinations += 1
@@ -185,7 +212,8 @@ class RealContent(unittest.TestCase):
             found = self.tally(walk.made_loud(self.content, trait))
             self.assertEqual(found.none, 0, (trait.name, found.example))
         self.assertEqual(walked, ["burial", "walls", "guards", "craft",
-                                  "streets", "boats", "prize", "kind"])
+                                  "streets", "boats", "prize", "money",
+                                  "kind"])
 
     def test_every_root_has_something_left(self):
         for trait in self.traits:
@@ -211,8 +239,6 @@ class RealContent(unittest.TestCase):
                 (option("heart", "market").inside, "middle"),
                 # a sealed store, shut for years, whose grain nobody sows
                 (option("prize", "grain").seen, "seed"),
-                # bits, bells and buckles
-                (option("prize", "bronze").seen, "blade"),
                 # cities so large that people have to ask the way
                 (option("streets", "emptied").seen, "wall")):
             self.assertTrue(line)

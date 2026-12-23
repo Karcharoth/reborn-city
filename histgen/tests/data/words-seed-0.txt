@@ -149,7 +149,7 @@ stock grass, places agdu uzeg
   old          wuyal    wuyal
   silver       ulgaz    ulgas
   gate         yezur    yesur
-  wall         zerod    serod
+  wall         degel    degel
   water        zol      sol
   wind         wodgo    wodgo
   boundary     gebel    gebel

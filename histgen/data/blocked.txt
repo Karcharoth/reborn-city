@@ -447,3 +447,9 @@ whole:wilson winifred winona woody yamina yasemin yasmin yasmina
 whole:yehuda yigal yolanda yonatan yosef yoshiko youssef yusuf zadie
 whole:zafar zahid zahir zahra zaina zainab zakir zeynep zohar zohara
 whole:zoltan zoran zubaida zuleika
+# more that is silly or rude, or near it, at the start or at the end of a name
+start:emet neat but vudu
+end:short shirt fort rod fon pufe feshes khors
+# more living peoples, and names and words of today
+near:dusun tolai basoga busoga sulaman vodun voodoo
+whole:rased aksel batul denesha narsha

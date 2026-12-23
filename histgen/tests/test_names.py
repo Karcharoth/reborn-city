@@ -443,13 +443,19 @@ class Blocked(unittest.TestCase):
         for text in ("Marduk", "Mardukh", "Mardak", "Belmarduk", "Uruk",
                      # At the start of a longer name, but not further in.
                      "Ashuritu", "Urukkal", "Nabuzer", "Sikhesini",
+                     "Emetona", "Neatepat",
                      # At the end, but not further in.
-                     "Naddibol", "Limugulz", "Fitoktork",
+                     "Naddibol", "Limugulz", "Fitoktork", "Tershirt",
+                     "Weshort", "Boldirod", "Ofonofon",
                      # A slur anywhere; a word as a whole name.
                      "Benigger", "Hotel", "Banana"):
             self.assertTrue(refused(text), text)
+        # Living peoples, and one letter from them.
+        for text in ("Dusun", "Tolai", "Basiga", "Udusun"):
+            self.assertTrue(refused(text), text)
         for text in ("Balashur", "Hotelun", "Zoshabul", "Vefalemul",
-                     "Naddibal", "Bolirun", "Gulzebi"):
+                     "Naddibal", "Bolirun", "Gulzebi", "Shortunal",
+                     "Rodoberel", "Fonetef", "Olemeta"):
             self.assertFalse(refused(text), text)
 
     def test_roots_obey_what_holds_for_any_word(self):

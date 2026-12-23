@@ -319,7 +319,7 @@ text:Its dead went about as shadows.
 seen:look:Its dead are seen at the ends of streets, and are gone when the street is walked.
 option:bones:2
 text:Its dead went about as bare bones.
-seen:look:Bones of its dead lie in drifts in odd corners, and have not stayed as they were swept.
+seen:look:Bones of its dead have walked into odd corners and lie there in drifts, and don't stay where they are swept.
 option:dried:2
 text:Its dead went about dry and whole.
 seen:look:Its dead are dry, brown and whole, and turn their heads.

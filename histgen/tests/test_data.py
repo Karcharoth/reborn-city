@@ -263,7 +263,7 @@ class RealContent(unittest.TestCase):
                 # that nobody was left to ask, beside a reason that says so
                 ("months-behind-them", "nobody", "nobody-to-ask"),
                 # no food, beside nets that came up full or a full granary
-                ("raiders-mostly-knew", "feed", "years-of-nets"),
+                ("somebody-richer", "feed", "years-of-nets"),
                 # the nearest ground, beside graves a long walk off
                 ("paid-by-hole", "first soft ground", "clean-shafts"),
                 # guarded gates, beside gates that nobody kept

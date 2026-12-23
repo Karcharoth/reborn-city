@@ -114,10 +114,10 @@ clause:raiders-in-a-temper:some-years:6
 if:settlers:=:returned
 if:prev>fall/kind:=:invasion
 text:The raiders came by once more, found nothing, and went home in a bad temper.
-clause:no-old-people-left:a-generation:7
+clause:not-while-they-lived:a-generation:7
 if:settlers:=:returned
 if:prev>fall/kind:!=:fire
-text:The old people would not hear of going back, and nobody went until there were no old people left to ask.
+text:Those who had been old when it fell would not hear of going back, and nobody went while one of them was alive.
 clause:waited-to-be-sure:a-generation:4
 if:settlers:=:returned
 if:prev>fall/kind:=:fire

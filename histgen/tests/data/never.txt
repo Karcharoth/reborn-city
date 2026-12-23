@@ -16,6 +16,7 @@ worn-well-heads + settlers=conquerors : through the dust, after two winters
 last-reader-there + !older.signs=* : nobody there ever could read
 last-reader-there + age=early : no signs anywhere
 marked-stop + water=marsh : donkey-drivers stopped where only boats can go
+prev.water=wells + prev.fall/kind=famine + empty=some-years + water=marsh : dry
 turned-out-with-blocks + death=honoured : grandfathers thrown out with the rubble
 iron-was-worse + prev.metal=iron : the first iron
 tin-road-forgotten + prev.metal=copper : they never had the tin that they forgot
@@ -154,3 +155,5 @@ nobody-slept-there-yet + death=ignored : carried back to be buried there
 bandits-only + king/deed=victory : never stood against an army, and sent one home
 draw-the-thing + prev.signs=strokes : nobody had thought of what lay below
 mud-and-seed + furrows-set-by-it : no word for a plough, and ploughmen
+could-not-feed-a-team + flock=oxen : nobody could feed a team, and one is penned
+could-not-feed-a-team + flock=onagers : the same

@@ -60,7 +60,7 @@ MEMORIES = [
     "told-of-the-hunger", "second-try", "more-room-than-people",
     "small-families", "daughters-elsewhere", "same-plots-again",
     "wall-too-short", "burst-bank", "old-ditches", "ground-enough",
-    "no-old-people-left", "raiders-leavings", "never-paid-to-write",
+    "not-while-they-lived", "raiders-leavings", "never-paid-to-write",
     "nobody-taught-the-young"]
 
 # The sentences of data/never.txt that are gone or have other words now. One
@@ -70,24 +70,24 @@ GONE = {
     "bandits-only", "boys-on-the-wall", "buying-for-years",
     "came-for-dried-fish", "camped-in-a-ring", "careful-tolls",
     "carters-families", "carters-want-supper", "changed-at-the-gate",
-    "cheap-iron", "day-boats", "donkeys-knew-the-way", "drains-and-cellars",
-    "draw-the-thing", "few-children", "few-to-send", "fish-of-their-own",
-    "half-remembered", "hands-breadth", "helping-themselves", "high-letters",
-    "hooks-first", "last-dry-ground", "last-years-toll", "many-on-the-river",
-    "mark-on-a-wall", "mended-cart", "mended-twice", "mud-and-seed",
-    "never-buried-at-all", "next-to-their-grass", "no-charcoal",
-    "no-idea-what", "no-plough-in-it", "nobody-came-by",
-    "nobody-could-tell-them", "nobody-near-enough", "nobody-slept-there-yet",
-    "nobody-to-show-them", "not-worth-a-march", "nothing-let-in",
-    "nothing-on-the-hills", "only-thistles", "outgrew-wall",
+    "cheap-iron", "could-not-feed-a-team", "day-boats", "donkeys-knew-the-way",
+    "drains-and-cellars", "draw-the-thing", "few-children", "few-to-send",
+    "fish-of-their-own", "greener-lines", "half-remembered", "hands-breadth",
+    "helping-themselves", "high-letters", "hooks-first", "last-dry-ground",
+    "last-years-toll", "many-on-the-river", "mark-on-a-wall", "mended-cart",
+    "mended-twice", "mud-and-seed", "never-buried-at-all",
+    "next-to-their-grass", "no-charcoal", "no-idea-what", "no-plough-in-it",
+    "nobody-came-by", "nobody-could-tell-them", "nobody-near-enough",
+    "nobody-slept-there-yet", "nobody-to-show-them", "not-worth-a-march",
+    "nothing-let-in", "nothing-on-the-hills", "only-thistles", "outgrew-wall",
     "piece-in-a-chest", "pilgrims", "raiders-came-once-more",
     "rain-proof-name", "red-metal", "river-bed-of-flint", "room-for-anyone",
     "salt-bush", "sees-to-itself", "sledges-only", "smoke-from-there",
     "somewhere-for-grain", "spare-anything-sooner", "stamped-by-the-dozen",
     "stayed-for-the-next", "still-afraid-of-it", "three-day-house",
-    "tin-on-every-cart", "under-the-stumps", "until-it-was-dry",
-    "watch-fires", "where-they-began", "where-unloaded",
-    "wintered-side-by-side"}
+    "tin-on-every-cart", "under-the-stumps", "until-it-was-dry", "watch-fires",
+    "where-they-began", "where-unloaded", "wintered-side-by-side"}
+
 
 def _part(seeds):
     """What the tests below ask of these seeds: the counts of a Survey, and of

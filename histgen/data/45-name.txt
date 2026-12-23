@@ -20,7 +20,7 @@ text:It was named for what fed it.
 clause:called-home:kept:20
 if:settlers:=:returned
 if:old-name:present
-text:They had gone on saying that they came from there, even the children who had never seen it.
+text:They had gone on saying that they came from there, to anyone who asked and to most who didn't.
 clause:still-going-to:kept:17
 if:settlers:=:neighbours
 if:old-name:present

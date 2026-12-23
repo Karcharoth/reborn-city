@@ -20,10 +20,22 @@ clause:salt-canals:wells:8
 if:prev>water:=:canal
 if:prev>fall/kind:=:famine
 text:The old canals only brought more salt, so the settlers dug.
-clause:greener-lines:canal:5
+clause:old-lines-showed:canal:5
 if:prev>water:=:canal
 if:settlers:=:newcomers
-text:From the top of the mound anyone could see where the old canals had run, since the grass was greener there.
+text:From the top of the mound anyone could see where the old canals had run, and half of the digging was done.
+clause:first-thing-they-dug:canal:8
+if:prev>water:=:wells
+if:prev>fall/kind:=:famine
+text:The old wells gave nothing but mud, so the first thing that anybody dug was a ditch from the river.
+clause:steps-to-the-river:river:8
+if:prev>water:=:wells
+if:prev>fall/kind:=:famine
+text:The old wells gave nothing but mud, so steps were cut down to the river, and every jar came up them.
+clause:no-reeds-in-ten-years:marsh:-60
+if:prev>water:=:wells
+if:empty:=:some-years
+text:Ground that had wanted wells does not turn into a marsh in the time it takes to lose a roof.
 clause:old-ditches:canal:5
 if:prev>water:=:canal
 if:settlers:!=:newcomers
@@ -124,7 +136,7 @@ option:city:2
 seen:look:Quarters with their own gates, and people who need to ask the way.
 text:It grew into a city.
 option:great:2
-seen:look:Houses three storeys high, built against the outside of an older city wall.
+seen:look:Houses three storeys high, and in the middle a gate with no wall to it, left from when the city was smaller.
 text:It grew into a great city.
 clause:first-huts:village:sure
 if:prev:absent
@@ -480,7 +492,7 @@ clause:known-by-heart:none:6
 if:ruler:=:elders
 if:livelihood:!=:herds
 text:Old men who knew every family's business by heart had no use for a clerk.
-lost:look:Old writing turns up in the footings, and in the square an old man says who owes what to whom, and nobody contradicts him.
+lost:look:Old writing turns up in the footings, and in the square an old man says who owes what to whom, faster than anybody could look it up.
 clause:crew-secrets:none:5
 if:livelihood:=:fishing
 text:What a crew knew about the shoals it kept to itself.

@@ -26,7 +26,7 @@ option:water:0
 seen:look:People in one quarter touch a certain stone before they drink, and say thank you to somebody.
 text:He brought water to a quarter that had none.
 option:victory:0
-seen:look:Broken shields hang in a row where everybody has to pass, and boys can tell you who dropped each one.
+seen:look:Another city's shields hang in a row where everybody has to pass, and boys can tell you who in their street brought in which.
 text:He met an army in the open and sent it home.
 option:stores:0
 seen:look:One old measure hangs by the door of the stores, larger than the ones in use, and people pat it.

@@ -35,9 +35,9 @@ text:A boy grew up beside the man whose seat he would take, and had seen how it 
 clause:one-throne:short:6
 if:ruler:=:palace
 text:Three sons and one throne make a quarrel that comes round again every thirty years.
-clause:while-it-paid:middling:5
+clause:road-went-on-paying:middling:5
 if:ruler:=:merchants
-text:The great houses stayed for as long as the road paid, and most roads pay for a lifetime or two.
+text:The great houses stayed for as long as the road paid, and it paid for about as long as any road does.
 clause:counted-spears:short:6
 if:arms:=:weak
 text:Any neighbour could count the spears on the wall from the road.
@@ -59,9 +59,9 @@ text:A family needs ten years to get a field right, and does not leave it willin
 clause:years-of-nets:long:5
 if:livelihood:=:fishing
 text:The nets came up full in years when ploughmen elsewhere were eating their seed.
-clause:raiders-mostly-knew:long:5
+clause:somebody-richer:long:5
 if:wealth:=:poor
-text:Nothing in it was worth the trouble of carrying home, and raiders mostly knew it.
+text:It was known to be poor, and most raiders went to look for somebody who was not.
 clause:two-goats:middling:4
 if:wealth:=:middling
 text:People with two goats and a sound roof are slow to move away.

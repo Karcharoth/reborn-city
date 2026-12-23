@@ -34,10 +34,10 @@ clause:flint-is-free:stone:7
 if:age:=:early
 if:prev>metal:!=:copper
 text:Flint cost nothing but a cut thumb, and a copper knife cost a sheep.
-clause:chips-in-the-dust:stone:7
+clause:onto-any-stone:stone:7
 if:age:=:signs
 if:wealth:=:poor
-text:A man with nothing to trade can still knock an edge onto a stone.
+text:Few people there could pay for a copper knife, and anybody can knock an edge onto a stone.
 lost:look:One copper knife out of the old city hangs on a string, and the whole lane borrows it.
 clause:green-stone-that-bled:copper:6
 if:age:=:early
@@ -45,16 +45,16 @@ text:Somebody had put a green stone in a potter's kiln, and raked out a red one 
 clause:copper-in-the-hills:copper:8
 if:age:=:signs
 text:There was copper in the hills, and not yet anything better to spend wool on.
-clause:tin-shut-out:copper:8
+clause:not-through-a-shut-gate:copper:8
 if:age:=:bronze
 if:openness:=:closed
-text:Copper needs tin to be hard, and nobody who sold tin was let in.
-lost:look:An old bronze knife is the best in the street, and a trader's bar of tin has lain outside the gate since he was sent away.
+text:Copper needs tin to be hard, and the men who had tin would not sell it through a shut gate.
+lost:look:An old bronze knife is the best in the street, and strangers with tin to sell are sitting outside the gate, waiting to be let in.
 clause:no-tin-for-them:copper:7
 if:age:=:bronze
 if:wealth:=:poor
 text:Tin came from past the edge of the world, and was priced to suit.
-lost:look:An old bronze blade hangs in the smithy, and a trader's bar of tin has been handled by everybody and bought by nobody.
+lost:look:An old bronze blade hangs in the smithy, and traders' bars of tin have been handled by everybody and bought by nobody.
 clause:not-as-far-as-this:copper:10
 if:empty:=:ages
 if:age:=:bronze
@@ -95,7 +95,7 @@ clause:strangers-fire:bronze:8
 if:age:=:letters
 if:openness:=:closed
 text:The smiths who knew iron were strangers, and no stranger was let in to light a fire.
-lost:look:Rusty blades come up with every spade, and outside the gate stands a forge that a stranger was not let bring in.
+lost:look:Rusty blades come up with every spade, and outside the gate stand the forges of strangers, who were not let bring them in.
 clause:other-uses-for-a-hill:bronze:8
 if:age:=:letters
 if:livelihood:=:herds
@@ -109,7 +109,7 @@ clause:shut-out-the-smiths:bronze:5
 if:age:=:coin
 if:openness:!=:open
 text:A smith who knew iron was worth a good deal elsewhere, and none had been let stay there.
-lost:look:Rusty blades come up with every spade, and the stranger who says that he could make one is asked when he is leaving.
+lost:look:Rusty blades come up with every spade, and strangers who say that they could make one are asked when they are leaving.
 clause:ore-in-every-hill:iron:7
 if:age:=:iron
 text:Tin had stopped coming, and there is iron in any red hill for whoever has enough charcoal.
@@ -195,7 +195,7 @@ seen:look:What stands harnessed near the gate, if anything.
 seen:play:Whether somebody who runs can get away, and over what sort of ground.
 option:foot:0
 rank:0
-seen:look:Whoever gives chase does it on foot, and nothing at the gate runs faster than a man.
+seen:look:Whoever gives chase does it on foot, and whoever runs had better know the lanes.
 text:Its men ran after a thief on their own feet.
 option:asses:0
 rank:1
@@ -215,14 +215,14 @@ text:Nobody there had yet thought of sitting on anything that runs.
 clause:outrun-an-ox:foot:9
 if:age:=:signs
 text:An ox was the fastest thing that they could harness, and a thief can outrun an ox by walking.
-clause:could-not-feed-a-team:foot:6
+clause:dearer-than-the-loot:foot:6
 if:wealth:=:poor
-text:A team eats as much as ten men, and nobody there could have fed the ten men.
+text:A cart and a team cost more than anything that a thief there could carry off.
 lost:look:The manger at the gate is empty, and somebody has sold the harness.
 clause:as-far-as-the-corner:foot:4
 if:arms:=:weak
 text:There were too few soldiers to go far, so they shouted, and ran as far as the corner.
-lost:look:There is harness for a team on a hook at the gate, and too few men on the bench under it to hold one.
+lost:look:Old harness hangs on a long row of hooks, and there are more hooks than men with spears.
 clause:four-in-front:asses:8
 if:age:=:bronze
 text:Wild asses can be driven, if there are four of them and the driver has nothing to live for.

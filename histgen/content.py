@@ -23,6 +23,10 @@ A trait marked 'coined' has values that code makes up, so it may be a roll
 without a reason; if it lists options, they are the changes of sound that
 words.txt has, each with its sentence. That file and blocked.txt hold words and
 not declarations: words.py reads them.
+A clause may have a 'seen' line too, which is shown in place of its option's
+where it is the reason that is told. Options with a 'rank' stand in an order
+that people would sooner go up than down. Where a city has a lower one than the
+city before it, the 'lost' line of the reason shows what was lost, and why.
 Under the options of the heart, 'ruin' says what the next city has of it, and
 'inside' where in it things are kept, as the opening of a sentence.
 
@@ -87,6 +91,7 @@ class Option:
     ruin: str = ""          # what the next city has of it
     inside: str = ""        # where in it things are kept; opens a sentence
     same: str = ""          # what shows that the city before had it too
+    rank: int = None        # its place among options that can be lost
 
 
 @dataclass
@@ -137,6 +142,8 @@ class Clause:
     path: Path = None
     conditions: list = field(default_factory=list)
     text: str = ""
+    seen: str = ""          # shown in place of its option's line
+    lost: str = ""          # what shows that the city before had better
 
 
 class Oddity(Clause):
@@ -195,6 +202,12 @@ class Trait:
         """What shows that the city before had this value too, or ""."""
         option = self.option_for(value)
         return option.same or self.same if option else ""
+
+    def is_loss(self, value, before):
+        """Whether this value has a lower rank than what was there before."""
+        now, then = self.option_for(value), self.option_for(before)
+        return (now is not None and then is not None
+                and now.rank is not None and now.rank < then.rank)
 
     def option_for(self, value):
         """The option a value belongs to: its band, if it is a number."""
@@ -399,6 +412,7 @@ class _Loader:
             "seen": (self.line_seen, 2, 2), "ruin": (self.line_ruin, 1, 1),
             "inside": (self.line_inside, 1, 1),
             "same": (self.line_same, 2, 2),
+            "lost": (self.line_lost, 2, 2), "rank": (self.line_rank, 1, 1),
             "when": (self.line_when, 2, 3),
             "option": (self.line_option, 2, 2),
             "range": (self.line_range, 2, 2),
@@ -408,7 +422,7 @@ class _Loader:
         if handler is None:
             self.fail("unknown line '%s'" % name)
         function, low, high = handler
-        if name in ("text", "seen", "ruin", "inside", "same"):
+        if name in ("text", "seen", "ruin", "inside", "same", "lost"):
             fields = rest.split(":", high - 1)
         else:
             fields = rest.split(":")
@@ -533,13 +547,33 @@ class _Loader:
         if self.last is None:
             trait.seen.append((how, text))
             return
-        if not isinstance(self.last, Option):
-            self.fail("'seen' belongs under a trait or an option")
+        if not isinstance(self.last, (Option, Clause)):
+            self.fail("'seen' belongs under a trait, an option or a clause")
         if how != "look":
-            self.fail("an option can only have 'seen:look'")
+            self.fail("an option or a clause can only have 'seen:look'")
         if self.last.seen:
             self.fail("'seen' is given twice for '%s'" % self.last.id)
         self.last.seen = text
+
+    def line_lost(self, how, text):
+        self.need_trait()
+        if how != "look":
+            self.fail("'lost' needs 'look'")
+        if not isinstance(self.last, Clause) or isinstance(self.last, Oddity):
+            self.fail("'lost' belongs under a clause")
+        if self.last.lost:
+            self.fail("'lost' is given twice for '%s'" % self.last.id)
+        self.last.lost = text
+
+    def line_rank(self, rank):
+        trait = self.need_trait()
+        if (not isinstance(self.last, Option) or trait.kind != "city"
+                or trait.type != "sym" or trait.repeats):
+            self.fail("'rank' is for the options of single 'sym' facts of a "
+                      "city")
+        if self.last.rank is not None:
+            self.fail("'rank' is given twice for '%s'" % self.last.id)
+        self.last.rank = self.number(rank, 0)
 
     def line_ruin(self, text):
         self.of_heart("ruin", text)
@@ -934,6 +968,14 @@ class _Loader:
             self.fail("only one of 'root', 'fixed', 'chance' and 'coined' is "
                       "allowed")
         self.check_seen(trait)
+        ranked = [o for o in trait.options if o.rank is not None]
+        if ranked and len(ranked) < len(trait.options):
+            self.fail("some options of '%s' have a 'rank', and others don't"
+                      % trait.name)
+        for clause in trait.clauses:
+            if clause.lost and not ranked:
+                self.fail("'%s' has a 'lost' line, and no option a 'rank'"
+                          % clause.id, clause.where)
         if trait.fixed and trait.clauses:
             self.fail("'%s' is fixed, so it has no clauses" % trait.name)
         listed = (trait.kind, trait.name) in self.outside.listed
@@ -1131,7 +1173,7 @@ def _split_lines(text):
         name, _, rest = line.partition(":")
         if name == "text":
             texts.append("%s:%s\n" % (last, line))
-        elif name in ("seen", "ruin", "inside", "same"):
+        elif name in ("seen", "ruin", "inside", "same", "lost"):
             texts.append("%s%s:%s\n" % (trait, option, line))
         else:
             rules.append(line + "\n")
@@ -1139,7 +1181,7 @@ def _split_lines(text):
                 trait, option = rest.split(":")[0], ""
             elif name in ("option", "clause", "oddity"):
                 last = rest.split(":")[0]
-                option = "/" + last if name == "option" else ""
+                option = "/" + last
             elif name == "usual":
                 last = "usual/" + rest
     return rules, texts

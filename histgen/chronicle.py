@@ -91,6 +91,13 @@ def _reason(content, reason):
     return found[1].text
 
 
+def _clause(content, record):
+    """The clause that is told as the reason of a fact, or None."""
+    if not record.why or record.how == "anomaly":
+        return None
+    return content.clauses[split_reason(record.why[0])[0]][1]
+
+
 def _anomaly(content, record):
     """What was usual and its best reason, then what came and the reason."""
     usual = content.locate(record.key).trait.usual_for(record.expected)
@@ -213,7 +220,8 @@ def _seen_in(content, records, facts, city):
         if record.key == "city/%d/%s" % (city, names.RULER):
             lines.append(_name_seen(facts, record))
             continue
-        line = (trait.option_for(record.value).seen
+        reason = _clause(content, record)
+        line = (reason and reason.seen or trait.option_for(record.value).seen
                 or _sentence(content, record))
         if record.key == "city/%d/%s" % (city, PRIZE):
             # Its options end the sentence that the heart's 'inside' opens.
@@ -231,6 +239,9 @@ def _seen_in(content, records, facts, city):
         if (record.key == "city/%d/%s" % (city, trait.name)
                 and last and last.value == record.value):
             lines.append(trait.same_for(record.value))
+        if (record.key == "city/%d/%s" % (city, trait.name) and reason
+                and last and trait.is_loss(record.value, last.value)):
+            lines.append(reason.lost)
     return lines
 
 

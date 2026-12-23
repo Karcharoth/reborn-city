@@ -367,8 +367,33 @@ class RefusedSeen(Loading):
                           "only have 'seen:look'", 6)
         self.refuse_after(self.trait(*head, bricks="seen:look:Red.\n" * 2),
                           "given twice", 7)
-        self.refuse_after(self.trait(*head) + "seen:look:Red.\n",
-                          "under a trait or an option", 10)
+
+    def test_lines_under_a_clause(self):
+        """One in place of the option's, and one of what was lost, if the
+        options have an order."""
+        head = self.LOOK, self.MORE, self.PLAY
+        ranks = {"bricks": "rank:0\n", "stones": "rank:1\n"}
+        plain, ranked = self.trait(*head), self.trait(*head, **ranks)
+        self.load(BASE + plain + "seen:look:Red.\n")
+        content = self.load(BASE + ranked + "lost:look:Old stones.\n")
+        walls = content.things["city"].traits[-1]
+        self.assertEqual(walls.clauses[0].lost, "Old stones.")
+        self.assertTrue(walls.is_loss("brick", "stone"))
+        self.assertFalse(walls.is_loss("stone", "brick"))
+        self.assertFalse(walls.is_loss("brick", "brick"))
+        for extra, message in (
+                (plain + "seen:play:Red.\n", "only have 'seen:look'"),
+                (plain + "seen:look:Red.\n" * 2, "given twice"),
+                (plain + "lost:look:Old.\n", "no option a 'rank'"),
+                (ranked + "lost:look:Old.\n" * 2, "given twice"),
+                (ranked + "lost:play:Old.\n", "needs 'look'"),
+                (self.trait(*head, bricks="lost:look:Old.\n"),
+                 "belongs under a clause"),
+                (self.trait(*head, bricks="rank:0\n"), "others don't"),
+                (self.trait(*head, bricks="rank:0\nrank:1\n"),
+                 "given twice"),
+                (self.trait("rank:0\n", *head), "is for the options")):
+            self.refuse_after(extra, message)
 
     def test_minor(self):
         self.load(BASE + self.trait("minor:yes\n", self.LOOK, self.PLAY))

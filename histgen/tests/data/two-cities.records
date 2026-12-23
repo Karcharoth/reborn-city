@@ -1,7 +1,7 @@
 {"key":"world","city":0,"what":"thing","trait":"world","how":"fixed"}
+{"key":"world/first-year","city":0,"what":"fact","of":"world","trait":"first-year","value":"-3490","how":"roll","won":1,"total":1}
 {"key":"city/1","city":1,"what":"thing","of":"world","trait":"city","how":"fixed"}
 {"key":"city/1/name","city":1,"what":"fact","of":"city/1","trait":"name","value":"Ninuash","how":"roll","won":1,"total":4}
-{"key":"city/1/late","city":1,"what":"fact","of":"city/1","trait":"late","value":"10","how":"roll","won":1,"total":1}
 {"key":"city/1/founded","city":1,"what":"fact","of":"city/1","trait":"founded","value":"-3490","how":"fixed"}
 {"key":"city/1/water","city":1,"what":"fact","of":"city/1","trait":"water","value":"canal","how":"roll","won":5,"total":15}
 {"key":"city/1/livelihood","city":1,"what":"fact","of":"city/1","trait":"livelihood","value":"barley","how":"roll","won":5,"total":14}
@@ -24,7 +24,7 @@
 {"key":"city/1/fell","city":1,"what":"fact","of":"city/1","trait":"fell","value":"-3367","how":"fixed"}
 {"key":"city/2","city":2,"what":"thing","of":"world","trait":"city","how":"fixed"}
 {"key":"city/2/name","city":2,"what":"fact","of":"city/2","trait":"name","value":"Ashdubar","how":"roll","won":1,"total":4}
-{"key":"city/2/late","city":2,"what":"fact","of":"city/2","trait":"late","value":"41","how":"roll","won":1,"total":1}
+{"key":"city/2/empty","city":2,"what":"fact","of":"city/2","trait":"empty","value":"128","how":"roll","won":1,"total":1}
 {"key":"city/2/founded","city":2,"what":"fact","of":"city/2","trait":"founded","value":"-3239","how":"fixed"}
 {"key":"city/2/water","city":2,"what":"fact","of":"city/2","trait":"water","value":"canal","how":"roll","won":5,"total":15}
 {"key":"city/2/livelihood","city":2,"what":"fact","of":"city/2","trait":"livelihood","value":"barley","how":"roll","won":5,"total":14}
@@ -47,7 +47,7 @@
 {"key":"city/2/fell","city":2,"what":"fact","of":"city/2","trait":"fell","value":"-3175","how":"fixed"}
 {"key":"city/3","city":3,"what":"thing","of":"world","trait":"city","how":"fixed"}
 {"key":"city/3/name","city":3,"what":"fact","of":"city/3","trait":"name","value":"Eshkalum","how":"roll","won":1,"total":4}
-{"key":"city/3/late","city":3,"what":"fact","of":"city/3","trait":"late","value":"29","how":"roll","won":1,"total":1}
+{"key":"city/3/empty","city":3,"what":"fact","of":"city/3","trait":"empty","value":"144","how":"roll","won":1,"total":1}
 {"key":"city/3/founded","city":3,"what":"fact","of":"city/3","trait":"founded","value":"-3031","how":"fixed"}
 {"key":"city/3/water","city":3,"what":"fact","of":"city/3","trait":"water","value":"canal","how":"roll","won":5,"total":15}
 {"key":"city/3/livelihood","city":3,"what":"fact","of":"city/3","trait":"livelihood","value":"barley","how":"roll","won":5,"total":14}
@@ -70,7 +70,7 @@
 {"key":"city/3/fell","city":3,"what":"fact","of":"city/3","trait":"fell","value":"-2908","how":"fixed"}
 {"key":"city/4","city":4,"what":"thing","of":"world","trait":"city","how":"fixed"}
 {"key":"city/4/name","city":4,"what":"fact","of":"city/4","trait":"name","value":"Tubarra","how":"roll","won":1,"total":4}
-{"key":"city/4/late","city":4,"what":"fact","of":"city/4","trait":"late","value":"13","how":"roll","won":1,"total":1}
+{"key":"city/4/empty","city":4,"what":"fact","of":"city/4","trait":"empty","value":"81","how":"roll","won":1,"total":1}
 {"key":"city/4/founded","city":4,"what":"fact","of":"city/4","trait":"founded","value":"-2827","how":"fixed"}
 {"key":"city/4/water","city":4,"what":"fact","of":"city/4","trait":"water","value":"wells","how":"derived","won":13,"total":25,"why":["salt-canals city/3/water city/3/fall/kind"]}
 {"key":"city/4/livelihood","city":4,"what":"fact","of":"city/4","trait":"livelihood","value":"herds","how":"derived","won":11,"total":22,"why":["salt-bush city/3/fall/kind"]}

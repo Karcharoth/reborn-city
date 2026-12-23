@@ -3,6 +3,16 @@
 
 thing:world:-
 fixed:yes
+
+# Placeholders: the year of the first city, and how long the mound lay empty
+# before each of the others.
+trait:first-year:world:int
+stub:yes
+chance:yes
+seen:look:How deep the lowest floor lies.
+option:any:1
+range:-3500:-3440
+
 thing:city:world
 fixed:yes
 
@@ -15,12 +25,14 @@ option:Ashdubar:1
 option:Eshkalum:1
 option:Tubarra:1
 
-trait:late:city:int
+trait:empty:city:int
+when:prev:present
 stub:yes
 chance:yes
 seen:look:How deep the silt lies between this city and the one below.
 option:any:1
-range:0:60
+range:0:180
+text:The mound had lain empty for a time.
 
 trait:founded:city:int
 stub:yes

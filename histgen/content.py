@@ -930,8 +930,6 @@ class _Loader:
         if trait.root + trait.fixed + trait.chance + trait.coined > 1:
             self.fail("only one of 'root', 'fixed', 'chance' and 'coined' is "
                       "allowed")
-        if trait.chance and not trait.stub:
-            self.fail("'chance' is allowed only with 'stub'")
         self.check_seen(trait)
         if trait.fixed and trait.clauses:
             self.fail("'%s' is fixed, so it has no clauses" % trait.name)

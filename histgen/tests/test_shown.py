@@ -46,10 +46,14 @@ class Shown(unittest.TestCase):
              (8, "conquerors", "foreign", ("e-to-i", "u-to-o"), "Robalzad"),
              (9, "neighbours", "country", ("i-to-e", "k-to-kh"), "Robarzad")]
     MORE = {
-        2: {"city/10/tongue/stock": "river", "city/10/livelihood": "barley",
-            "city/10/named-for": "livelihood", "city/10/epithet": "new",
+        2: {"city/9/settlers": "newcomers", "city/9/livelihood": "trade",
+            "city/9/tongue/stock": "sands", "city/9/fall/kind": "plague",
+            "city/10/tongue/stock": "river",
+            "city/10/livelihood": "barley", "city/10/epithet": "new",
+            "city/10/named-for": "livelihood",
             "city/14/tongue/stock": "hills", "city/14/heart": "tower",
-            "city/14/named-for": "heart", "city/14/epithet": "shut"},
+            "city/14/named-for": "heart", "city/14/epithet": "shut",
+            "city/14/fall/kind": "fire"},
         99: {"city/6/tongue/stock": "sands", "city/6/heart": "fold",
              "city/6/named-for": "heart", "city/6/epithet": "none",
              "city/7/water": "wells", "city/7/named-for": "water",

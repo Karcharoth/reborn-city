@@ -4,18 +4,16 @@ walk() is the order of decisions, and follows the content files. The generator
 gives it a function that rolls; the checker gives it one that looks each record
 up in a file. Neither knows the order for itself.
 """
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
-from histgen import names
-from histgen.choose import (Asking, State, Streams, anomaly_key, choose,
-                            choose_oddity, chosen_record, conditions_hold,
-                            existence, odd_record, weigh, weigh_oddities)
+from histgen import names, years
+from histgen.choose import (Asking, NothingLeft, State, Streams, anomaly_key,
+                            choose, choose_oddity, chosen_record,
+                            conditions_hold, existence, odd_record, weigh,
+                            weigh_oddities)
 from histgen.content import Option
 from histgen.model import (CODE, MAX_CITIES, MAX_KEY, MAX_RECORDS, MAX_VALUE,
                            History, HistoryError, Record, size, split_reason)
-
-FIRST_YEAR = -3500
-YEARS_APART = 220
 
 
 @dataclass
@@ -31,27 +29,26 @@ class Sources:
             no candidate may be set by hand
     fixed   (kind, trait) -> f(state, asking): the list of values of a fixed
             fact: none, one, or several if it repeats
+    ranges  (kind, trait) -> f(state, asking, option): (low, high, open), the
+            part of the band that a number may come from here, and whether
+            the option is in the draw. A value set by hand may lie anywhere
+            in the band of an option that is
+    tired   (kind, trait) -> f(state, asking): the ids of clauses that were
+            told too lately to be in the draw
+    What 'ranges' or 'tired' keeps out is let in after all if there would be
+    nothing left.
     """
     slots: dict = field(default_factory=dict)
     options: dict = field(default_factory=dict)
     others: dict = field(default_factory=dict)
     fixed: dict = field(default_factory=dict)
-
-
-def _founded(state, asking):
-    late = int(state.value(asking.own + "/late"))
-    return [str(FIRST_YEAR + YEARS_APART * (asking.city - 1) + late)]
-
-
-def _fell(state, asking):
-    return [str(int(state.value(asking.own + "/founded"))
-                + int(state.value(asking.own + "/stood")))]
+    ranges: dict = field(default_factory=dict)
+    tired: dict = field(default_factory=dict)
 
 
 SOURCES = Sources(
     options=dict(names.OPTIONS), others=dict(names.OTHERS),
-    fixed={("city", "founded"): _founded, ("city", "fell"): _fell,
-           **names.FIXED})
+    fixed={**years.FIXED, **names.FIXED}, ranges=dict(years.RANGES))
 
 
 class Walk:
@@ -217,9 +214,32 @@ class Walk:
     def chosen_facts(self, trait, asking):
         for number in range(1, trait.high + 1):
             one = self.numbered(trait, asking, number)
-            draw = weigh(self.state, one, trait, self.options(trait, one))
+            draw = self.weighed(trait, one)
             draw.other = self.others(trait, one)
             self.ask(one, trait, draw, None)
+
+    def weighed(self, trait, asking):
+        """The Draw for a fact, within the limits of 'ranges' and 'tired'
+        unless they leave nothing."""
+        of, options = (trait.kind, trait.name), self.options(trait, asking)
+        limited, open_ = trait, options
+        if of in self.sources.tired:
+            told = self.sources.tired[of](self.state, asking)
+            limited = replace(trait, clauses=[c for c in trait.clauses
+                                              if c.id not in told])
+        if of in self.sources.ranges:
+            found = [(o, self.sources.ranges[of](self.state, asking, o))
+                     for o in options]
+            options = [replace(o, low=low, high=high)
+                       for o, (low, high, _) in found]
+            open_ = [o for o, (_, (_, _, there)) in zip(options, found)
+                     if there]
+        try:
+            return weigh(self.state, asking, limited, open_)
+        except NothingLeft:
+            if limited is trait and len(open_) == len(options):
+                raise
+            return weigh(self.state, asking, trait, options)
 
     def others(self, trait, asking):
         """What tells whether another value may be set by hand, or None."""

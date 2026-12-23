@@ -92,8 +92,9 @@ class Draw:
         """The row a value belongs to, or None. A value that may be set all
         the same gets one of its own, which is not among the others."""
         option = trait.option_for(value) if trait and trait.options else None
+        wanted = option.id if option else value
         for row in self.rows:
-            if row.option is option or row.option.id == value:
+            if row.option.id == wanted:
                 return row
         if self.other and self.other(value):
             return Row(Option(value, 1, (), free=True), 1, [])
@@ -113,6 +114,10 @@ class Draw:
                 "how": "derived" if derived else "roll",
                 "why": [make_reason(f.clause.id, f.keys)
                         for f in helped[:MAX_WHY]]}
+
+
+class NothingLeft(HistoryError):
+    """Every option of a draw has come to nothing."""
 
 
 class _Missing:
@@ -366,9 +371,9 @@ def weigh(state, asking, owner, options):
             row.weight = weight
     draw = Draw(rows, trait is not None and trait.free)
     if draw.total() == 0:
-        raise HistoryError("nothing is left in the draw for %s of %s"
-                           % (asking.name, asking.parent
-                              if trait is None else asking.own))
+        raise NothingLeft("nothing is left in the draw for %s of %s"
+                          % (asking.name, asking.parent
+                             if trait is None else asking.own))
     return draw
 
 

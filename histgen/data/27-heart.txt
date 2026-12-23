@@ -20,7 +20,7 @@ ruin:A square hill of brick, too regular to be a hill, with a stair up one side.
 inside:Up in the temple's tower,
 text:It was laid out round the temple's tower.
 option:palace:2
-seen:look:One long wall without windows, and one door wide enough for a chariot.
+seen:look:One long wall without windows, and one door wide enough for a loaded ox.
 ruin:Courts opening out of courts, and a bench along every wall for people kept waiting.
 inside:Inside the king's palace,
 text:It was laid out round the king's palace.
@@ -95,9 +95,13 @@ text:Threshing wants the flattest ground there is, and that was marked out befor
 clause:one-store:granary:5
 if:size:=:village
 text:There was one store for all of them, and every family liked to have its door in sight.
-clause:somewhere-for-grain:granary:6
+clause:hungry-on-the-road:granary:5
+if:settlers:=:newcomers
+text:They had been hungry on the road, and the first thing that anyone built was somewhere to put grain.
+clause:told-of-the-hunger:granary:6
 if:prev>fall/kind:=:famine
-text:There had been hunger all over that country, and the first thing that anyone built was somewhere to put grain.
+if:settlers:!=:newcomers
+text:Everyone had been told as a child what people will eat, and the first thing that anyone built was somewhere to put grain.
 clause:lambs-inside:fold:8
 if:livelihood:=:herds
 text:Wolves came down as far as the doorsteps, so the lambs were brought inside at dusk.
@@ -207,6 +211,7 @@ seen:look:That is the old city's heart, and it is in use, though it was plainly 
 text:The heart of the old city was put to another use.
 clause:same-need:kept:12
 if:heart:=:@prev>heart
+if:settlers:!=:newcomers
 text:They had the same need of one as the old city had had, and most of it was still standing.
 clause:piece-in-a-chest:kept:6
 if:settlers:=:returned
@@ -217,10 +222,10 @@ text:Spades had struck bodies there lying three deep.
 clause:somebody-elses-pride:quarried:7
 if:settlers:=:conquerors
 text:To them it was a heap of good building stuff with somebody else's pride in it.
-clause:helping-themselves:quarried:6
+clause:nobody-to-say-no:quarried:6
 if:settlers:=:neighbours
-text:Their villages had been helping themselves to it since long before anyone moved in.
-clause:no-idea-what:turned:8
+text:Their villages had always wanted good square stone, and there was nobody left to say no.
+clause:no-idea-what:turned:7
 if:settlers:=:newcomers
 text:Nobody could tell what it had been for, so nobody minded what was done with it.
 clause:half-remembered:turned:6

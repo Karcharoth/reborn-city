@@ -145,11 +145,12 @@ class RawFile(unittest.TestCase):
         with self.assertRaisesRegex(HistoryError, "another version"):
             rawfile.compare_content(history, self.content)
 
-    # What CODE 3 makes of tests/data/frozen, a copy of the content files that
-    # is never edited, so that only a change to the code can alter this. (Once
-    # it was: 'seen' lines, which decide nothing, when three became the rule.)
-    MADE_BY = (3, ["85d85fba5d705735", "3da525f5125559d0",
-                   "4b9f2b5705cd109e"])
+    # What CODE 4 makes of tests/data/frozen, a copy of the content files that
+    # is never edited, so that only a change to the code can alter this. (Twice
+    # it was: 'seen' lines, which decide nothing, when three became the rule,
+    # and the years, when CODE 4 changed what they are worked out from.)
+    MADE_BY = (4, ["edcfc0ee265d2174", "a6771fc2926e1aad",
+                   "5789c9f30250b709"])
 
     def test_output_changes_only_with_the_code_number(self):
         content = content_module.load(os.path.join(helpers.DATA, "frozen"))
@@ -163,7 +164,7 @@ class RawFile(unittest.TestCase):
 
     # The same for tests/data/frozen-kinds, which has what that lacks: things
     # that may be absent, repeated facts and references.
-    KINDS_MADE_BY = (3, ["638f65459d580105", "b4fffffda19c964c",
+    KINDS_MADE_BY = (4, ["638f65459d580105", "b4fffffda19c964c",
                          "c30876a3c4e6a801"])
 
     def test_output_of_the_other_kinds_changes_only_with_it(self):
@@ -192,7 +193,7 @@ class RawFile(unittest.TestCase):
                         % ((CODE, made),))
 
     # And for tests/data/frozen-odd: loud roots and anomalies.
-    ODD_MADE_BY = (3, ["12f5b9773c9856d7", "06314a02862b6164",
+    ODD_MADE_BY = (4, ["12f5b9773c9856d7", "06314a02862b6164",
                        "67079ccf2097c3ce"])
 
     def test_output_of_loud_and_odd_changes_only_with_it(self):
@@ -220,8 +221,8 @@ class RawFile(unittest.TestCase):
         good = self.data.decode("utf-8")
         for bad in ("", "{", "[]", "{}", good.replace("-history", ""),
                     good.replace('"version":1', '"version":2'),
-                    good.replace('"code":3,', ''),
-                    good.replace('"code":3,', '"code":"2",'),
+                    good.replace('"code":%d,' % CODE, ''),
+                    good.replace('"code":%d,' % CODE, '"code":"2",'),
                     good.replace('"seed":"8841"', '"seed":8841'),
                     good.replace('"seed":"8841"', '"seed":"08841"'),
                     good.replace('"seed":"8841"', '"seed":"%d"' % (1 << 64)),

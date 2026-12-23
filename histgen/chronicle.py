@@ -10,7 +10,7 @@ from histgen.content import HEART
 from histgen.model import HistoryError, split_reason
 
 WIDTH = 78
-IN_HEADING = ("name", "late", "founded", "fell")
+IN_HEADING = ("name", "founded", "fell")
 OLD_HEART = "old-heart"     # what became of the heart of the city before
 PRIZE = "prize"             # what is worth stealing; it lies in the heart
 # What seen() says nothing of, since nobody would remark on it.

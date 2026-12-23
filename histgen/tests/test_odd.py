@@ -22,8 +22,8 @@ Eshkalum, layer 2. Founded 3031 BC, fell 2908 BC.
 The temple ruled it. The temple's horn got the city out of bed and sent it
 home again. The canals had to be dug out every spring, and the temple kept the
 list of who owed days. Its people feared their dead. At dusk every household
-stopped work to set a lamp on the sill against its own grandfathers. It drew
-its water from canals. It lived on barley. It did not want strangers. It wrote
+stopped work to set a lamp on the sill against its own grandfathers. The mound
+had lain empty for a time. It drew its water from canals. It lived on barley. It did not want strangers. It wrote
 on clay. It was neither rich nor poor. Its soldiers were few. It buried its
 dead in clay coffins with sealed lids. People thought the dead walked home,
 and that a lid stamped with the family's own seal would turn them back. It
@@ -46,7 +46,8 @@ Tubarra, layer 1. Founded 2827 BC, fell 2753 BC.
 
 It lived by its flocks. Weddings, debts and wars all waited until lambing was
 over. Barley would not come up through the old city's salt, but salt-bush did,
-and sheep will eat salt-bush. It drew its water from wells. The old canals
+and sheep will eat salt-bush. The mound had lain empty for a time. It drew its
+water from wells. The old canals
 only brought more salt, so the settlers dug. The heads of the old families
 ruled it. A well waters so many head and no more, and the old men did the
 counting. It welcomed strangers. Drovers came from every valley to sell, and a

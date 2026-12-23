@@ -2,17 +2,30 @@
 # A disaster that nothing in the city favours cannot happen there.
 
 trait:stood:city:int
-stub:yes
 seen:look:How many floors lie one above another.
+seen:look:How far the doorsteps are worn down.
+seen:play:How deep the layer is, and how far apart its oldest and newest things can lie.
 option:short:2
-range:40:79
-text:It did not last three generations.
+range:60:99
+seen:look:The doorsteps are hardly worn.
+text:It did not last four generations.
 option:middling:2
-range:80:114
+range:100:199
+seen:look:The doorsteps are worn to a dip in the middle.
 text:It lasted about as long as most.
 option:long:2
-range:115:150
+range:200:300
+seen:look:The doorsteps have been worn through, turned over, and worn again.
 text:It outlasted the memory of its founders.
+clause:nobody-near-enough:long:6
+if:age:=:early
+text:There was nobody within ten days' walk who was strong enough to want it.
+clause:cheap-iron:short:6
+if:age:=:iron
+text:Iron was cheap enough to put a blade in every hand, and there were more wars than there had ever been.
+clause:over-in-a-day:short:5
+if:age:=:letters
+text:Riders could be at the gate before the news of them, and a city could be lost between two meals.
 clause:one-granary:long:6
 if:ruler:=:temple
 text:A granary with one keeper carried it through years when heirs would have fought.
@@ -46,9 +59,9 @@ text:A family needs ten years to get a field right, and does not leave it willin
 clause:years-of-nets:long:5
 if:livelihood:=:fishing
 text:The nets came up full in years when ploughmen elsewhere were eating their seed.
-clause:not-worth-a-march:long:5
+clause:raiders-mostly-knew:long:5
 if:wealth:=:poor
-text:Raiders passed it by for generations, since nothing in it was worth the trouble of carrying home.
+text:Nothing in it was worth the trouble of carrying home, and raiders mostly knew it.
 clause:two-goats:middling:4
 if:wealth:=:middling
 text:People with two goats and a sound roof are slow to move away.
@@ -179,5 +192,4 @@ if:lesson:=:washing-gate
 text:Most of what came in on people's hands was left behind in the trough.
 
 trait:fell:city:int
-stub:yes
 fixed:yes

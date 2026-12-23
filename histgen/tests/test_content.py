@@ -460,8 +460,14 @@ class RefusedTraits(Loading):
         self.load(BASE + head + "option:a:1\nrange:1:10\noption:b:1\n"
                   "range:11:20\n")
 
-    def test_chance_only_for_placeholders(self):
-        self.refuse_after(derived("chance:yes\n"), "only with 'stub'", 1)
+    def test_chance_may_decide_for_good(self):
+        """Not only a placeholder: some things no fact here can decide."""
+        content = self.load(BASE + "trait:first:world:int\nminor:yes\n"
+                            "chance:yes\nseen:look:Dust.\nseen:play:Depth.\n"
+                            "option:any:1\nrange:1:10\n")
+        trait = content.trait("world", "first")
+        self.assertTrue(trait.free)
+        self.assertFalse(trait.stub)
 
     def test_only_one_way_to_decide(self):
         self.refuse_after(derived("root:yes\nfixed:yes\n"), "only one of", 1)

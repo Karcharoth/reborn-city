@@ -6,7 +6,7 @@ import copy
 import unittest
 from collections import Counter
 
-from histgen import rawfile
+from histgen import rawfile, years
 from histgen.content import Trait
 from histgen.generate import generate
 from histgen.model import is_number
@@ -14,7 +14,7 @@ from histgen.tests import helpers, walk
 
 ROOTS = ["water", "livelihood", "ruler", "openness", "death", "writing",
          "wealth", "arms"]
-DERIVED = ["settlers", "size", "loud", "heart", "old-heart", "turned-to",
+DERIVED = ["settlers", "empty", "size", "loud", "heart", "old-heart", "turned-to",
            "lesson", "burial", "walls", "guards", "archive", "craft",
            "streets", "insider", "shades", "steps", "court", "wares",
            "boats", "dole", "flock", "turns", "tomb-rule", "prize",
@@ -27,6 +27,9 @@ ODD = ["heart", "old-heart", "burial", "guards", "streets", "insider",
 PRIVATE = {"tower": "steps", "palace": "court", "market": "wares",
            "landing": "boats", "granary": "dole", "fold": "flock",
            "well": "turns", "tombs": "tomb-rule"}
+# What one other fact often decides alone, as it is meant to: newcomers always
+# bring a tongue of their own, and only they come after ages.
+SETTLED_BY_ONE = ("speech", "empty")
 FALLS = ["flood", "fire", "famine", "invasion", "plague"]
 
 
@@ -47,7 +50,8 @@ class RealContent(unittest.TestCase):
 
     def test_derived_facts(self):
         names = [t.name for t in self.derived if not t.stub]
-        self.assertEqual(names, DERIVED + NAMING)
+        self.assertEqual(names, DERIVED + NAMING[:2] + ["stood"]
+                         + NAMING[2:])
         for trait in self.derived:
             for option in trait.options:
                 self.assertTrue(any(c.option == option.id and c.weight > 0
@@ -69,8 +73,7 @@ class RealContent(unittest.TestCase):
 
     def test_placeholders_are_marked(self):
         marked = {t.name for t in self.traits if t.stub}
-        self.assertEqual(marked, {"late", "founded", "domain", "stood",
-                                  "kind", "fell"})
+        self.assertEqual(marked, {"domain", "kind"})
 
     def test_every_root_matters_to_others(self):
         for name in ROOTS:
@@ -83,8 +86,8 @@ class RealContent(unittest.TestCase):
 
     def test_every_option_has_a_sentence(self):
         for trait in self.traits:
-            if trait.name == "late":
-                continue    # this is told in the heading
+            if trait.kind == "world":
+                continue    # when bronze came is no city's business
             for option in trait.options:
                 if trait is not self.content.loud:
                     self.assertTrue(option.text,
@@ -165,9 +168,7 @@ class RealContent(unittest.TestCase):
             found = self.tally(trait)
             self.assertEqual(found.none, 0, (trait.name, found.example))
             self.assertGreater(found.combinations, 1, trait.name)
-            if trait.name != "speech":
-                # Newcomers always bring a tongue of their own, and those who
-                # came back always speak the old one: that is meant.
+            if trait.name not in SETTLED_BY_ONE:
                 self.assertLess(5 * found.single, found.combinations,
                                 trait.name)
             self.assertEqual(found.always, set(), trait.name)
@@ -195,7 +196,8 @@ class RealContent(unittest.TestCase):
     def test_minor_facts(self):
         """The rest are main facts, and need three ways to be noticed."""
         self.assertEqual([t.name for t in self.traits if t.minor],
-                         ["loud", "turned-to", "archive"]
+                         ["first-year"] + list(years.AGES)
+                         + ["loud", "turned-to", "archive"]
                          + list(PRIVATE.values())
                          + ["epithet", "law", "law2"])
 
@@ -226,19 +228,6 @@ class RealContent(unittest.TestCase):
         return (self.content.clauses.get(id_)
                 or self.content.oddities.get(id_))[1].text
 
-    def test_dates(self):
-        """City n starts between 0 and 60 years into a slot of 220."""
-        history = generate(8, self.content)
-        facts = {r.key: r.value for r in history.records}
-        for city in range(1, 16):
-            of = "city/%d/" % city
-            late = int(facts[of + "late"])
-            self.assertTrue(0 <= late <= 60)
-            founded = int(facts[of + "founded"])
-            self.assertEqual(founded, -3500 + 220 * (city - 1) + late)
-            self.assertEqual(int(facts[of + "fell"]),
-                             founded + int(facts[of + "stood"]))
-
     def test_claims_that_other_reasons_contradict(self):
         """These reasons stand beside others for the same fact, so they must
         not say again what the others deny."""
@@ -246,7 +235,7 @@ class RealContent(unittest.TestCase):
                 # that nobody was left to ask, beside a reason that says so
                 ("months-behind-them", "nobody", "nobody-to-ask"),
                 # no food, beside nets that came up full or a full granary
-                ("not-worth-a-march", "feed", "years-of-nets"),
+                ("raiders-mostly-knew", "feed", "years-of-nets"),
                 # the nearest ground, beside graves a long walk off
                 ("paid-by-hole", "first soft ground", "clean-shafts"),
                 # guarded gates, beside gates that nobody kept

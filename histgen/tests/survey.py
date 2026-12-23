@@ -19,8 +19,9 @@ underfoot fit, which should be right in at least 70% of cases, or the city
 with the most facts in common.
 
 Next comes how often each reason is told in one history: none should average
-over 2.5, or come over 6 times in more than 1% of histories. Last come the
-names: marks.py says what they are judged by.
+over 2.5, or come over 6 times in more than 1% of histories. Then come the
+names: marks.py says what they are judged by. Last come the years and what goes
+with them, for which see time_marks.py.
 
 To print only the figures from descent on:
 
@@ -56,7 +57,7 @@ from histgen.choose import (State, Streams, choose, choose_oddity,
                             chosen_record, odd_record)
 from histgen.content import LOUD, QUIET
 from histgen.model import CODE, MAX_CITIES, History, split_reason
-from histgen.tests import helpers, marks
+from histgen.tests import helpers, marks, time_marks
 
 
 class Survey:
@@ -238,7 +239,7 @@ def _column(content, survey):
     for kind in [t for thing in content.things.values()
                  for t in thing.traits]:
         trait = kind.name
-        if trait in ("name", "late", LOUD) or kind.fixed:
+        if trait in ("name", LOUD) or kind.fixed:
             continue
         most = _first(survey.values[trait])[0][0]
         yield trait + ", commonest", "%.1f%% %s" % (
@@ -293,7 +294,7 @@ OF_DESCENT = ("settlers", "size", "old-heart", "turned-to", "lesson")
 # What is worked out, or stands in for something better, or names other facts.
 # The tongue and the name follow from who settled, so they would make cities
 # seem to grow out of one another without being any better.
-NOT_COUNTED = ("late", "founded", "stood", "fell", "domain", LOUD,
+NOT_COUNTED = ("empty", "founded", "age", "stood", "fell", "domain", LOUD,
                "speech", "stock", "country", "kin", "law", "law2"
                ) + names.OF_THE_NAME
 # Roots that all favour one another.
@@ -334,11 +335,12 @@ class _Nameless(Walk):
             super().trait(trait, own, city, bound)
 
 
-def _odds_over(content, below, records):
+def _odds_over(content, world, below, records):
     """What the chance of each choice of a city would have been, had it been
-    built over another one: trait -> chance.
+    built over another one, in the same years: trait -> chance.
 
-    below holds the records of that other city. An anomaly is left out, since
+    below holds the records of that other city, and world those of the world of
+    this one. An anomaly is left out, since
     what is chance about it is not a matter of the city below.
     """
     city = records[0].city
@@ -350,14 +352,16 @@ def _odds_over(content, below, records):
         if fixed is None and trait is not None and record is not None:
             row = draw.row(record.value, trait)
             chances[asking.key] = (row.weight if row else 0) / draw.total()
-        return fixed or record
+        return record or fixed
 
     def decide_odd(own, trait, odds, left):
         record = replay.get(own + "/" + trait.name)
         return record if record and record.how == "anomaly" else None
 
     walk = _Nameless(content, SOURCES, 0, decide, decide_odd)
-    walk.city(0)
+    for record in world:
+        walk.state.add(record)
+        walk.names[record.key] = {}
     for record in below:
         walk.state.add(record)
         if record.what == "thing":
@@ -367,7 +371,7 @@ def _odds_over(content, below, records):
                 walk.state.settled.add((record.key, name))
     walk.city(city)
     own = "city/%d/" % city
-    return [chance for key, chance in chances.items() if key != own + "late"]
+    return [chance for key, chance in chances.items() if key != own + "empty"]
 
 
 def _with_the_same_fall(cities, i, city):
@@ -447,7 +451,7 @@ def line_up(content, cities, some=None):
             if len(candidates) < 3:
                 continue
             scores = [sum(log(max(chance, 0.001)) for chance
-                          in _odds_over(content, below, own[city]))
+                          in _odds_over(content, own[0], below, own[city]))
                       for below in candidates]
             best = [s > max(scores) - 1e-9 for s in scores]
             won += 6 * best[0] // sum(best)
@@ -736,6 +740,13 @@ def name_counts(content, seeds, some):
     return count
 
 
+def time_counts(content, seeds):
+    """Counter of all that is counted about years; empty without them."""
+    if content.trait("city", "age") is None:
+        return Counter()
+    return time_marks.counts(content, seeds)
+
+
 # Parts of a survey
 
 
@@ -756,6 +767,7 @@ def _count(job):
                 content_, range(low, high), before=before).counts())
     part["descent"] = dict(descent_counts(content, seeds, range(low, high)))
     part["names"] = dict(name_counts(content, seeds, range(low, high)))
+    part["years"] = dict(time_counts(content, range(low, high)))
     return part
 
 
@@ -795,7 +807,7 @@ def merge(parts):
     if at != parts[0]["seeds"]:
         raise ValueError("seed %d is missing" % at)
     whole = dict(parts[0], range=[0, at])
-    for name in ("descent", "names"):
+    for name in ("descent", "names", "years"):
         whole[name] = Counter()
         for part in parts:
             whole[name].update(part[name])
@@ -820,6 +832,9 @@ def figures(content, parts):
         yield "%-24s %s" % (name, figure)
     if whole["names"]:
         for name, figure in marks.figures(whole["names"]):
+            yield "%-28s %s" % (name, figure)
+    if whole["years"]:
+        for name, figure in time_marks.figures(content, whole["years"]):
             yield "%-28s %s" % (name, figure)
 
 

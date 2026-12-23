@@ -20,8 +20,13 @@ clause:salt-canals:wells:8
 if:prev>water:=:canal
 if:prev>fall/kind:=:famine
 text:The old canals only brought more salt, so the settlers dug.
+clause:greener-lines:canal:5
+if:prev>water:=:canal
+if:settlers:=:newcomers
+text:From the top of the mound anyone could see where the old canals had run, since the grass was greener there.
 clause:old-ditches:canal:5
 if:prev>water:=:canal
+if:settlers:!=:newcomers
 text:The old ditches needed only a spade and a bad temper to run again.
 clause:which-were-sweet:wells:5
 if:prev>water:=:wells
@@ -30,9 +35,19 @@ text:They had been told as children which of the old wells were sweet, and which
 clause:worn-well-heads:wells:5
 if:prev>water:=:wells
 if:settlers:!=:returned
+if:settlers:!=:conquerors
 text:Rope-worn stones still showed through the dust, and the settlers knew to dig beside them.
+clause:guard-on-the-wells:wells:5
+if:prev>water:=:wells
+if:settlers:=:conquerors
+text:The wells were what they had put a guard on first, and nobody digs who has just taken eleven wells.
+clause:river-had-moved:marsh:6
+if:prev>fall/kind:=:flood
+if:settlers:=:newcomers
+text:The river had moved over the old fields in some great flood, and had never moved back.
 clause:burst-bank:marsh:6
 if:prev>fall/kind:=:flood
+if:settlers:!=:newcomers
 text:The flood had never wholly drained away, and reeds stood where the streets had been.
 clause:silted-reeds:river:5
 if:prev>water:=:marsh
@@ -108,6 +123,7 @@ if:prev:absent
 text:A few huts were put up near each other, and nobody saw a reason to live any further off.
 clause:second-try:town:9
 if:prev>size:=:village
+if:settlers:!=:newcomers
 text:The old village had left cleared ground and a trodden path to the water, and that was half the work.
 clause:handful-more:village:6
 if:prev>size:=:village
@@ -115,18 +131,22 @@ text:There had been a handful of huts there before, and there were hands enough 
 clause:drains-and-cellars:@prev>size:7
 if:prev>size:!=:village
 if:prev>fall/kind:=:fire
+if:settlers:!=:newcomers
 text:The fire had left the drains and cellars as they were, and they would serve just as many houses again.
 clause:room-for-anyone:city:6
 if:prev>size:!=:village
 if:prev>fall/kind:=:invasion
-text:A sack empties houses and leaves most of them standing, so there was room for anyone who came.
-clause:few-children:town:7
+if:settlers:!=:newcomers
+text:A sack empties houses and leaves the walls, and there was room for anyone who could put a roof on one.
+clause:small-families:town:7
 if:prev>size:!=:village
 if:prev>fall/kind:=:famine
-text:Few children for miles around had lived through the hungry years, and lanes are slow to fill.
+if:settlers:!=:newcomers
+text:People who have starved once have small families for a long time after, and lanes are slow to fill.
 clause:daughters-elsewhere:town:6
 if:prev>size:!=:village
 if:prev>fall/kind:=:plague
+if:settlers:!=:newcomers
 text:Families in other valleys would not marry a daughter into a place that had sickened, and it filled slowly.
 clause:grandfathers-plot:@prev>size:7
 if:prev>size:!=:village
@@ -163,9 +183,18 @@ text:The ditches fed people for two days' walk around, and most of them wanted t
 clause:proper-size:great:8
 if:prev>size:=:great
 text:The line of the old wall could still be walked, and people took it for the size that a city ought to be.
-clause:outgrew-wall:great:6
+clause:wall-too-short:great:6
 if:prev>size:=:city
-text:Younger sons had been building against the outside of the old wall since their grandfathers' day.
+if:settlers:!=:newcomers
+text:The old wall had been too short for the old city already, and they paced out a longer one.
+clause:more-sheep-than-cousins:town:7
+if:settlers:=:newcomers
+if:livelihood:=:herds
+text:They had come with more sheep than cousins, and sheep do not need a street.
+clause:as-many-as-had-come:town:7
+if:settlers:=:newcomers
+if:livelihood:!=:herds
+text:They built for as many as had come, and those had come a long way and were not many.
 clause:villages-move-in:city:6
 if:prev>size:!=:village
 if:settlers:=:neighbours
@@ -229,7 +258,7 @@ if:prev>fall/kind:=:flood
 text:A flood takes houses and not oaths, and people still owed theirs at the same door.
 clause:not-enough-to-feed:palace:-20
 if:size:=:village
-text:A few dozen huts could not have fed a king's horses, let alone the king.
+text:A few dozen huts could not have fed a king's dogs, let alone the king.
 clause:one-warehouse:merchants:-20
 if:size:=:village
 text:All that the village owned would not have filled one warehouse, so nobody grew great by trading.

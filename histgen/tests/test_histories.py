@@ -16,7 +16,7 @@ from histgen.check import check
 from histgen.chronicle import chronicle, seen
 from histgen.generate import generate
 from histgen.names import goes_untold, is_about_names, state_of
-from histgen.tests import helpers
+from histgen.tests import helpers, time_marks
 from histgen.tests.survey import (
     CHAIN, Survey, by_city, descent_counts, facts_of, line_up, one_heart,
     side_by_side, told)
@@ -39,17 +39,17 @@ LESSONS = {"flood": ["platforms", "roof-boats"],
 # never knew it, may not tell it. What lies in the ground is there for anyone.
 MEMORIES = [
     "only-wet", "ash-cooled", "names-called-there", "left-the-ground",
-    "buying-for-years", "smoke-from-there", "last-hearth-out", "marked-stop",
+    "cheese-at-the-gate", "seen-from-every-village", "last-hearth-out", "marked-stop",
     "what-hands-knew", "grandfathers-plot", "fat-priests", "prayers-failed",
     "king-ran", "lenders-bread", "owed-at-the-same-door", "raiders-songs",
     "still-armed", "open-mouths", "near-their-own", "same-centre",
     "same-tombs", "same-quay", "same-hall", "in-sight-of-them",
     "king-came-to-them",
-    "piece-in-a-chest", "helping-themselves", "half-remembered",
+    "piece-in-a-chest", "nobody-to-say-no", "half-remembered",
     "waited-for-bread", "forty-men-to-take", "grandfathers-built-it",
     "way-their-parents-went", "slept-on-top", "washed-at-the-gate",
-    "other-peoples-sons", "old-debts", "donkeys-knew-the-way",
-    "wintered-side-by-side", "came-for-dried-fish", "which-were-sweet",
+    "other-peoples-sons", "old-debts", "only-road-they-knew",
+    "next-to-their-grass", "way-to-the-fish", "which-were-sweet",
     "asked-for-by-name", "grain-stays-at-home", "same-well",
     "kept-the-makers", "brought-some-with-him", "more-than-they-said",
     "out-and-in-again", "grandmothers-songs", "married-each-other",
@@ -57,14 +57,16 @@ MEMORIES = [
     "no-one-to-interpret", "at-the-first-greeting",
     "only-its-curses", "read-what-was-owed", "understood-the-insults",
     "called-home", "still-going-to", "name-on-the-loot",
-    "under-the-stumps"]
+    "under-the-stumps", "same-need", "told-of-the-hunger", "second-try",
+    "room-for-anyone", "small-families", "daughters-elsewhere",
+    "drains-and-cellars", "wall-too-short", "burst-bank", "old-ditches"]
 
 
 def _part(seeds):
     """What the tests below ask of these seeds: the counts of a Survey, and of
     each history its records, its faults and warnings, its chronicle and what
     is seen in it; all this for the first 200 seeds only. Last, for every seed,
-    what descent_counts() gives. The Survey makes the histories its own way:
+    what descent_counts() and time_marks.counts() give. The Survey makes the histories its own way:
     they must be those that the generator makes."""
     content, (low, high) = helpers.real_content(), seeds
     before = Survey(content, [low - 1]).last if 0 < low < SEEDS else None
@@ -77,8 +79,9 @@ def _part(seeds):
         found.append((history, report.open + report.warnings
                       + ([] if same else ["the generator makes another"]),
                       chronicle(history, content), seen(history, content)))
-    return survey.counts(), found, descent_counts(
-        content, MANY, range(low, high), line_ups=False)
+    return (survey.counts(), found, descent_counts(
+        content, MANY, range(low, high), line_ups=False),
+            time_marks.counts(content, range(low, high)))
 
 
 def setUpModule():
@@ -92,7 +95,7 @@ class Histories(unittest.TestCase):
         cls.content = helpers.real_content()
         cls.survey, cls.histories = Survey(cls.content, ()), []
         cls.faults, cls.chronicles, cls.seen = [], [], []
-        for counts, found, _ in FOUND:
+        for counts, found, _, _ in FOUND:
             cls.survey.add(counts)
             for history, faults, told_, seen_ in found:
                 cls.histories.append(history)
@@ -558,7 +561,7 @@ class Shares(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.count = Counter()
-        for _, _, counts in FOUND:
+        for _, _, counts, _ in FOUND:
             cls.count.update(counts)
 
     def test_the_chain_of_roots_that_favour_each_other(self):
@@ -626,6 +629,57 @@ class Shares(unittest.TestCase):
 
     def test_oddities_seldom_come_twice_in_a_history(self):
         self.assertLessEqual(self.count["repeats"], MANY)
+
+
+class Time(unittest.TestCase):
+    """The years of 1,000 histories, and what goes with them."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.content = helpers.real_content()
+        cls.count = Counter()
+        for _, _, _, counts in FOUND:
+            cls.count.update(counts)
+
+    def assertShare(self, name, of, low, high):
+        share = 100 * self.count[name] / self.count[of]
+        self.assertTrue(low <= share <= high, (name, share))
+
+    def test_no_pair_that_denies_itself(self):
+        rows = time_marks.never()
+        self.assertGreater(sum(time_marks.can_fail(self.content, row)
+                               for row in rows), 3)
+        self.assertEqual([name for name in self.count
+                          if name.startswith("never ")], [])
+
+    def test_who_comes_after_how_long(self):
+        fits = {"returned": ["some-years", "a-generation"],
+                "neighbours": ["some-years", "a-generation"],
+                "newcomers": ["ages"], "conquerors": ["no-time"]}
+        met = [tuple(name.split(" ")[1:]) for name in self.count
+               if name.startswith("settlers ")]
+        self.assertEqual(sorted(met), sorted(
+            (who, empty) for who in fits for empty in fits[who]))
+
+    def test_the_calendar(self):
+        falls = time_marks.last_falls(self.count)
+        self.assertEqual(len(falls), MANY)
+        self.assertLessEqual(falls[-1], -50)
+        self.assertLessEqual(10 * self.count["late"], MANY)
+        for option in ("short", "middling", "long"):
+            self.assertShare("stood " + option, "cities", 25, 42)
+
+    def test_ages(self):
+        """Within 3 points of what was meant; and not many layers whose number
+        gives the age away."""
+        for age, share in (("coin", 11), ("letters", 11), ("iron", 11),
+                           ("horses", 20), ("bronze", 24), ("signs", 14),
+                           ("early", 9)):
+            self.assertShare("age " + age, "cities", share - 3, share + 3)
+        plain = [layer for layer, _, number
+                 in time_marks.ages_by_layer(self.count)[1:14]
+                 if 100 * number > 85 * MANY]
+        self.assertLessEqual(len(plain), 2)
 
 
 if __name__ == "__main__":

@@ -41,25 +41,25 @@ clause:left-the-ground:returned:6
 if:prev>fall/kind:=:invasion
 text:The raiders had gone home with what they could carry, and nobody can carry off the ground.
 # These four are one cause, told by what the old city had to offer them.
-clause:buying-for-years:neighbours:6
+clause:cheese-at-the-gate:neighbours:6
 if:prev>openness:!=:closed
 if:prev>livelihood:=:barley
-text:They had brought their cheese to the old city's gate for years, and knew to the hour when it was empty.
-clause:donkeys-knew-the-way:neighbours:6
+text:They had always sold their cheese at the old city's gate, and the path to it was still the best one in the valley.
+clause:only-road-they-knew:neighbours:6
 if:prev>openness:!=:closed
 if:prev>livelihood:=:trade
-text:Their donkeys had carried so much to the old city that they still turned in at its gate, whether anyone led them or not.
-clause:wintered-side-by-side:neighbours:6
+text:Every road that their donkeys had worn led to the old city's gate, and nobody cares to wear a new one.
+clause:next-to-their-grass:neighbours:6
 if:prev>openness:!=:closed
 if:prev>livelihood:=:herds
-text:They had always wintered their flocks beside the old city's, and one winter they had the grass to themselves.
-clause:came-for-dried-fish:neighbours:6
+text:Their winter grass lay next to the old city's, and nobody else had a better claim to the rest of it.
+clause:way-to-the-fish:neighbours:6
 if:prev>openness:!=:closed
 if:prev>livelihood:=:fishing
-text:They had gone to the old city for dried fish every autumn, and the year that nobody was selling any they stayed to see who would.
-clause:smoke-from-there:neighbours:6
+text:They had always gone to the old city for dried fish, and knew the way there better than the way to anywhere else.
+clause:seen-from-every-village:neighbours:6
 if:prev>fall/kind:=:fire
-text:The smoke could be seen from every village round about, and by spring the best land had nobody on it.
+text:The fire had been seen from every village round about, and nobody had come back to plough the best land in the valley.
 clause:no-one-warned-them:newcomers:9
 if:prev>fall/kind:=:plague
 text:Those who knew why the mound was empty kept away from it, and nobody thought to tell the others.
@@ -71,7 +71,107 @@ if:prev>openness:=:closed
 text:The old city had let nobody in, so no village near by knew of anything there worth moving for.
 clause:foot-of-silt:neighbours:5
 if:prev>fall/kind:=:flood
-text:The villages on higher ground still had their goats and their seed, and the new silt below them was a foot deep.
+text:The villages on higher ground still had their goats and their seed, and the silt that the flood had left below them was the best soil anyone had seen.
 clause:last-hearth-out:neighbours:5
 if:prev>fall/kind:=:famine
 text:The villages had watched its smoke grow thinner, hearth by hearth, and knew when the last one was out.
+
+# How long the mound lay empty. It follows from who came: only those who came
+# back within a lifetime can remember, and only strangers come after ages.
+trait:empty:city:int
+when:prev:present
+seen:look:How deep the blown dust lies between the last floors of the old city and the first of this one.
+seen:look:Whether the old walls stood to the shoulder, the knee or not at all when the new ones were begun.
+seen:play:Whether the next layer down lies under a mat, a spade's depth or a long shaft.
+option:no-time:0
+range:0:2
+seen:look:The new floors lie straight on the old ones, with nothing between them.
+text:The mound was not empty for three winters.
+option:some-years:0
+range:3:20
+seen:look:A hand's breadth of blown dust lies between the old floors and the new ones.
+text:The mound lay empty for some years.
+option:a-generation:0
+range:21:45
+seen:look:Fallen wall and dust lie knee-deep between the old floors and the new ones.
+text:The mound lay empty until those who had left it were old.
+option:ages:0
+range:60:260
+seen:look:The old walls are rounded stumps, and there are grass roots all through the dust between them.
+text:The mound lay empty for longer than anyone could count.
+clause:never-left:no-time:8
+if:settlers:=:conquerors
+text:The army was already inside, and it was easier to roof a house than to march home.
+clause:floors-still-warm:some-years:7
+if:settlers:=:returned
+if:prev>fall/kind:=:fire
+text:Nothing keeps people from burnt ground once it is cool, except want of roof beams.
+clause:until-it-was-dry:some-years:6
+if:settlers:=:returned
+if:prev>fall/kind:=:flood
+text:They went up each summer to see whether the ground would bear a wall, and one summer it did.
+clause:raiders-in-a-temper:some-years:6
+if:settlers:=:returned
+if:prev>fall/kind:=:invasion
+text:The raiders came by once more, found nothing, and went home in a bad temper.
+clause:nobody-slept-there-yet:a-generation:7
+if:settlers:=:returned
+if:prev>fall/kind:!=:fire
+text:The old people would not hear of going back, and nobody went until they had been carried there.
+clause:waited-to-be-sure:a-generation:4
+if:settlers:=:returned
+if:prev>fall/kind:=:fire
+text:Beams have to grow before they can be cut, and the fire had taken every tree near the place.
+clause:goats-first:some-years:7
+if:settlers:=:neighbours
+if:prev>openness:!=:closed
+if:prev>fall/kind:!=:flood
+text:First they sent the goats up there, then a boy to mind the goats, and then he wanted a roof.
+clause:looked-over-the-wall:some-years:7
+if:settlers:=:neighbours
+if:prev>openness:=:closed
+text:None of them had ever been let in, and they waited a decent while before they went to look.
+clause:mud-to-the-lintels:a-generation:7
+if:settlers:=:neighbours
+if:prev>fall/kind:=:flood
+text:The mud was up to the lintels, and only their sons had the patience to dig for the doors.
+clause:whose-was-it:a-generation:6
+if:settlers:=:neighbours
+if:prev>size:!=:village
+text:Every village said that the mound was its own, and it took a generation of weddings to settle it.
+clause:still-afraid-of-it:ages:8
+if:settlers:=:newcomers
+if:prev>fall/kind:=:plague
+text:It had a bad name long after anyone could say why, and shepherds took the long way round it.
+clause:no-plough-in-it:ages:8
+if:settlers:=:newcomers
+if:prev>fall/kind:=:famine
+text:Nobody had put a plough into it for as long as anyone's grandfather could remember.
+clause:nobody-came-by:ages:8
+if:settlers:=:newcomers
+if:prev>fall/kind:!=:plague
+if:prev>fall/kind:!=:famine
+text:The roads had moved to other wells and other fords, and nobody had a reason to go by.
+
+# The year of the founding: that of the old city's fall and the years between.
+trait:founded:city:int
+fixed:yes
+
+# What had reached the river lands by the time the city was at its best, sixty
+# years after its founding. Each age has all that the ages before it had.
+trait:age:city:sym
+fixed:yes
+option:early:0
+text:Nobody yet had signs, bronze or horses.
+option:signs:0
+text:People had begun to make signs that could be read.
+option:bronze:0
+text:Bronze had come to the river lands.
+option:horses:0
+text:Horses had come to the river lands.
+option:iron:0
+text:Iron had come to the river lands.
+option:letters:0
+text:Letters had come to the river lands.
+option:coin:0
+text:Coin had come to the river lands.

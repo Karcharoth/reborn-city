@@ -1,4 +1,4 @@
-# The world, its cities, and what stands in for dates for now.
+# The world and its cities.
 #
 # The order of the lines in these files is the order in which a city's facts
 # are decided. histgen/content.py describes the format.
@@ -6,17 +6,65 @@
 thing:world:-
 fixed:yes
 
-thing:city:world
-fixed:yes
+# When each thing that people had not had before reached the river lands. The
+# wide world is not this history's business, so these years are chance. A city
+# has what had come by the time it was at its best: that is its age, below.
 
-# Placeholder: years between the start of a city's slot and its founding.
-trait:late:city:int
-stub:yes
+trait:first-year:world:int
+minor:yes
 chance:yes
-seen:look:How deep the silt lies between this city and the one below.
+seen:look:How deep the lowest floor lies.
+seen:play:How many layers there are to dig.
 option:any:1
-range:0:60
+range:-3520:-3460
 
-trait:founded:city:int
-stub:yes
+trait:signs:world:int
+minor:yes
+chance:yes
+seen:look:Below some layer nothing has a mark on it that could be read.
+seen:play:Below some layer there is nothing to read.
+option:any:1
+range:-3360:-3110
+
+trait:bronze:world:int
+minor:yes
+chance:yes
+seen:look:Below some layer the blades are red, soft and hammered thin.
+seen:play:What a blade from here will do to a blade from a deeper layer.
+option:any:1
+range:-3060:-2400
+
+trait:horses:world:int
+minor:yes
+chance:yes
+seen:look:Below some layer there are no bits, no harness and no horse bones.
+seen:play:Below some layer nobody can outrun a man who has a start.
+option:any:1
+range:-2300:-1500
+
+trait:iron:world:int
+minor:yes
+chance:yes
+seen:look:Below some layer there is no rust.
+seen:play:Whether what is carried down is better than what is found there.
+option:any:1
+range:-1400:-1060
+
+trait:letters:world:int
+minor:yes
+chance:yes
+seen:look:Below some layer an inscription has hundreds of signs and not two dozen.
+seen:play:How many signs have to be learned before anything can be read.
+option:any:1
+range:-1040:-740
+
+trait:coin:world:int
+minor:yes
+chance:yes
+seen:look:Below some layer no money has a stamp on both sides.
+seen:play:Below some layer silver has to be weighed, and may be cut.
+option:any:1
+range:-630:-570
+
+thing:city:world
 fixed:yes

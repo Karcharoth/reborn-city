@@ -93,13 +93,13 @@ class Commands(unittest.TestCase):
         self.folder.write("h.json", text.replace('"won":', '"won":1', 1))
         code, out, _ = self.run_main("check", self.file)
         self.assertEqual(code, 1)
-        self.assertTrue(out.startswith("city/1/late: "), out)
+        self.assertTrue(out.startswith("world/first-year: "), out)
 
     def test_set(self):
-        good = ["--set", "city/1/water=marsh", "--set", "city/1/stood=120"]
+        good = ["--set", "city/1/water=marsh", "--set", "city/1/stood=220"]
         code, _, err = self.run_main("gen", "7", "--out", self.file, *good)
         self.assertEqual((code, err), (0, ""))
-        self.assertIn('"set":["city/1/water=marsh","city/1/stood=120"]',
+        self.assertIn('"set":["city/1/water=marsh","city/1/stood=220"]',
                       self.folder.read("h.json"))
         self.assertEqual(self.run_main("check", self.file), (0, "", ""))
         out = self.run_main("why", self.file, "city/1/water")[1]
@@ -237,7 +237,7 @@ class Chronicle(unittest.TestCase):
         content = helpers.real_content()
         records = [Record("world", 0, "thing", "world", "fixed")]
         for city, facts in ((1, {"heart": "landing"}), (2, {
-                "name": "Zarriqat", "late": "3", "settlers": "newcomers",
+                "name": "Zarriqat", "empty": "80", "settlers": "newcomers",
                 "livelihood": "barley", "loud/1": "livelihood",
                 "heart": "tower", "old-heart": "turned",
                 "openness": "wary", "wealth": "middling", "arms": "middling",
@@ -258,7 +258,8 @@ class Chronicle(unittest.TestCase):
         self.assertEqual(words, (
             "City 1 Masts or bundled prows above the roofs, and a street that "
             "ends in water. It was sacked. "
-            "City 2 Houses are built straight across the old streets, and "
+            "City 2 The old walls are rounded stumps, and there are grass roots "
+            "all through the dust between them. Houses are built straight across the old streets, and "
             "the tops of old walls show through the floors. It lived on "
             "barley. A stepped tower of brick over the roofs, with smoke at "
             "the top. Anyone might climb the tower who had washed first. "
@@ -267,8 +268,8 @@ class Chronicle(unittest.TestCase):
             "mooring stones, whatever the water has done since. That is the "
             "old city's heart, and it is in use, though it was plainly built "
             "for something else. "
-            "The first families buried their dead in the old heart. It was "
-            "sacked."))
+            "The first families buried their dead in the old heart. The "
+            "doorsteps are hardly worn. It was sacked."))
 
     def test_a_missing_sentence_stops_it(self):
         folder = helpers.Folder(self, helpers.DATA + "/two-cities")

@@ -259,14 +259,14 @@ class Numbers(Making):
         for band in bands:
             self.assertGreater(counts[band.low], 0)
             self.assertGreater(counts[band.high], 0)
-        self.assertEqual(sorted(counts), list(range(40, 151)))
+        self.assertEqual(sorted(counts), list(range(60, 301)))
 
 
 class RealDraws(unittest.TestCase):
     def test_generated_numbers_stay_in_the_band_that_won(self):
         content = content_module.load(helpers.REAL)
-        stood, late = content.trait("city", "stood"), content.trait("city",
-                                                                    "late")
+        stood = content.trait("city", "stood")
+        first = content.trait("world", "first-year")
         seen = Counter()
         for seed in range(700):
             for r in generate(seed, content, 1).records:
@@ -276,11 +276,12 @@ class RealDraws(unittest.TestCase):
                     self.assertEqual(
                         content.clauses[r.why[0].split()[0]][1].option,
                         band.id)
-                elif r.key == "city/1/late":
-                    seen["late", int(r.value)] += 1
-        self.assertEqual(len([k for k in seen if k[0] == "late"]), 61)
+                elif r.key == "world/first-year":
+                    seen["first", int(r.value)] += 1
+        self.assertEqual({k[1] for k in seen if k[0] == "first"},
+                         set(range(-3520, -3459)))
         self.assertEqual({"short", "middling", "long"} - set(seen), set())
-        self.assertIsNone(late.option_for("61"))
+        self.assertIsNone(first.option_for("-3459"))
 
 
 GODS = HEAD + clause("z", "brick", 4, "water:=:canal") + """\

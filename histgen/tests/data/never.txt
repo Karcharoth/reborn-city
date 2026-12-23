@@ -1,0 +1,30 @@
+# Pairs that may not be recorded for one city, each found by reading histories.
+# A line is: one thing + another : why. A thing is the id of a clause or an
+# oddity that is a reason of some fact of the city, or trait=option, where a
+# number goes by its band and * is any option. 'prev.' asks the same of the city
+# before, 'older.' of any city before, and '!' says that it is not so.
+#
+# Some name a sentence that is gone. They stay, so that a later author who
+# brings it back is told why it went.
+
+# How long the mound lay empty, against what needs days, a season or a memory
+buying-for-years + empty=a-generation : knew to the hour when it was empty
+donkeys-knew-the-way + empty=a-generation : still turned in at its gate
+wintered-side-by-side + empty=a-generation : one winter
+came-for-dried-fish + empty=a-generation : the year nobody was selling
+smoke-from-there + empty=a-generation : by spring
+fish-of-their-own + settlers=neighbours : had to learn to catch their own
+few-children + empty=ages : had lived through the hungry years
+few-children + empty=a-generation : had lived through the hungry years
+daughters-elsewhere + empty=ages : would not marry a daughter there
+outgrew-wall + empty=ages : since their grandfathers' day
+outgrew-wall + empty=a-generation : building there while it was empty
+same-need + empty=ages : most of it was still standing
+drains-and-cellars + empty=ages : left the drains as they were
+burst-bank + empty=ages : never wholly drained
+mark-on-a-wall + empty=ages : the walls are stumps
+somewhere-for-grain + empty=ages : hunger all over that country
+only-thistles + salt-bush : nothing but thistles
+only-thistles + greener-lines : nothing but thistles
+mud-to-the-lintels + helping-themselves : since the week it fell
+looked-over-the-wall + helping-themselves : waited a decent while

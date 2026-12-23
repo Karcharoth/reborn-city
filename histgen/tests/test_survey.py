@@ -5,6 +5,7 @@ import os
 import tempfile
 import unittest
 
+from histgen import names
 from histgen.tests import helpers, survey
 
 SEEDS = 12
@@ -53,6 +54,15 @@ class Parts(unittest.TestCase):
                 "%.1f%%" % (100 * c.oddities[name] / (15 * SEEDS))
                 for c in counted])
         self.assertTrue(lines[len(quiet.oddities)].startswith("never"))
+
+    def test_histories_without_names_are_the_same_otherwise(self):
+        content = helpers.real_content()
+        for seed in range(SEEDS):
+            full = survey.by_city(helpers.history(content, seed))
+            less = survey._without_names(content, seed)
+            self.assertEqual(less, {city: [
+                r for r in records if not names.is_about_names(r)]
+                for city, records in full.items()})
 
     def test_parts_that_are_no_whole(self):
         for files in (self.files[:2], self.files[1:],

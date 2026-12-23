@@ -116,6 +116,15 @@ class Condition:
     other: Path = None
     where: tuple = None
 
+    def __post_init__(self):
+        """plain: it compares the one fact of a thing with a word. Most do, and
+        choose.py has a short way with them."""
+        steps = self.path.steps
+        self.plain = (self.op in ("=", "!=") and self.other is None
+                      and self.path.trait.type != "int" and len(steps) == 1
+                      and steps[0].move == "fact" and not steps[0].number
+                      and not self.path.many)
+
 
 @dataclass
 class Clause:

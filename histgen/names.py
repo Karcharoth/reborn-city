@@ -13,6 +13,7 @@ For other parts of the generator: tongue_of(), coin_name(), carry_name() and
 unlike(). A name is a tuple of letters there; words.spell() writes it.
 """
 from dataclasses import dataclass
+from functools import cached_property
 
 from histgen.choose import State
 from histgen.model import HistoryError
@@ -154,6 +155,18 @@ class Tongue:
             for x in self.words[sense]:
                 if x not in self.letters:
                     self.letters.append(x)
+        self.tails = {}         # ending -> what tail() gave
+
+    @cached_property
+    def sounds(self):
+        """The letters, and those of the endings."""
+        sounds = self.letters[:]
+        for kind in ENDINGS:
+            for ending in self.stock[kind]:
+                for x in self.tail(ending):
+                    if x not in sounds:
+                        sounds.append(x)
+        return sounds
 
     def word(self, sense):
         if sense in self.words:
@@ -194,7 +207,9 @@ class Tongue:
             to = change(name, self.table.shifts[law])
             if to != name:
                 to = mend(to, self.stock)
-                if sayable(to) and len(to) >= 3:
+                if (sayable(to) and len(to) >= 3
+                        and (not self.table.unfit(to)
+                             or self.table.unfit(name))):
                     name = to
         return name
 
@@ -203,9 +218,9 @@ class Tongue:
         each that it lacks. Gives the name and the swaps, as (from, to)."""
         out, swaps = [], []
         for x in name:
-            if x not in self.letters:
+            if x not in self.sounds:
                 y = ([y for y in self.table.near.get(x, ())
-                      if y in self.letters] + [x])[0]
+                      if y in self.sounds] + [x])[0]
                 if y != x and (x, y) not in swaps:
                     swaps.append((x, y))
                 x = y
@@ -217,16 +232,24 @@ class Tongue:
         return self.end([x for sense in senses for x in self.word(sense)],
                         ending)
 
-    def end(self, letters, ending=""):
-        """The letters, and an ending that has been through the changes."""
-        out, tail = list(letters), split(ending)
-        if tail:
+    def tail(self, ending):
+        """An ending after this tongue's changes. One that would spoil it
+        passes by."""
+        if ending not in self.tails:
+            tail = split(ending)
             for law in self.laws:
                 to = change(tail, self.table.shifts[law])
-                if len(to) > 1 and any(vowel(x) for x in to):
+                if (len(to) > 1 and any(vowel(x) for x in to)
+                        and not self.table.ends_badly(to)):
                     tail = to
-            if out and vowel(out[-1]) and vowel(tail[0]):
-                out.pop()
+            self.tails[ending] = tail
+        return self.tails[ending]
+
+    def end(self, letters, ending=""):
+        """The letters, and an ending that has been through the changes."""
+        out, tail = list(letters), self.tail(ending)
+        if tail and out and vowel(out[-1]) and vowel(tail[0]):
+            out.pop()
         return mend(out + list(tail), self.stock)
 
     def both(self, head, other):
@@ -242,6 +265,11 @@ def good(table, name, used, low=5, high=9):
             and sayable(name) and name not in used and not echoes(name)
             and not heavy(name) and not table.unfit(name)
             and not table.real(name))
+
+
+def clear(name, others):
+    """Whether it is more than one letter away from each of the others."""
+    return not any(close(name, other) for other in others)
 
 
 def distance(a, b):
@@ -289,15 +317,16 @@ def wearable(table, name, old, used):
                  or table.unfit(old) or table.real(old)))
 
 
-def coin_name(tongue, senses, kind, used, apart_from=()):
+def coin_name(tongue, senses, kind, used, apart_from=(), clear_of=()):
     """A new name for a 'place', 'man', 'woman' or 'god', or None.
 
     Each sense is tried in order: with every ending of the kind, then beside
     every epithet. Then every other core sense, with the endings. used has all
     names so far; the name will sound like none of apart_from (unlike() over
-    ALIKE). It gives the name and its first sense, so that the caller can see
-    whether it is one of those asked for. The caller must have an answer to
-    None: ask again with more senses, or leave the thing without a name.
+    ALIKE), and be more than one letter away from each of clear_of. It gives
+    the name and its first sense, so that the caller can see whether it is one
+    of those asked for. The caller must have an answer to None: ask again with
+    more senses, or leave the thing without a name.
     """
     def tries():
         for sense in senses:
@@ -312,8 +341,9 @@ def coin_name(tongue, senses, kind, used, apart_from=()):
                     yield tongue.join([sense], ending), sense
 
     for name, sense in tries():
-        if good(tongue.table, name, used) and not any(
-                unlike(name, other) <= ALIKE for other in apart_from):
+        if (good(tongue.table, name, used) and clear(name, clear_of)
+                and not any(unlike(name, other) <= ALIKE
+                            for other in apart_from)):
             return name, sense
     return None
 
@@ -437,7 +467,8 @@ def _old_name(state, asking):
 
 def candidates(state, city):
     """[(name, its senses)] for a city: none for a name that it kept, and one
-    or two for a new one, the thing it is named for first."""
+    or two for a new one, the thing it is named for first. If any name with
+    the epithet will do, there are no others."""
     own = "city/%d" % city
     named_for = state.value(own + "/named-for")
     if named_for == KEPT:
@@ -447,8 +478,7 @@ def candidates(state, city):
 
     def offer(name, senses, *limits):
         """A new name must not look like kin of an old one."""
-        if (good(table, name, used, *limits)
-                and not any(close(name, u) for u in used)
+        if (good(table, name, used, *limits) and clear(name, used)
                 and name not in [n for n, _ in out]):
             out.append((name, senses))
             return True
@@ -456,9 +486,12 @@ def candidates(state, city):
 
     heads = table.heads[named_for, state.value("%s/%s" % (own, named_for))]
     epithet = state.value(own + "/epithet")
-    for head in heads:
-        if epithet == PLAIN or not offer(
-                tongue.join(tongue.both(head, epithet)), (head, epithet)):
+    if epithet != PLAIN:
+        for head in heads:
+            offer(tongue.join(tongue.both(head, epithet)), (head, epithet),
+                  5, 10)
+    if not out:
+        for head in heads:
             for ending in tongue.stock["place"]:
                 if offer(tongue.join([head], ending), (head,)):
                     break
@@ -469,7 +502,8 @@ def candidates(state, city):
                     (heads[0], other), 5, 11):
                 break
     if not out:
-        found = coin_name(tongue, heads, "place", used)
+        found = (coin_name(tongue, heads, "place", used, clear_of=used)
+                 or coin_name(tongue, heads, "place", used))
         out = [(found[0], (found[1],))] if found else []
     return out
 
@@ -577,7 +611,12 @@ def called(state, city):
 
 def of_carrying(found):
     """What was done to a kept name beside the changes, in sentences."""
-    told = ["They had no %s, and said %s." % swap for swap in found.swaps]
+    told = []
+    if found.swaps:
+        first, *others = ["%s for the %s" % (to, was)
+                          for was, to in found.swaps]
+        told.append("They said %s, which came easier to them." % " and ".join(
+            [first + " in it"] + others))
     if found.added:
         told.append("They added their word for '%s'." % found.added)
     return told
@@ -593,13 +632,6 @@ FIXED = {(TONGUE, "country"): _country, (TONGUE, "kin"): _kin,
 
 # What can be shown of a tongue without a record of it.
 
-# What the gods in a sample are gods of.
-SAMPLE_GODS = ("river", "barley", "sheep", "fish", "well", "dead", "grain",
-               "wind", "road", "boundary", "tomb", "wall", "gate", "water",
-               "light", "bull", "lion", "star", "marsh", "loaf", "king",
-               "goat", "tower", "boat")
-
-
 def samples(tongue, city, used, each=4):
     """Names as people of this tongue might have them: up to so many men, women
     and gods, as a list for each kind. They are added to used."""
@@ -609,7 +641,7 @@ def samples(tongue, city, used, each=4):
         names = []
         for _ in range(100 * each):
             if kind == "god":
-                name = tongue.join([r.pick(SAMPLE_GODS)],
+                name = tongue.join([r.pick(table.sample)],
                                    r.pick(tongue.stock[kind]))
             elif r.below(4):
                 name = tongue.join([r.pick(table.person)],

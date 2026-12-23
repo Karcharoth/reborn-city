@@ -4,7 +4,7 @@ import ast
 import os
 import unittest
 
-from histgen import names, words
+from histgen import words
 from histgen.content import ContentError
 from histgen.names import World, carry_name, coin_name, unlike
 from histgen.tests import helpers
@@ -96,6 +96,55 @@ class Changes(unittest.TestCase):
                          "avavava")
         self.assertEqual(self.changed("ununu", "u", "o", "", ""), "onono")
 
+    def test_a_vowel_between_b_and_l_at_the_end_never_changes(self):
+        """In no word, ending or name; elsewhere it does, and so do others."""
+        for shift in (("a", "o"), ("a", "e"), ("u", "o"), ("V", "")):
+            self.assertEqual(self.changed("bal", *shift, "", ""), "bal")
+            self.assertEqual(self.changed("bul", *shift, "", ""), "bul")
+        self.assertEqual(self.changed("naddibal", "a", "o", "", ""),
+                         "noddibal")
+        self.assertEqual(self.changed("zushabul", "u", "o", "", ""),
+                         "zoshabul")
+        self.assertEqual(self.changed("dabala", "a", "e", "", ""), "debele")
+        self.assertEqual(self.changed("balab", "a", "o", "", ""), "bolob")
+        table = helpers.real_content().words
+        world = World(table, 0)
+        for law, tail, word, name in (
+                ("a-to-o", "ibal", "tobal", "Noddibal"),
+                ("a-to-e", "ibal", "tebal", "Neddibal")):
+            tongue = world.tongue("river", (law,))
+            self.assertEqual("".join(tongue.tail("ibal")), tail)
+            self.assertEqual("".join(world.shifted(
+                {"x": split("tabal")}, [], law, tongue.stock)["x"]), word)
+            self.assertEqual(spell(tongue.worn(split("Naddibal"), [law])),
+                             name)
+        tongue = world.tongue("river", ("u-to-o",))
+        self.assertEqual("".join(tongue.tail("abul")), "abul")
+        self.assertEqual(spell(tongue.worn(split("Zushabul"), ["u-to-o"])),
+                         "Zoshabul")
+
+    def test_an_ending_or_a_name_that_a_change_would_spoil(self):
+        world = World(helpers.real_content().words, 0)
+
+        def tail(ending, *laws):
+            return "".join(world.tongue("river", laws).tail(ending))
+
+        # One letter; no vowel; and an end that no name may have.
+        self.assertEqual(tail("an", "n-falls-at-end"), "an")
+        self.assertEqual(tail("itu", "final-vowels-fall"), "it")
+        self.assertEqual(tail("uv", "u-to-o"), "uv")
+        self.assertEqual(tail("uvan", "u-to-o"), "ovan")
+
+        def worn(name, law):
+            return spell(world.tongue("river").worn(split(name), [law]))
+
+        # Unfit, unless it was before: that can only have been set by hand.
+        self.assertEqual(worn("Hoter", "r-to-l"), "Hoter")
+        self.assertEqual(worn("Hotel", "e-to-i"), "Hotil")
+        self.assertEqual(worn("Banana", "a-to-e"), "Benene")
+        # Under three letters, or unsayable.
+        self.assertEqual(worn("Han", "n-falls-at-end"), "Han")
+
     def mended(self, word):
         return "".join(mend(split(word), STOCK))
 
@@ -154,6 +203,17 @@ class Fixture(unittest.TestCase):
 
     def test_it_comes_out_exactly(self):
         self.assertEqual(list(printed(World(self.words, 0))), fixture())
+
+    def test_names_of_one_city_can_be_told_apart(self):
+        """In every stock at least a quarter of the starts, by weight, are
+        hard, and at most a third hiss."""
+        for name, stock in self.words.stocks.items():
+            total = sum(n for _, n in stock["start"])
+            hard, hiss = (sum(n for x, n in stock["start"] if x in some)
+                          for some in ("p t k d g".split(),
+                                       "s sh z th".split()))
+            self.assertGreaterEqual(4 * hard, total, name)
+            self.assertLessEqual(3 * hiss, total, name)
 
     def test_more_senses_change_no_older_word(self):
         folder = helpers.Folder(self, copy_of=helpers.REAL)
@@ -313,6 +373,7 @@ class Refused(unittest.TestCase):
         self.refuse("words.txt", "head:heart:landing:quay",
                     "head:heart:landing:gate", "core sense")
         self.refuse("words.txt", "person:gift", "person:nobody", "sense")
+        self.refuse("words.txt", "sample:river", "sample:nobody", "sense")
         self.refuse("words.txt", "link:a", "lynk:a", "unknown line")
         self.refuse("blocked.txt", "near:", "neer:", "unknown line")
 
@@ -356,7 +417,8 @@ class Refused(unittest.TestCase):
 class Portable(unittest.TestCase):
     FILES = ("names.py", "words.py", "data/words.txt", "data/blocked.txt",
              "data/39-tongue.txt", "data/45-name.txt", "tests/marks.py",
-             "tests/test_names.py", "tests/data/" + FIXTURE)
+             "tests/test_names.py", "tests/test_by_hand.py",
+             "tests/test_shown.py", "tests/data/" + FIXTURE)
 
     def test_no_fractions_no_other_chance_and_no_loop_over_a_set(self):
         for name in ("names.py", "words.py"):
@@ -396,7 +458,8 @@ class Portable(unittest.TestCase):
 
     def test_the_lists_the_code_reads_are_the_files_own(self):
         table = helpers.real_content().words
-        for sense in names.SAMPLE_GODS:
+        self.assertEqual(len(table.sample), 24)
+        for sense in table.sample:
             self.assertIn(sense, table.core + table.more)
 
 

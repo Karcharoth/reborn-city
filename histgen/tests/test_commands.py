@@ -1,13 +1,11 @@
 """The command line, why and the chronicle."""
-import contextlib
 import copy
-import io
+import functools
 import os
 import unittest
 
 from histgen import content as content_module
 from histgen import rawfile
-from histgen.__main__ import main
 from histgen.chronicle import chronicle, seen
 from histgen.generate import generate
 from histgen.model import CODE, History, HistoryError, Record
@@ -21,22 +19,20 @@ class Commands(unittest.TestCase):
         self.file = self.folder.file("h.json")
 
     def run_main(self, *args):
-        out, err = io.StringIO(), io.StringIO()
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            try:
-                code = main(list(args))
-            except SystemExit as stop:
-                code = stop.code
-        return code, out.getvalue(), err.getvalue()
+        return helpers.run_main(*args)
 
     def test_good_use(self):
-        self.assertEqual(self.run_main("gen", "7", "--out", self.file),
+        """Each command loads the content itself here."""
+        run_main = functools.partial(helpers.run_main, fresh=True)
+        self.assertEqual(run_main("gen", "7", "--out", self.file),
                          (0, self.file + "\n", ""))
-        self.assertEqual(self.run_main("check", self.file), (0, "", ""))
-        code, out, err = self.run_main("chronicle", self.file)
+        self.assertEqual(run_main("check", self.file), (0, "", ""))
+        code, out, err = run_main("chronicle", self.file)
         self.assertEqual((code, err, out.count(", layer ")), (0, "", 15))
-        code, out, err = self.run_main("why", self.file, "city/4/walls",
-                                       "--depth", "1", "--odds")
+        code, out, err = run_main("names", self.file)
+        self.assertEqual((code, err, out.count(", layer ")), (0, "", 15))
+        code, out, err = run_main("why", self.file, "city/4/walls",
+                                  "--depth", "1", "--odds")
         self.assertEqual((code, err), (0, ""))
         self.assertTrue(out.startswith("city/4/walls = "))
 

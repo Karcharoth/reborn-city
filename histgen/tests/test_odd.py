@@ -1,14 +1,11 @@
 """Loud roots and the anomaly: the worked example, and every rule about them.
 
 The records and texts of the example were worked out apart from this code."""
-import contextlib
 import copy
-import io
 import os
 import unittest
 
 from histgen import rawfile
-from histgen.__main__ import main
 from histgen.check import check, draw_for, record_faults
 from histgen.chronicle import chronicle
 from histgen.generate import generate
@@ -610,10 +607,7 @@ class SetByHand(unittest.TestCase):
         return self.run_main(*args, *(["--data", data] if data else []))
 
     def run_main(self, *args):
-        out, err = io.StringIO(), io.StringIO()
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = main(list(args))
-        return code, out.getvalue(), err.getvalue()
+        return helpers.run_main(*args)
 
     def records(self):
         return {r.key: r for r in rawfile.load(self.file).records}

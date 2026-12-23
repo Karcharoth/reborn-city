@@ -233,6 +233,17 @@ def _compare(op, trait, left, right):
 def _holds(state, asking, condition, candidate, anyone):
     """The keys that make a condition true, or None if it is false."""
     path, trait = condition.path, condition.path.trait
+    if condition.plain:
+        # For speed only: what follows would give the same.
+        at, name = _start(state, asking, path, candidate), path.steps[0].name
+        if not at:
+            return None
+        _guard(state, asking, at, name)
+        record = state.by_key.get(at + "/" + name)
+        if record is None or (record.value == condition.literal) != (
+                condition.op == "="):
+            return None
+        return [record.key]
     found = _follow(state, asking, path, candidate, anyone)
     if condition.op == "absent":
         return [found.thing] if isinstance(found, _Missing) else None
@@ -274,6 +285,8 @@ def conditions_hold(state, asking, conditions, candidate=""):
     """
     anyones = [""]
     for condition in conditions:
+        if condition.plain:
+            continue
         path, other = condition.path, condition.other
         if path.group < 0 and other is not None:
             path = other

@@ -27,8 +27,8 @@ from dataclasses import dataclass
 from math import log
 
 from histgen import names
-from histgen.generate import generate
 from histgen.rng import stream
+from histgen.tests import helpers
 from histgen.words import split
 
 FEW = (0, 1, 2, 5, 9)       # a city, two men, a woman and a god
@@ -129,7 +129,7 @@ class Lists:
 
     def __getitem__(self, seed):
         if seed not in self.made:
-            self.made[seed] = cities_of(generate(seed, self.content),
+            self.made[seed] = cities_of(helpers.history(self.content, seed),
                                         self.content)
         return self.made[seed]
 

@@ -488,18 +488,45 @@ def _first_reasons(cities):
     return count
 
 
-class _Histories:
-    """by_city() of the histories of the first seeds, made when asked for."""
+def _without_names(content, seed):
+    """by_city() of a history that has all but its tongues and names, which
+    take much of the time. Nothing else depends on them."""
+    streams = Streams(seed)
 
-    def __init__(self, content, seeds):
-        self.content, self.seeds, self.made = content, seeds, {}
+    def decide(asking, trait, draw, fixed):
+        if fixed is not None:
+            return fixed
+        value, row = choose(streams, asking.key, trait, draw)
+        if trait is None and value == "no":
+            return None
+        return chosen_record(asking, trait, draw, value, row)
+
+    def decide_odd(own, trait, odds, left):
+        odd = choose_oddity(streams, own, trait, odds, left)
+        return odd and odd_record(odds, odd)
+
+    walk = _Nameless(content, SOURCES, seed, decide, decide_odd)
+    walk.run(range(1, MAX_CITIES + 1))
+    return by_city(walk.state)
+
+
+class _Histories:
+    """by_city() of the histories of the first seeds, made when asked for.
+    Those that are not among 'some' are only there to be compared with, and
+    have no names."""
+
+    def __init__(self, content, seeds, some):
+        self.content, self.seeds, self.some = content, seeds, some
+        self.made = {}
 
     def __len__(self):
         return self.seeds
 
     def __getitem__(self, seed):
         if seed not in self.made:
-            self.made[seed] = by_city(generate(seed, self.content))
+            self.made[seed] = (
+                by_city(helpers.history(self.content, seed))
+                if seed in self.some else _without_names(self.content, seed))
         return self.made[seed]
 
 
@@ -532,7 +559,7 @@ def descent_counts(content, seeds, some, line_ups=True):
     """Counter for the histories 'some' out of the first seeds. Every figure
     is worked out from these whole numbers, so parts can be added up. The
     line-ups take most of the time, and may be left out."""
-    whole = _Histories(content, seeds)
+    whole = _Histories(content, seeds, some)
     count = Counter()
     if line_ups:
         count["won"], count["tried"] = line_up(content, whole, some)
@@ -705,7 +732,7 @@ def name_counts(content, seeds, some):
     count = marks.counts(content, seeds, some)
     for seed in some:
         count.update(marks.fact_counts(names.state_of(
-            generate(seed, content), content), MAX_CITIES))
+            helpers.history(content, seed), content), MAX_CITIES))
     return count
 
 
@@ -717,7 +744,8 @@ def _count(job):
     survey has, the first of this part and the one after its last, and whether
     to count facts as well as descent."""
     data, seeds, low, high, facts = job
-    content = content_module.load(data)
+    content = (helpers.real_content() if data == helpers.REAL
+               else content_module.load(data))
     part = {"code": CODE, "rules": content.rules, "texts": content.texts,
             "seeds": seeds, "range": [low, high], "columns": None}
     if facts:

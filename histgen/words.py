@@ -24,7 +24,7 @@ GLIDES = ("ai", "ei", "eo", "ia", "oi", "ie", "io", "ea", "ua", "au")
 ENDINGS = ("place", "man", "woman", "god")
 SOUNDS = ("start", "vowel", "end", "shape")     # lists with weights
 ORDERS = ("head-first", "head-last")
-BLOCKED = ("near", "part", "start", "whole")
+BLOCKED = ("near", "part", "start", "whole", "end")
 NEAR = 5                # from this many letters, a likeness is too near
 
 _CHANGE = re.compile(r"([a-z]+|V)>([a-z]+|-)\Z")
@@ -140,10 +140,15 @@ def change(word, shift):
     """Put a word through a change of sound, all its letters at once.
 
     shift is (from, to, before, after). Each letter is tested against the word
-    as it was. The result may need mend().
+    as it was. A vowel between b and l at the end of a word never changes, so
+    that -bal does not become -bol. The result may need mend().
     """
     a, b, before, after = shift
-    if not before and not after:
+    if a != "V" and a not in word:
+        return word
+    stays = (len(word) - 2 if len(word) > 2 and word[-3] == "b"
+             and word[-1] == "l" else -1)
+    if not before and not after and (stays < 0 or word[stays] != a):
         return tuple(y for y in (b if x == a else x for x in word) if y)
 
     def fits(pattern, k):
@@ -157,7 +162,7 @@ def change(word, shift):
 
     out = []
     for i, x in enumerate(word):
-        if ((vowel(x) if a == "V" else x == a)
+        if (i != stays and (vowel(x) if a == "V" else x == a)
                 and fits(before, i - len(before)) and fits(after, i + 1)):
             x = b
         if x:
@@ -174,13 +179,15 @@ class Words:
     shifts  id -> (from, to, before, after)
     near    letter -> what stands in for it where it is lacking
     person, person2, epithet    senses that names of people and gods may have
-    blocked what may not be a name, in four lists; see blocked.txt
+    sample  what the gods are gods of whose names are only shown as samples
+    blocked what may not be a name, in five lists; see blocked.txt
     """
 
     def __init__(self):
         self.stocks, self.shifts, self.near, self.heads = {}, {}, {}, {}
         self.core, self.more = [], []
         self.person, self.person2, self.epithet = [], [], []
+        self.sample = []
         self.blocked = {name: [] for name in BLOCKED}
         self.last = None        # the World made last; names.world_of() asks
 
@@ -190,20 +197,25 @@ class Words:
         self._whole = frozenset(self.blocked["whole"])
         self._names = frozenset(near)
         self._starts = tuple(self.blocked["start"])
+        self._tails = tuple(self.blocked["end"])
         self._parts = re.compile("|".join(self.blocked["part"]) or r"(?!)")
-        self._inside = re.compile("|".join(
-            w for w in near if len(split(w)) >= NEAR) or r"(?!)")
+        long = [word for word in map(split, near) if len(word) >= NEAR]
+        self._inside = re.compile("|".join(map("".join, long)) or r"(?!)")
         # Two names can be close only if they begin or end alike.
         self._ends = {}
-        for word in map(split, near):
-            if len(word) >= NEAR:
-                for end in ((0, word[0]), (1, word[-1])):
-                    self._ends.setdefault(end, []).append(word)
+        for word in long:
+            for end in ((0, word[0]), (1, word[-1])):
+                self._ends.setdefault(end, []).append(word)
 
     def unfit(self, word):
         """Unfortunate in English, whatever it is the name of."""
         text = "".join(word)
-        return text in self._whole or self._parts.search(text) is not None
+        return (text.endswith(self._tails) or text in self._whole
+                or self._parts.search(text) is not None)
+
+    def ends_badly(self, word):
+        """Whether it ends as no name may."""
+        return "".join(word).endswith(self._tails)
 
     def real(self, word):
         """A real name; or one letter from a real name of five letters or more,
@@ -227,7 +239,6 @@ class Reader:
         self.words, self.fail, self.where = Words(), fail, where
         self.stock = None           # the one that lines now add to
         self.at = {}                # what was given -> where
-        self.letters = {}
         self.first = {}             # file -> its first line
 
     def line(self, file, line):
@@ -246,7 +257,7 @@ class Reader:
         if name in SOUNDS + ENDINGS + ("join", "link", "order"):
             self.of_stock(name, rest)
         elif name in ("stock", "sense", "more", "head", "shift", "near",
-                      "letters", "person", "person2", "epithet"):
+                      "letters", "person", "person2", "epithet", "sample"):
             self.stock = None
             getattr(self, "line_" + name)(rest)
         else:
@@ -364,6 +375,9 @@ class Reader:
     def line_epithet(self, rest):
         self.words.epithet += self.senses(rest)
 
+    def line_sample(self, rest):
+        self.words.sample += self.senses(rest)
+
     def line_near(self, rest):
         letter, others = self.fields(rest, 2)
         self.known([letter] + others.split())
@@ -407,5 +421,7 @@ class Reader:
                               self.at["stock", id_])
         if not words.stocks or not words.core or not words.shifts:
             self.fail("there must be stocks, senses and shifts", first)
+        if not words.sample:
+            self.fail("there is no 'sample'", first)
         words.finish()
         return words

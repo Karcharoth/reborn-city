@@ -1,27 +1,26 @@
 """The tongues of the cities and the names made in them.
 
-What is expected here comes from the rules for tongues and names, or was worked
-out by hand from the words of seed 0 in tests/data/words-seed-0.txt.
+What is expected here comes from the rules for tongues and names. Names that
+are set by hand are in test_by_hand.py, and what a person is shown of all this
+in test_shown.py.
 """
-import contextlib
 import copy
-import io
 import itertools
-import re
 import unittest
 from collections import Counter
+from unittest import mock
 
-from histgen import names, rawfile
-from histgen.__main__ import main
-from histgen.check import check
+from histgen import names
 from histgen.choose import Asking, State, weigh
 from histgen.generate import generate
 from histgen.model import HistoryError, Record
-from histgen.names import (ALIKE, World, candidates, carry_name, coin_name,
-                           gloss, line, state_of, tongue_of, unlike)
+from histgen.names import (World, candidates, coin_name, gloss, line,
+                           state_of, tongue_of)
 from histgen.tests import helpers
-from histgen.words import (change, close, echoes, heavy, split, spell,
-                           vowel, well_formed)
+from histgen.tests.helpers import city_facts as facts
+from histgen.tests.helpers import own_laws
+from histgen.words import (ENDINGS, change, close, echoes, heavy, spell,
+                           split, vowel, well_formed)
 
 SEEDS = 60
 
@@ -29,39 +28,15 @@ SEEDS = 60
 def setUpModule():
     global CONTENT, STATES
     CONTENT = helpers.real_content()
-    STATES = [state_of(generate(seed, CONTENT), CONTENT)
+    STATES = [state_of(helpers.history(CONTENT, seed), CONTENT)
               for seed in range(SEEDS)]
-
-
-def facts(state, city):
-    """What a city's records say of its tongue and its name."""
-    own = "city/%d/" % city
-    return {key[len(own):]: record.value
-            for key, record in state.by_key.items() if key.startswith(own)}
 
 
 def neighbours():
     """(state, city, its facts, those of the one before) of every city that
     has one before it."""
     for state in STATES:
-        cities = [facts(state, n) for n in range(1, 16)]
-        for n in range(2, 16):
-            yield state, n, cities[n - 1], cities[n - 2]
-
-
-def english():
-    """Every word of the sentences, for a tongue may have 'let' too."""
-    found = set()
-    for name in sorted(helpers.os.listdir(helpers.REAL)):
-        if name.endswith(".txt") and name not in ("words.txt", "blocked.txt"):
-            with open(helpers.os.path.join(helpers.REAL, name)) as f:
-                found.update(re.findall("[a-z]+", f.read().lower()))
-    return found
-
-
-def own_laws(city):
-    return tuple(city[law] for law in ("tongue/law", "tongue/law2")
-                 if law in city)
+        yield from helpers.neighbours(state)
 
 
 class Tongues(unittest.TestCase):
@@ -312,10 +287,11 @@ class CityNames(unittest.TestCase):
                 self.assertTrue(well_formed(text), text)
                 self.assertLessEqual(len(text), 14)
                 name = split(text)
+                self.assertGreaterEqual(len(name), 3)
                 self.assertFalse(CONTENT.words.unfit(name), text)
                 self.assertFalse(CONTENT.words.real(name), text)
                 if state.value("city/%d/named-for" % n) != "kept":
-                    self.assertGreaterEqual(len(text), 5)
+                    self.assertGreaterEqual(len(name), 5)
                     self.assertFalse(heavy(name) or echoes(name), text)
 
     def test_a_meaning_follows_from_the_facts(self):
@@ -336,6 +312,89 @@ class CityNames(unittest.TestCase):
                 self.assertTrue(names.of_making(state, n))
         self.assertGreater(both, SEEDS)
 
+    def test_a_name_has_its_epithet_if_any_good_one_does(self):
+        """Such a name may have ten sounds, and any other new one nine. Then
+        no more than a fifth of epithets are left out."""
+        words, count = CONTENT.words, Counter()
+        for state in STATES:
+            before = []
+            for n in range(1, 16):
+                city, used = facts(state, n), list(before)
+                before.append(split(city["name"]))
+                epithet = city.get("epithet", "none")
+                if epithet == "none":
+                    continue
+                tongue = tongue_of(state, "city/%d/tongue" % n)
+                named_for = city["named-for"]
+                fit = []
+                for head in words.heads[named_for, city[named_for]]:
+                    name = tongue.join(tongue.both(head, epithet))
+                    if names.good(words, name, used, 5, 10) and not any(
+                            close(name, old) for old in used):
+                        fit.append(name)
+                inside = epithet in gloss(state, n)[1:]
+                count["all"] += 1
+                count["long"] += len(split(city["name"])) == 10
+                count["left out"] += not inside
+                self.assertEqual(inside, bool(fit), (state.seed, n))
+                if fit:
+                    self.assertEqual([x for x, _ in candidates(state, n)],
+                                     list(dict.fromkeys(fit)))
+        self.assertGreater(count["long"], 0)
+        self.assertGreater(count["left out"], 0)
+        self.assertLessEqual(5 * count["left out"], count["all"])
+
+    def test_the_last_resort_keeps_its_distance_too(self):
+        """Names one letter from all that could be given are put among the
+        older ones, until only the last resort is left, and then until every
+        name that it can make is one letter from an older one."""
+        state = STATES[1]
+        n = [n for n in range(5, 16)
+             if state.value("city/%d/named-for" % n) != "kept"][0]
+        used, last, near = [], 0, 0
+
+        def beside(name):
+            x = "i" if name[1] != "i" else "u"
+            return name[:1] + (x,) + name[2:]
+
+        with mock.patch.object(names, "_names_before", lambda *_: used):
+            for _ in range(500):
+                with mock.patch.object(names, "coin_name",
+                                       wraps=coin_name) as coined:
+                    found = candidates(state, n)
+                calls = coined.call_count
+                last += calls == 1
+                self.assertTrue(found)
+                for name, _ in found:
+                    self.assertNotIn(name, used)
+                    if calls < 2:
+                        self.assertFalse(any(close(name, u) for u in used))
+                if calls == 2:
+                    # A city must have a name.
+                    near += 1
+                    break
+                used += [beside(name) for name, _ in found]
+        self.assertGreater(last, 0)
+        self.assertEqual(near, 1)
+
+    def test_a_sound_is_swapped_only_if_the_tongue_lacks_it(self):
+        """In its core words and in its endings, after all changes."""
+        swapped = 0
+        for state, n, city, old in neighbours():
+            found = names.explained(state, n)
+            if not found or not found.swaps:
+                continue
+            swapped += 1
+            tongue = tongue_of(state, "city/%d/tongue" % n)
+            heard = {x for s in CONTENT.words.core for x in tongue.word(s)}
+            for kind in ENDINGS:
+                for ending in tongue.stock[kind]:
+                    heard.update(tongue.tail(ending))
+            for was, to in found.swaps:
+                self.assertNotIn(was, heard)
+                self.assertIn(to, heard)
+        self.assertGreater(swapped, 5)
+
     def test_the_meaning_in_english(self):
         state = copy.copy(STATES[0])
         n = [n for n in range(1, 16) if len(gloss(state, n)) == 2
@@ -345,7 +404,7 @@ class CityNames(unittest.TestCase):
 
 
 class Blocked(unittest.TestCase):
-    def test_the_four_lists(self):
+    def test_the_five_lists(self):
         table = CONTENT.words
 
         def refused(text):
@@ -355,14 +414,17 @@ class Blocked(unittest.TestCase):
         # A real name; one letter from it; one inside another.
         for text in ("Marduk", "Mardukh", "Mardak", "Belmarduk", "Uruk",
                      # At the start of a longer name, but not further in.
-                     "Ashuritu", "Urukkal", "Nabuzer",
+                     "Ashuritu", "Urukkal", "Nabuzer", "Sikhesini",
+                     # At the end, but not further in.
+                     "Naddibol", "Limugulz", "Fitoktork",
                      # A slur anywhere; a word as a whole name.
                      "Benigger", "Hotel", "Banana"):
             self.assertTrue(refused(text), text)
-        for text in ("Balashur", "Hotelun", "Zoshabol", "Vefalemul"):
+        for text in ("Balashur", "Hotelun", "Zoshabul", "Vefalemul",
+                     "Naddibal", "Bolirun", "Gulzebi"):
             self.assertFalse(refused(text), text)
 
-    def test_roots_obey_the_last_two(self):
+    def test_roots_obey_what_holds_for_any_word(self):
         for seed in range(10):
             world = World(CONTENT.words, seed)
             for stock in CONTENT.words.stocks:
@@ -379,441 +441,6 @@ class Blocked(unittest.TestCase):
             for a, b in itertools.combinations(roots, 2):
                 self.assertFalse(close(a, b), (stock, a, b))
             self.assertFalse(any(echoes(r) for r in roots))
-
-
-class ByHand(unittest.TestCase):
-    """Names and changes that are set."""
-
-    def history(self, seed=5, cities=6, **values):
-        return generate(seed, CONTENT, cities, {
-            k.replace("_", "/"): v for k, v in values.items()})
-
-    def faults(self, history):
-        return check(history, [], CONTENT).open
-
-    def test_any_well_formed_name_will_do(self):
-        for name in ("Uruk", "Banana", "Abc", "Z" + "a" * 22):
-            history = self.history(city_4_name=name)
-            state = state_of(history, CONTENT)
-            record = state.by_key["city/4/name"]
-            self.assertEqual((record.value, record.won, record.how),
-                             (name, 1, "roll"))
-            self.assertEqual(record.total, len(candidates(state, 4)))
-            self.assertEqual(self.faults(history), [])
-
-    def test_others_are_refused(self):
-        first = self.history(cities=1).records[-1]
-        self.assertTrue(first.key.startswith("city/1/"))
-        used = state_of(self.history(), CONTENT).value("city/2/name")
-        good = self.history()
-        for name in ("uruk", "Ur-uk", "Brrr", "A" * 1 + "a" * 23, "Ur", used):
-            with self.assertRaisesRegex(HistoryError, "city/4/name cannot be"):
-                self.history(city_4_name=name)
-            bad = copy.deepcopy(good)
-            for record in bad.records:
-                if record.key == "city/4/name":
-                    record.value = name
-            self.assertIn("city/4/name", [key for key, _ in self.faults(bad)],
-                          name)
-
-    def test_the_total_is_checked(self):
-        history = self.history(city_4_name="Uruk")
-        for record in history.records:
-            if record.key == "city/4/name":
-                record.total += 1
-        self.assertEqual([key for key, _ in self.faults(history)],
-                         ["city/4/name"])
-
-    def test_a_set_name_is_worn_when_it_is_kept(self):
-        """Uruk, which is blocked, may be kept in a worn form that is too."""
-        worn = Counter()
-        for seed in range(40):
-            history = generate(seed, CONTENT, 5, {"city/4/name": "Uruk"})
-            state = state_of(history, CONTENT)
-            old = state.by_key.get("city/5/old-name")
-            if old is None:
-                continue
-            if state.value("city/5/named-for") != "kept":
-                try:
-                    history = generate(seed, CONTENT, 5, {
-                        "city/4/name": "Uruk", "city/5/named-for": "kept"})
-                except HistoryError:
-                    continue
-                state = state_of(history, CONTENT)
-            self.assertEqual(state.value("city/5/name"), old.value)
-            self.assertEqual(self.faults(history), [])
-            worn["kept"] += 1
-            worn["real"] += CONTENT.words.real(split(old.value))
-        self.assertGreater(worn["kept"], 10)
-        self.assertGreater(worn["real"], 0)
-
-    def test_a_set_name_of_which_nothing_is_left(self):
-        """Then the city takes a new name, and does not claim the old one."""
-        name, found = "Nebuchadnezzarabaduk", 0
-        for seed in range(40):
-            history = generate(seed, CONTENT, 5, {"city/4/name": name})
-            city = facts(state_of(history, CONTENT), 5)
-            if city["settlers"] != "newcomers" and "old-name" not in city:
-                found += 1
-                self.assertNotEqual(city["named-for"], "kept")
-                self.assertEqual(self.faults(history), [])
-        self.assertGreater(found, 0)
-
-    def test_a_change_must_be_one_that_is_offered(self):
-        state = STATES[0]
-        n = [n for n in range(2, 16)
-             if "city/%d/tongue/law" % n in state.by_key][0]
-        key, before = "city/%d/tongue/law" % n, State(CONTENT, 0)
-        for record in state.records:
-            if record.key == key:
-                break
-            before.add(record)
-        offered = tongue_of(before, "city/%d/tongue" % n).possible(
-            own_laws(facts(state, n - 1)) if state.value(
-                "city/%d/tongue/speech" % n) == "cousin" else ())
-        for law in CONTENT.words.shifts:
-            if law in offered:
-                history = generate(0, CONTENT, n, {key: law})
-                self.assertEqual(self.faults(history), [])
-            else:
-                with self.assertRaisesRegex(HistoryError, "cannot be"):
-                    generate(0, CONTENT, n, {key: law})
-
-    def test_damage(self):
-        good = generate(0, CONTENT)
-        for trait, value in (("law", "nonsense"), ("law2", "nonsense"),
-                             ("old-name", "Nonsense"), ("name", "nonsense"),
-                             ("kin", "city/1"), ("country", "city/1/tongue"),
-                             ("stock", "desert"), ("speech", "silent")):
-            bad = copy.deepcopy(good)
-            record = [r for r in bad.records if r.trait == trait
-                      and r.city > 2][-1]
-            self.assertNotEqual(record.value, value)
-            record.value = value
-            self.assertIn(record.key, [key for key, _ in self.faults(bad)],
-                          trait)
-
-
-class Functions(unittest.TestCase):
-    """What other parts of the generator call, on seed 0."""
-
-    @classmethod
-    def setUpClass(cls):
-        cls.world = World(CONTENT.words, 0)
-
-    def test_coin_name(self):
-        """'well' in the river lands is mul, and at first the endings for a
-        god were tried in the order of the file."""
-        tongue = self.world.tongue("river", ("final-vowels-fall", "sh-to-s"))
-        name, sense = coin_name(tongue, ["well"], "god", [])
-        self.assertEqual((spell(name), sense), ("Mulun", "well"))
-        other, sense = coin_name(tongue, ["well"], "god", [name], [name])
-        self.assertEqual((spell(other), sense), ("Muldinal", "well"))
-        self.assertGreater(unlike(name, other), ALIKE)
-
-    def test_coin_name_may_take_another_sense(self):
-        """The caller sees which."""
-        tongue = self.world.tongue("sands")
-        apart, senses = [], []
-        while True:
-            found = coin_name(tongue, ["well"], "god", apart, apart)
-            if found is None:
-                break
-            for other in apart:
-                self.assertGreater(unlike(found[0], other), ALIKE)
-            apart.append(found[0])
-            senses.append(found[1])
-        # And at last nothing is left that is unlike all of them.
-        self.assertEqual(senses[0], "well")
-        self.assertGreater(len(set(senses)), 1)
-        self.assertLess(len(apart), 200)
-
-    def carried(self, old, new, laws=None, name="Birdunna"):
-        found, swaps = carry_name(split(name), old, new,
-                                  new.laws if laws is None else laws)
-        return spell(found), swaps
-
-    def test_a_god_is_carried(self):
-        """Birdunna, a god of rivers in the river lands."""
-        world = self.world
-        first = world.tongue("river")
-        # The same people later: one change. The last a falls, and of the two
-        # n that are left at the end one goes too.
-        same = world.tongue("river", ("final-vowels-fall",))
-        self.assertEqual(self.carried(first, same), ("Birdun", []))
-        # A cousin that has only its own change: i became e.
-        cousin = world.tongue("river", ("i-to-e",))
-        self.assertEqual(self.carried(first, cousin), ("Berdunna", []))
-        # From one cousin to the other: what they share is not done twice, and
-        # what the first lost does not come back.
-        self.assertEqual(self.carried(same, cousin, name="Birdun"),
-                         ("Berdun", []))
-        # The country's tongue, two changes later, takes back a name that it
-        # knew before.
-        country = world.tongue("river", ("i-to-e", "z-to-s"))
-        self.assertEqual(self.carried(cousin, country, name="Berduzza"),
-                         ("Berdussa", []))
-        # Foreigners who lack b and d say p and t.
-        hills = world.tongue("hills", ("k-to-kh",))
-        self.assertNotIn("b", hills.letters)
-        self.assertNotIn("d", hills.letters)
-        name, swaps = self.carried(first, hills)
-        self.assertEqual(dict(swaps), {"b": "p", "d": "t"})
-        self.assertEqual(name[0] + name[3], "Pt")
-        self.assertLessEqual(unlike(split("Birdunna"), split(name)), ALIKE)
-
-    def test_any_key_with_a_stock_will_do(self):
-        """Later there may be tongues that are no city's."""
-        state = State(CONTENT, 0)
-        key = "city/1/people/2/tongue"
-        state.add(Record(key + "/stock", 1, "fact", "stock", "derived", key,
-                         "marsh"))
-        tongue = tongue_of(state, key)
-        self.assertEqual((tongue.name, tongue.laws), ("marsh", ()))
-        self.assertIs(tongue, tongue_of(state, key))
-
-
-class Shown(unittest.TestCase):
-    """What a person sees, for two stories that are set by hand."""
-
-    # One people wearing its name smooth. Layers 6 to 1 are cities 10 to 15.
-    SMOOTH = [(10, "newcomers", "foreign", None, "Zushabul"),
-              (11, "returned", "same", ("u-to-o",), "Zoshabol"),
-              (12, "neighbours", "cousin", ("z-to-s", "k-to-kh"), "Soshabol"),
-              (13, "neighbours", "cousin", ("sh-to-s", "a-to-o"), "Sosobol"),
-              (14, "neighbours", "cousin", ("s-to-h", "i-to-e"), "Duramaker"),
-              (15, "neighbours", "cousin", ("s-to-sh", "a-to-o"),
-               "Duramokir")]
-    # A tongue under a tongue. Layers 12 to 8 are cities 4 to 8.
-    UNDER = [(4, "neighbours", "country", ("a-to-o", "z-to-s"), "Birdum"),
-             (5, "neighbours", "cousin", ("m-to-w", "a-to-e"), "Sherdum"),
-             (6, "newcomers", "foreign", ("sh-to-s", "p-to-f"), "Hetesirat"),
-             (7, "conquerors", "foreign", None, "Zethrisanz"),
-             (8, "neighbours", "country", ("u-to-o", "z-to-s"),
-              "Seterisenes")]
-    MORE = {
-        2: {"city/10/tongue/stock": "river", "city/10/livelihood": "barley",
-            "city/10/named-for": "livelihood", "city/10/epithet": "new",
-            "city/13/fall/kind": "fire", "city/14/fall/kind": "fire",
-            "city/14/heart": "market", "city/14/named-for": "heart",
-            "city/14/epithet": "silver", "city/15/heart": "market",
-            "city/15/named-for": "heart", "city/15/epithet": "silver"},
-        0: {"city/4/water": "river", "city/4/named-for": "water",
-            "city/4/epithet": "none", "city/5/water": "marsh",
-            "city/5/named-for": "water",
-            "city/6/tongue/stock": "hills", "city/6/livelihood": "barley",
-            "city/6/named-for": "livelihood", "city/6/epithet": "new",
-            "city/6/fall/kind": "invasion", "city/7/water": "canal",
-            "city/7/tongue/stock": "sands", "city/7/named-for": "water"}}
-
-    @classmethod
-    def setUpClass(cls):
-        cls.told = {}
-        for seed, story in ((2, cls.SMOOTH), (0, cls.UNDER)):
-            values = dict(cls.MORE[seed])
-            for n, settlers, speech, laws, name in story:
-                own = "city/%d/" % n
-                values.update({own + "settlers": settlers,
-                               own + "tongue/speech": speech,
-                               own + "name": name})
-                if own + "named-for" not in values:
-                    values[own + "named-for"] = "kept"
-                if laws:
-                    values[own + "tongue/law"] = laws[0]
-                if laws and len(laws) > 1:
-                    values[own + "tongue/law2"] = laws[1]
-            cls.told[seed] = values
-
-    def run_main(self, *args):
-        out, err = io.StringIO(), io.StringIO()
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = main(list(args))
-        self.assertEqual((code, err.getvalue()), (0, ""), args)
-        return out.getvalue()
-
-    def file(self, seed):
-        folder = helpers.Folder(self)
-        path = folder.file("h.json")
-        sets = [part for key, value in self.told[seed].items()
-                for part in ("--set", "%s=%s" % (key, value))]
-        self.run_main("gen", str(seed), "--out", path, *sets)
-        self.assertEqual(self.run_main("check", path), "")
-        return path
-
-    def test_one_people_wearing_its_name_smooth(self):
-        path = self.file(2)
-        expected = ['Zushabul ("new grain"), layer 6',
-                    "Zoshabol (once Zushabul), layer 5",
-                    "Soshabol (once Zoshabol), layer 4",
-                    "Sosobol (once Soshabol), layer 3",
-                    'Duramaker ("silver scales"), layer 2',
-                    'Duramokir ("silver scales"), layer 1']
-        text = self.run_main("chronicle", path)
-        listed = self.run_main("names", path)
-        for heading in expected:
-            self.assertIn("\n" + heading + ". Founded ", text)
-            self.assertIn("\n" + heading + "\n", listed)
-        soshabol = " ".join(text.split("Soshabol (once")[1].split())
-        self.assertIn("They spoke a cousin of the old city's tongue. ",
-                      soshabol)
-        self.assertIn(" z became s. k became kh. It kept the old city's "
-                      "name, as they now said it. ", soshabol)
-        why = self.run_main("why", path, "city/12/name", "--depth", "1")
-        for part in ("Zoshabol", "z became s.", "k became kh.",
-                     "city/12/named-for = kept"):
-            self.assertIn(part, why)
-        self.assertIn("Kin: Zoshabol.\nChanges: z-to-s, k-to-kh.\n", listed)
-        # What layer 6 is read by: the words for grain and new, joined.
-        block = listed.split('Zushabul ("new grain")')[1].split("\n\n")[0]
-        self.assertIn("grain zush,", " ".join(block.split()))
-
-    def test_a_tongue_under_a_tongue(self):
-        path = self.file(0)
-        expected = ['Birdum ("river"), layer 12',
-                    'Sherdum ("great marsh"), layer 11',
-                    'Hetesirat ("new barley"), layer 10',
-                    'Zethrisanz ("canal"), layer 9',
-                    "Seterisenes (once Zethrisanz), layer 8"]
-        text = self.run_main("chronicle", path)
-        listed = self.run_main("names", path)
-        for heading in expected:
-            self.assertIn("\n" + heading + ". Founded ", text)
-            self.assertIn("\n" + heading + "\n", listed)
-        last = " ".join(text.split("Seterisenes (once")[1].split())
-        why = " ".join(self.run_main("why", path, "city/8/name", "--depth",
-                                     "1").split())
-        for shown in (last, why):
-            self.assertIn("They had no th, and said t.", shown)
-            self.assertIn("They had no a, and said e.", shown)
-        self.assertIn("They spoke the tongue of the villages round about, "
-                      "which the old city had never made its own.", last)
-        self.assertIn("Tongue: river, country. Kin: Sherdum.", listed)
-
-    def test_why_shows_the_facts_and_no_word(self):
-        state = STATES[1]
-        history = generate(1, CONTENT)
-        folder = helpers.Folder(self)
-        path = folder.file("h.json")
-        self.run_main("gen", "1", "--out", path)
-        self.assertEqual(rawfile.load(path).records, history.records)
-        for n in range(1, 16):
-            text = self.run_main("why", path, "city/%d/name" % n, "--odds")
-            shown = {word.strip('".,()').lower() for word in text.split()}
-            tongue = tongue_of(state, "city/%d/tongue" % n)
-            shown -= english() | {state.value("city/%d/name" % m).lower()
-                                  for m in range(1, 16)}
-            for sense in CONTENT.words.core:
-                self.assertNotIn("".join(tongue.word(sense)), shown)
-            self.assertIn("city/%d/named-for = " % n, text)
-            if gloss(state, n):
-                self.assertIn('It meant "%s".' % names.meaning(state, n),
-                              text)
-                self.assertIn("city/%d/epithet = " % n, text)
-            else:
-                self.assertIn("city/%d/name = " % (n - 1), text)
-
-    def test_what_names_prints(self):
-        path = self.file(2)
-        listed = self.run_main("names", path).split("\n\n")
-        blind = self.run_main("names", path, "--blind").split("\n")
-        self.assertEqual((len(listed), len(blind)), (15, 16))
-        for city, line_ in zip(listed, blind):
-            city = " ".join(city.split())
-            some = line_.split(", ")
-            self.assertTrue(city.startswith(some[0] + " ("), some[0])
-            self.assertTrue(all(well_formed(name) for name in some), some)
-            self.assertLessEqual(10, len(some))
-            self.assertLessEqual(len(some), 13)
-            for name in some[1:]:
-                self.assertIn(name, city)
-            words = city.split("Words: ")[1].split(".")[0].split(", ")
-            self.assertEqual([word.split()[0] for word in words],
-                             CONTENT.words.core[:24])
-        every = [name for line_ in blind for name in line_.split(", ")]
-        self.assertEqual(len(set(every)), len(every))
-
-    def test_a_name_is_told_by_its_facts(self):
-        """'why' and the chronicle give the facts behind a name, the same for
-        any name, and no word of the tongue: those are for 'names'."""
-        for seed in range(6):
-            offered = candidates(state_of(generate(seed, CONTENT, 1),
-                                          CONTENT), 1)
-            plain = generate(seed, CONTENT, forced={
-                "city/1/name": spell(offered[0][0])})
-            other = generate(seed, CONTENT, forced={"city/1/name": "Omrel"})
-            self.assertEqual(other.set, [])
-            self.assertEqual(check(other, [], CONTENT).open, [])
-            texts = []
-            for history in (plain, other):
-                state = state_of(history, CONTENT)
-                name = state.value("city/1/name")
-                folder = helpers.Folder(self)
-                path = folder.file("h.json")
-                with open(path, "wb") as f:
-                    f.write(rawfile.write(history))
-                shown = [self.run_main(*command) for command in (
-                    ["why", path, "city/1/name", "--odds"],
-                    ["why", path, "city/1"],
-                    ["chronicle", path], ["names", path])]
-                shown[2] = shown[2].split("\n\n\n")[0]
-                shown[3] = shown[3].split("\n\n")[0].split("\nMen:")[0]
-                tongue = tongue_of(state, "city/1/tongue")
-                heard = " ".join(shown[:3]).replace(name, "").lower()
-                heard = heard.replace('"', " ").replace(",", " ")
-                for sense in CONTENT.words.core + CONTENT.words.more:
-                    self.assertNotIn("".join(tongue.word(sense)),
-                                     set(heard.split()) - english())
-                texts.append([" ".join(s.replace(name, "NAME").split())
-                              for s in shown])
-            self.assertEqual(*texts)
-
-    def test_the_chronicle_says_nothing_false_of_an_epithet(self):
-        """One that would not go into the name is not said to be in it."""
-        left_out = 0
-        for state in STATES[:20]:
-            history = generate(state.seed, CONTENT)
-            shown = self.chronicle_of(history)
-            for n in range(1, 16):
-                city = facts(state, n)
-                if city.get("epithet", "none") == "none":
-                    continue
-                inside = city["epithet"] in gloss(state, n)[1:]
-                left_out += not inside
-                self.assertEqual("The name called it %s." % city["epithet"]
-                                 in shown[n - 1], inside)
-                self.assertEqual("People called it %s, though its name did "
-                                 "not say so." % city["epithet"]
-                                 in shown[n - 1], not inside)
-        self.assertGreater(left_out, 0)
-
-    @staticmethod
-    def chronicle_of(history):
-        from histgen.chronicle import chronicle
-        return [" ".join(text.split()) for text in chronicle(
-            history, CONTENT).split("\n\n\n")]
-
-    def test_a_name_set_where_the_old_one_was_kept(self):
-        """Then nobody says that this is what became of the old one."""
-        n, state = next((n, state) for state, n, city, _ in neighbours()
-                        if city["named-for"] == "kept")
-        history = generate(state.seed, CONTENT, forced={
-            "city/%d/name" % n: "Omrel", "city/%d/named-for" % n: "kept"})
-        self.assertEqual(check(history, [], CONTENT).open, [])
-        text = self.chronicle_of(history)[n - 1]
-        self.assertTrue(text.startswith("Omrel, layer %d." % (16 - n)))
-        self.assertNotIn("It kept the old city's name", text)
-
-    def test_other_content_has_no_names_to_list(self):
-        folder = helpers.Folder(self)
-        path = folder.file("h.json")
-        history = helpers.two_cities()
-        with open(path, "wb") as f:
-            f.write(rawfile.write(history))
-        data = helpers.os.path.join(helpers.DATA, "two-cities")
-        err = io.StringIO()
-        with contextlib.redirect_stderr(err):
-            self.assertEqual(main(["names", path, "--data", data]), 2)
-        self.assertIn("no tongues", err.getvalue())
 
 
 if __name__ == "__main__":

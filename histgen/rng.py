@@ -182,9 +182,11 @@ class Rng:
         _check_sequence(pairs)
         total = 0
         for pair in pairs:
-            _check_sequence(pair)
+            if type(pair) is not tuple:
+                _check_sequence(pair)
             _, weight = pair
-            _check_int("weight", weight, 0, 1 << 32)
+            if type(weight) is not int or not 0 <= weight <= 1 << 32:
+                _check_int("weight", weight, 0, 1 << 32)
             total += weight
         _check_int("total weight", total, 1, 1 << 32)
         r = self.below(total)

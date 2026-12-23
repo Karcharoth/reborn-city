@@ -1,4 +1,5 @@
 """Explains a fact: what led to it, and what led to that."""
+import functools
 import textwrap
 
 from histgen import names
@@ -9,7 +10,10 @@ from histgen.model import HistoryError, split_reason
 WIDTH = 78
 
 
+@functools.lru_cache(maxsize=4096)
 def _wrap(text, indent):
+    """The lines of a text. The same few hundred sentences come again and
+    again, and this is what takes the time."""
     return textwrap.wrap(text, WIDTH, initial_indent=" " * indent,
                          subsequent_indent=" " * indent,
                          break_long_words=False, break_on_hyphens=False)

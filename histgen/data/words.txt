@@ -44,43 +44,43 @@ woman:edu ebi ulza
 god:agza obrel udzer
 
 stock:coast
-start:p3 t3 k2 s3 l3 n2 r2 f2 m1
-vowel:e3 i3 a3 u2 o1
-end:t3 p2 l3 n2 k1 f1
-shape:VCVC3 CVVC3 CVCV3 VCCV2 CVCVC1
-join:pt kt ps lt nt tl ft lk
+start:p3 t3 k2 s3 l2 n2 f2 r2 m2
+vowel:e3 i2 a3 u2 o1
+end:t3 p2 l1 n2 k2 f1 s2
+shape:VCVC3 CVC3 CVVC1 CVCV1 VCCV2 CVCVC1
+join:pt kt ps ft ks sp
 link:i
 order:head-first
-place:ipta elk ufe
-man:ot aip efel
-woman:eli iunt afi
-god:eufi etef ulept
+place:ipta esp ufe
+man:ek aip efis
+woman:epat iset afi
+god:eufi etef usept
 
 stock:sands
-start:z3 s3 th3 d2 r2 n2 h2 t1
-vowel:i4 e4 a3 o1
-end:th3 z2 s3 r2 n2 d1
-shape:CVCVC4 CVC3 VCCVC2 CVCCVC2
-join:sr zr thr sn zn rth nz ns nth
-link:i
+start:d3 r3 z1 t2 h2 v2 k2 th1
+vowel:a4 o3 i2 e2
+end:r3 z2 n2 d2 k1 th1
+shape:CVC4 CVCVC3 VCCVC2 CVCCV1
+join:rd zr rz vr nz dr rth zd rk
+link:a
 order:head-first
-place:izer esth anz
-man:en ozi athr
-woman:ise ez hani
-god:ethis azir onzeth
+place:adur uzan ovar
+man:or avin edan
+woman:ira etha ahi
+god:udar uvaz ohar
 
 stock:marsh
-start:m4 n3 l4 w3 b3 p2 h1 d1
-vowel:u4 a4 i3 e1
-end:m3 l4 n2 b1 p1
-shape:CVC3 CVCVC4 VCVC2 CVCCV2 VCCV1
-join:lm ln ml lb lp nl mn
+start:m3 n2 l4 d3 g2 t2 b1 w1
+vowel:u3 e3 a3 o2 i1
+end:m2 n2 l3 d3 t2 g1
+shape:CVC5 CVCVC2 VCVC2 CVCCV2 VCCV1
+join:lm ln ld lg ml dl nd md
 link:u
 order:head-last
-place:ulm imlu anul
-man:ul am ibu
-woman:ilu umi ela
-god:amlu ulip enum
+place:uld amla edun
+man:ul agu at
+woman:ilu ume ona
+god:amul egun elud
 
 # What there are words for. The 33 of 'sense' are what a city can be named for,
 # and they alone decide which sounds change: altering them renames every city.
@@ -111,6 +111,10 @@ head:livelihood:fishing:fish boat
 
 # What may stand beside another sense in a god's name.
 epithet:great high white black strong old new sweet silver
+
+# What the gods are gods of whose names are shown as samples of a tongue.
+sample:river barley sheep fish well dead grain wind road boundary tomb wall gate
+sample:water light bull lion star marsh loaf king goat tower boat
 
 # What a person may be called: two senses, or one with an ending.
 person:gift great lion light star strong bull white king son silver loves guards heard

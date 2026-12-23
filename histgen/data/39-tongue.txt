@@ -19,7 +19,9 @@ text:They spoke the tongue of the villages round about, which the old city had n
 option:foreign:0
 text:They brought a tongue of their own.
 # Of two reasons that are told apart by one fact, and weigh the same, one always
-# holds: so neither has to be told over and over in a history.
+# holds: so neither has to be told over and over in a history. Of the four on how
+# neighbours were understood, one holds, and it fits what the old city says of
+# its gate and of how it knew its own people.
 clause:grandmothers-songs:same:12
 if:settlers:=:returned
 if:size:!=:town
@@ -34,12 +36,22 @@ if:prev>size:=:great
 text:Nobody could sell an onion in so large a place without its speech, so whole villages had grown up with it.
 clause:laughed-at-numbers:cousin:8
 if:settlers:=:neighbours
-if:prev>openness:!=:wary
+if:prev>openness:=:open
 text:At market each side had laughed at how the other said its numbers, and each had understood the price.
-clause:said-nearly-right:cousin:8
+clause:shouted-from-the-gate:cousin:8
+if:settlers:=:neighbours
+if:prev>openness:=:closed
+text:They had never been let in at the old city's gate, but they had understood whatever was shouted at them from it.
+clause:no-one-to-interpret:cousin:8
 if:settlers:=:neighbours
 if:prev>openness:=:wary
-text:To tell its own people from others the old city had them say one word, and the neighbours said it nearly right.
+if:prev>insider:!=:speech
+text:The old city had kept an eye on them whenever they came to sell, but had never needed anyone to tell it what they said.
+clause:at-the-first-greeting:cousin:8
+if:settlers:=:neighbours
+if:prev>openness:=:wary
+if:prev>insider:=:speech
+text:The old city had heard at the first greeting that they were not its own people, and had understood the greeting all the same.
 clause:only-its-curses:country:14
 if:settlers:=:neighbours
 if:prev>tongue/speech:=:foreign
@@ -48,10 +60,10 @@ clause:nobody-to-teach-them:foreign:12
 if:settlers:=:newcomers
 if:prev>fall/kind:!=:famine
 text:They found nobody on the mound who could have taught them another word for bread.
-clause:named-the-thistles:foreign:12
+clause:months-behind-them:foreign:12
 if:settlers:=:newcomers
 if:prev>fall/kind:=:famine
-text:Thistles stood all over the mound, and nobody was left there to say what they had been called.
+text:The last people who had understood a word they said were months behind them.
 clause:orders-and-rations:foreign:10
 if:settlers:=:conquerors
 text:The captains gave orders in the language of their own hearths, and whoever wanted rations learned it.

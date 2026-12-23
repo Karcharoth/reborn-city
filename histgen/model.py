@@ -47,6 +47,7 @@ SCHEMA = (
 
 _NUMBER = re.compile(r"(?:0|-?[1-9][0-9]*)\Z")
 _PART = re.compile(r"[a-z0-9-]+\Z")
+_CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f]")
 
 
 class HistoryError(Exception):
@@ -98,7 +99,7 @@ def is_count(text):
 
 
 def has_control(text):
-    return any(ord(c) < 32 or 127 <= ord(c) < 160 for c in text)
+    return _CONTROL.search(text) is not None
 
 
 def size(text):

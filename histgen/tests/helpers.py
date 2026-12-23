@@ -1,11 +1,16 @@
 """Things several test modules need. The files in tests/data are worked
 examples: content, and the records it must give, made by another program."""
+import contextlib
+import functools
+import io
 import json
 import os
 import shutil
 import tempfile
+from unittest import mock
 
 from histgen import content as content_module
+from histgen import __main__ as commands
 from histgen import rawfile
 from histgen.content import Outside
 from histgen.generate import Sources, generate
@@ -95,11 +100,14 @@ def later_history(**changes):
     return generate(1, later_content(), [4, 7], values, LATER_SOURCES)
 
 
+@functools.lru_cache(maxsize=None)
 def real_content(*without):
     """The real content, less the named one or both of:
 
     "loud"  the trait that names loud roots
     "odd"   everything about anomalies
+
+    Whoever asks for the same gets the same, so nobody may alter it.
     """
     if not without:
         return content_module.load(REAL)
@@ -110,6 +118,54 @@ def real_content(*without):
             with open(os.path.join(folder, name), "w", encoding="utf-8") as f:
                 f.write("\n".join(kept))
         return content_module.load(folder)
+
+
+@functools.lru_cache(maxsize=None)
+def history(content, seed):
+    """What generate() gives, made once in each process. Nobody may alter it
+    either."""
+    return generate(seed, content)
+
+
+def _load(path):
+    if os.path.realpath(path) == REAL:
+        return real_content()
+    return content_module.load(path)
+
+
+def run_main(*args, fresh=False):
+    """What a command returns and prints, as (code, out, err). It gets the real
+    content as it is already loaded here, unless it is to be loaded afresh."""
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(
+            err), mock.patch.object(commands, "load", content_module.load
+                                    if fresh else _load):
+        try:
+            code = commands.main(list(args))
+        except SystemExit as stop:
+            code = stop.code
+    return code, out.getvalue(), err.getvalue()
+
+
+def city_facts(state, city):
+    """The facts of a city and of its things, by what their keys end in."""
+    own = "city/%d/" % city
+    return {key[len(own):]: record.value
+            for key, record in state.by_key.items() if key.startswith(own)}
+
+
+def neighbours(state):
+    """(state, city, its facts, those of the one before) of every city of a
+    whole history that has one before it."""
+    cities = [city_facts(state, n) for n in range(1, 16)]
+    for n in range(2, 16):
+        yield state, n, cities[n - 1], cities[n - 2]
+
+
+def own_laws(city):
+    """The newest changes of the tongue in what city_facts() gives."""
+    return tuple(city[law] for law in ("tongue/law", "tongue/law2")
+                 if law in city)
 
 
 def _strip(text, without):

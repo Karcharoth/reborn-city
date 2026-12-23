@@ -324,3 +324,126 @@ whole:munga linga linget nadda lewd daggum disel ursel
 start:nig puta dild anal gay dikk tard
 near:banda bennu
 whole:takes shames mikes mellon rosales rezone newel sewered tubba
+# nobody would say these with a straight face, or at all, at the end of a name
+end:bol gz lz dg ov ev off dog fish shop pot puf port tort tork
+# more words and names that the sounds of the dry, reed and coast tongues make
+whole:aldon algona doland eldon genet linet malet madlin nevil nevin bandit
+whole:bedim dimes gimlet mulet wilona badalona amulet begone bilges godlet
+whole:hegemon hegemone legume monolith omelet seldom algol gulag molino ediles
+whole:eludes solum enameled eluned lunadona madona panipat samek marek ripon
+whole:reties kopek honor tirol ardor dekes dozed eraser rodez venez tenez fores
+whole:raver tares vidor vizor arita files herder idris kedar reider toledan
+whole:derives dozes heder rehire revisor tokes tones tuned fedor zadar defiles
+whole:fakes fakir hared hoker vizir voles sardar toledo gondola matador
+whole:hilda enola minna milla millet sheldon nessa lesson marshes tandem turret
+whole:karat hoboken tilden doran burden boron bored filed lazed lured merged
+whole:rebid soled waged dared tartini pursers walkers warpers zilla
+near:arthur eldorado macedon macedonia salvador
+whole:sufis dinah zinah amalek fares horah torah baton ravel hopeh hupeh lunik petofi monel lunes edlin edrei
+# rude, at the start or anywhere in a name
+start:sikh pen kink nud fat puf muf puh pus put pis tit dik kum kok
+start:nip munt dumm kaka pipi dog maga sunna ithil
+part:skank dilf milf shag shikt penu
+end:tard maga kank fek
+# more real names and known fiction
+near:bosom busem masada ramesh ramesses izdubar nero juno venus lares
+near:penates jordan miriam sunnah kabbalah kabala shaddai tirzah
+near:khotan yamutbal numha intef selune elendil hershey guinness
+near:tequila
+# more words, brands and names
+whole:bossok hamageto milbezil ginessu sunnat ashdubar tekiliet
+whole:zanibal bigot biders budged dumdum dured endow fezes golub
+whole:kabalas larum loran lorum mallum modules monet moneth monotone
+whole:monza motel motet neron norit owego ozona repen resider rollet
+whole:rosen roves ruman runer rusher salop samekh shorten shuman
+whole:sorters tanak tella terser thakur toned tores verver viner vitek
+whole:volume minum sher landim parini damma nadan warfel kalaba
+whole:ramesu rangan zalan biran
+# first names that people have today
+whole:aaliyah abdul adela adele adelina aditya adolf adrian adriana
+whole:adriano agatha agnes ahmad ahmed aidan aileen aimee akina akira
+whole:alain aldona alessia alfonso alina alisa alison allen almuna
+whole:alonso alvaro alvin amani amber amelia amelie amina amira anand
+whole:anastasia anders anika anita annabel annette annika anouk
+whole:anthony antoine antonia antonio april arlene armand armando
+whole:armin arnaud arturo ashley aubrey audrey august aurora austin
+whole:avery avital avner ayaan ayesha aziza beata beatriz bella
+whole:bernard bernardo bertha bertie bertil beyza bilal bodil bosse
+whole:burak dagmar daisy dalila dalton damian damien damla danika
+whole:danilo dario darla darren davina deepa deepak deidre delfina
+whole:demet demir deniz dennis derek dermot derya desmond devika devin
+whole:devora diana didier diego dieter dilara dilip dillan dillon
+whole:dimitri dinesh dolores donatella doreen dorian dorota dorothea
+whole:dorothy dougal duggal dustin edelina edita edmund eduard eduardo
+whole:edward edwin edwina efrat eileen eitan ekaterina elaine eldad
+whole:eleni elian eliana elias eliot elise ellen elliot elmer elodie
+whole:eloise elsie elton elvin elvira elvis emile emilia emilio emily
+whole:emmet erika erkan erland erling ermin ermina ernest ernesto
+whole:errol erwin esteban estela estelle etienne eugen eugene eugenia
+whole:evita fabian fabio fadia fadil fahad faisal faiza farhan farid
+whole:farida faruk fatih fatima fatou fawzi felipe ferdinand fergus
+whole:fernand fernando fikret filip filippo finlay fiona fumiko galina
+whole:gareth gavin genevieve gerda gerhard giada gianni giles gilles
+whole:gillian ginger giorgio gisela gitta giulia giulio gudrun gudula
+whole:guido guillermo gulnara gunnar gunther gurdeep gustav gustavo
+whole:habib hadiya hadley haider hakan hakeem hakim halima halina
+whole:halle hamid hamish hannah harish haroun harriet harris haruka
+whole:haruki harun hassan hayden hazel hazem heather hedva hedwig
+whole:heidi heike heiko heinz helmut henri henrik hermann hernan
+whole:hilary hilde hiroko hodaya holger homer howard hulda hussein
+whole:ibrahim ikram ilana ilaria ilias ilona imani imelda imogen
+whole:ingeborg inigo irving irwin isolde itamar ivana kadir kaito
+whole:kalil kamila kamran karla kaspar kathleen katia katie katrin
+whole:katya kaveh kavita kazuki kazuo keanu keiko keira kelsey kelvin
+whole:kendall keneth kenneth kermit kevin khaled khalid khalil kiara
+whole:kiran kirill konrad kumar kunal laila latifa laura laurel lauren
+whole:lavinia layla leila leilani lenard lenora leona leonard leonardo
+whole:leonid leonora leopold leroy lesley leslie levon lewis liana
+whole:liesel lilian liliana linden linnea lionel lisbeth livia lonnie
+whole:lorena lorenzo loretta lorna lorraine lotte louis louisa ludmila
+whole:luigi luisa lukas luther maddalena madeline madison magda
+whole:magdalena maggie magnus mahesh mahir mahmoud mahmud makoto
+whole:mansur manuel manuela margaret margarita margit margot marlene
+whole:marlon marta martha marvin maryam masako mason massimo matilda
+whole:matteo mattias maura maureen maurizio mauro mavis mehdi mehmet
+whole:melania melanie melek melita melody melvin meredith meriam
+whole:meriem meryem miguel mikael mikhail milena milton minoru mirela
+whole:miriam mitsuko miyuki morgan moritz morris morten mulenga
+whole:mulugeta munir murray mustafa nabil nabila nadav nadia nadim
+whole:nadine nadir nahid naila naima nanette narda nasir natalia
+whole:natalie natalya nathaniel naveed nellie netta neville niels
+whole:nikhil nikita nikola nikolai nirmal nitin noemi norah noreen
+whole:norma norman norris nurit odeda odette odile odilon ofelia
+whole:oksana olena oliver olivier ollie ophelia oriana orville osman
+whole:oswald ottavia pablo paloma paola paolo parveen patrik paula
+whole:paulina pedro penelope pernille petar peter petros petula pierre
+whole:pieter pilar piotr pippa radek radhika radka rafael rahim rahul
+whole:raina rainer raisa ramesh ramiro ramon ramona ramzi randall
+whole:rania raoul rasheed rashid rasmus ravit raymond reiko reinhard
+whole:renata renate renee rinat rodney rodolfo rodrigo roger rohit
+whole:roland rolando romeo ronit ronnie rosalia rosalie rosanna
+whole:rosario rosemary rosie rowena rubina rudolf ruslan russell
+whole:rustam ruven sadia saeed sagit sahil sakura salem salima salma
+whole:salman salome salvatore samir samira sandeep sander santino
+whole:sapir satoshi savanna seamus selina selma serena serge sergei
+whole:sergio serhat severin shahid shaina shakil shalini sheena sheila
+whole:shelley sherif shimon shirin shirley shulamit sidney sigmund
+whole:signe sigrid silas silke silvana silvester silvia silvio simin
+whole:simona simone sinead siobhan sokka solange soledad soleil
+whole:solveig sonya sophia sophie soraya subhash suhail suleiman sunil
+whole:sunita suresh suzanne tabitha tadeo tadeusz tahir taima takeshi
+whole:takumi talib talitha tamer tamika tanya tarek tasmin tatum
+whole:taylor telma teodor teodora teresa tessa thaddeus thelma theodor
+whole:theodora theodore theresa thomas tiago tibor tiffany tilde
+whole:tillie timothy titus tobias tomas tomasz tomer tommaso tomoko
+whole:tudor tuldu ulmer ulrika ulrike umberto undine uriah ursula
+whole:usman vadim valentin valentina valentino valeria valerie valery
+whole:vanessa varda vasil vasili vassilis velma vered vernon vesna
+whole:vikas vikram viktor viktoria vilma viola violet virgil vishal
+whole:vital vittorio vivian vivien volker waldek waldemar waldo walid
+whole:warren wasim wayne wendel wendela wendell werner wesley wilbur
+whole:wilhelm wilhelmina willa willem william willow wilma wilmer
+whole:wilson winifred winona woody yamina yasemin yasmin yasmina
+whole:yehuda yigal yolanda yonatan yosef yoshiko youssef yusuf zadie
+whole:zafar zahid zahir zahra zaina zainab zakir zeynep zohar zohara
+whole:zoltan zoran zubaida zuleika

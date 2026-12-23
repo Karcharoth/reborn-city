@@ -29,7 +29,7 @@ stock river, places um ishk
   fish         dimud    dimud
   boat         gildu    gild
   great        dinal    dinal
-  strong       minna    min
+  strong       manzu    manz
   shut         dumgu    dumg
   new          shallu   sal
   old          niz      niz
@@ -117,24 +117,24 @@ stock grass, places agdu uzeg
   changes: final-vowels-fall z-to-s; its cousin's: u-to-i
   quay         worab    worab
   tower        bogdo    bogd
-  high         walzu    wals
+  high         walzu    walsu
   hall         merza    mers
-  king         gelze    gels
+  king         gelze    gelse
   market       wegde    wegd
   scales       dumob    dumob
   granary      wob      wob
   loaf         redob    redob
   fold         waz      was
   goat         yeb      yeb
-  well         debol    debol
+  well         gar      gar
   bucket       wargo    warg
-  tomb         gar      gar
+  tomb         dageb    dageb
   grandfather  duzub    dusub
   river        del      del
-  bank         dagze    dages
+  bank         dagze    dagese
   canal        radze    rades
   ditch        beraz    beras
-  marsh        begzu    beges
+  marsh        begzu    begesu
   reed         gezub    gesub
   barley       udzob    udesob
   grain        zorge    sorg
@@ -151,7 +151,7 @@ stock grass, places agdu uzeg
   gate         yezur    yesur
   wall         zerod    serod
   water        zol      sol
-  wind         wodgo    wodg
+  wind         wodgo    wodgo
   boundary     gebel    gebel
   dead         megdo    megd
   white        debde    debd
@@ -160,7 +160,7 @@ stock grass, places agdu uzeg
   servant      wemol    wemol
   son          golbo    golb
   gift         orzar    orsar
-  heard        daged    daged
+  heard        bergo    berg
   loves        dogub    dogub
   guards       gayub    gayub
   gave         bagad    bagad
@@ -169,193 +169,193 @@ stock grass, places agdu uzeg
   lion         dub      dub
   star         wedeb    wedeb
   hand         yerez    yeres
-stock coast, places elk ufe
-  could change: final-vowels-fall k-to-kh t-to-th s-to-sh a-to-o a-to-e u-to-o e-to-i i-to-e u-to-i
+stock coast, places esp ufe
+  could change: final-vowels-fall k-to-kh p-to-b k-to-g t-to-th s-to-sh a-to-o a-to-e o-to-u u-to-o e-to-i i-to-e u-to-i
   changes: final-vowels-fall k-to-kh; its cousin's: u-to-i
-  quay         alit     alit
-  tower        upta     upt
-  high         elte     elt
-  hall         upul     upul
-  king         utip     utip
-  market       kasi     khas
-  scales       esal     esal
-  granary      naril    naril
-  loaf         nita     nit
-  fold         urel     urel
-  goat         saep     saep
-  well         suka     sukh
-  bucket       lana     lan
-  tomb         lape     lap
-  grandfather  ikep     ikhep
-  river        etlu     etil
-  bank         ruip     ruip
-  canal        ilki     ilkh
-  ditch        akap     akhap
-  marsh        esip     esip
-  reed         akti     akhit
-  barley       keel     khel
-  grain        kerap    kherap
-  sheep        unup     unup
-  road         silip    silip
-  fish         loin     loin
-  boat         alka     alkh
-  great        kure     khur
-  strong       lupo     lup
-  shut         ufte     uft
-  new          niil     niil
-  old          noet     noet
-  silver       ruan     ruan
-  gate         apte     apt
-  wall         oktu     okhit
-  water        palup    palup
-  wind         kaip     khaip
-  boundary     unet     unet
-  dead         apsi     aps
-  white        tinu     tin
-  black        piru     pir
-  sweet        koan     khan
-  servant      etek     etekh
-  son          rale     ral
-  gift         kise     khis
-  heard        sute     sut
-  loves        keun     khun
-  guards       nesa     nes
-  gave         tuso     tus
-  light        elet     elet
-  bull         liup     liup
-  lion         teen     teen
-  star         raap     raap
-  hand         kepa     khep
-stock sands, places esth anz
-  could change: h-falls s-to-sh n-falls-at-end a-to-o a-to-e e-to-i i-to-e
-  changes: h-falls s-to-sh; its cousin's: i-to-e
-  quay         danez    danez
-  tower        iznath   iznath
-  high         isroz    ishiroz
-  hall         rahath   rath
-  king         dirthid  dirthid
-  market       dis      dish
-  scales       nith     nith
-  granary      isnad    ishinad
-  loaf         daznath  daznath
-  fold         zirthiz  zirthiz
-  goat         ensen    enishen
-  well         ithrin   ithrin
-  bucket       sedith   shedith
-  tomb         eznith   eznith
-  grandfather  thanzath thanzath
-  river        zed      zed
-  bank         sodeth   shodeth
-  canal        zethris  zethrish
-  ditch        dizes    dizesh
-  marsh        hazan    azan
-  reed         ezreth   ezreth
-  barley       inthis   inthish
-  grain        thizneth thizneth
-  sheep        dazreth  dazreth
-  road         inseth   inisheth
-  fish         hiseth   isheth
-  boat         dath     dath
-  great        thinath  thinath
-  strong       sen      shen
-  shut         isris    ishirish
-  new          arthid   arthid
-  old          dihen    dien
-  silver       asneth   ashineth
-  gate         sehes    shesh
-  wall         aznis    aznish
-  water        ethras   ethrash
-  wind         disith   disith
-  boundary     rezis    rezish
-  dead         risroth  rishiroth
-  white        ran      ran
-  black        seden    sheden
-  sweet        hesath   eshath
-  servant      sazrith  shazrith
-  son          erthiz   erthiz
-  gift         hathrith athrith
-  heard        nethran  nethran
-  loves        risaz    rishaz
-  guards       rehez    rez
-  gave         dezrath  dezrath
-  light        thadon   thadon
-  bull         riheth   rieth
-  lion         ensoz    enishoz
-  star         dahes    desh
-  hand         sahaz    shaz
-stock marsh, places ulm imlu
-  could change: final-vowels-fall b-to-v w-to-v n-falls-at-end a-to-o a-to-e u-to-o e-to-i i-to-e u-to-i
-  changes: final-vowels-fall b-to-v; its cousin's: u-to-i
-  quay         len      len
-  tower        bim      bim
-  high         habil    havil
-  hall         wabin    wavin
-  king         wul      wul
-  market       buwen    buwen
-  scales       luwil    luwil
-  granary      umab     umab
-  loaf         ilum     ilum
-  fold         hun      hun
-  goat         lemun    lemun
-  well         mil      mil
-  bucket       wimnu    wimun
-  tomb         wubam    wuvam
-  grandfather  uhap     uhap
-  river        amnu     amun
-  bank         libal    lival
-  canal        ubal     uval
-  ditch        bunel    bunel
-  marsh        nabun    navun
-  reed         ebin     evin
-  barley       num      num
-  grain        ulna     ulun
-  sheep        inim     inim
-  road         ban      ban
-  fish         meben    meven
-  boat         elbi     elb
-  great        bupam    bupam
-  strong       ulbu     ulb
-  shut         amin     amin
-  new          biwin    biwin
-  old          wulin    wulin
-  silver       umli     umul
-  gate         belub    belub
-  wall         win      win
-  water        imun     imun
-  wind         wuman    wuman
-  boundary     awal     awal
-  dead         uwum     uwum
-  white        benil    benil
-  black        wapan    wapan
-  sweet        wanli    wanul
-  servant      inlu     inul
-  son          nilnu    nilun
-  gift         menla    menul
-  heard        milmu    milum
-  loves        amla     amul
-  guards       ulme     ulum
-  gave         elma     elum
-  light        maban    mavan
-  bull         luhun    luhun
-  lion         wupil    wupil
-  star         belba    belb
-  hand         alpi     alp
+  quay         tinu     tin
+  tower        fut      fut
+  high         akta     akhit
+  hall         ipil     ipil
+  king         lipi     lip
+  market       ukte     ukhit
+  scales       elat     elat
+  granary      upsu     ups
+  loaf         kefa     khef
+  fold         ipto     ipt
+  goat         nis      nis
+  well         esil     esil
+  bucket       aksi     akhis
+  tomb         apse     aps
+  grandfather  ton      ton
+  river        asit     asit
+  bank         pas      pas
+  canal        nifis    nifis
+  ditch        nekul    nekhul
+  marsh        osip     osip
+  reed         akap     akhap
+  barley       laef     laef
+  grain        tul      tul
+  sheep        ukel     ukhel
+  road         kelef    khelef
+  fish         tila     til
+  boat         epel     epel
+  great        taket    takhet
+  strong       pane     pan
+  shut         iksa     ikhis
+  new          ekto     ekhit
+  old          sefe     sef
+  silver       upof     upof
+  gate         usul     usul
+  wall         apet     apet
+  water        efal     efal
+  wind         fiel     fiel
+  boundary     pute     put
+  dead         kal      khal
+  white        aptu     apt
+  black        fen      fen
+  sweet        kit      khit
+  servant      kep      khep
+  son          upat     upat
+  gift         ulep     ulep
+  heard        efti     eft
+  loves        sin      sin
+  guards       asup     asup
+  gave         kipis    khipis
+  light        ulif     ulif
+  bull         kuup     khup
+  lion         utus     utus
+  star         anat     anat
+  hand         aspa     asp
+stock sands, places uzan ovar
+  could change: k-to-kh h-falls t-to-d t-to-th z-to-s r-to-l n-falls-at-end a-to-o a-to-e o-to-u e-to-i i-to-e v-to-f
+  changes: k-to-kh kh-to-h; its cousin's: v-to-f
+  quay         avraz    avraz
+  tower        zon      zon
+  high         rahok    rahoh
+  hall         tez      tez
+  king         ozdak    ozdah
+  market       ver      ver
+  scales       rozir    rozir
+  granary      darka    daraha
+  loaf         tavar    tavar
+  fold         tir      tir
+  goat         hin      hin
+  well         enzor    enzor
+  bucket       tekan    tehan
+  tomb         anzan    anzan
+  grandfather  rotar    rotar
+  river        kazre    hazre
+  bank         arzar    arzar
+  canal        tadan    tadan
+  ditch        ditar    ditar
+  marsh        onzer    onzer
+  reed         raz      raz
+  barley       rediz    rediz
+  grain        ordar    ordar
+  sheep        azdaz    azdaz
+  road         azder    azder
+  fish         vatar    vatar
+  boat         katen    haten
+  great        tath     tath
+  strong       hekor    hehor
+  shut         rehor    rehor
+  new          vaken    vahen
+  old          roton    roton
+  silver       arkir    arahir
+  gate         azdoth   azdoth
+  wall         tazra    tazra
+  water        har      har
+  wind         kadon    hadon
+  boundary     rik      rih
+  dead         tivir    tivir
+  white        den      den
+  black        terda    terda
+  sweet        kith     hith
+  servant      idran    idran
+  son          dirtho   dirtho
+  gift         ziton    ziton
+  heard        arthoz   arthoz
+  loves        kehir    hehir
+  guards       kazar    hazar
+  gave         rokor    rohor
+  light        zeter    zeter
+  bull         hodir    hodir
+  lion         dor      dor
+  star         adron    adron
+  hand         izdin    izdin
+stock marsh, places uld amla
+  could change: final-vowels-fall g-to-y t-to-th m-to-w n-falls-at-end a-to-o a-to-e o-to-u u-to-o e-to-i i-to-e u-to-i
+  changes: final-vowels-fall g-to-y; its cousin's: u-to-i
+  quay         gid      gid
+  tower        alen     alen
+  high         den      den
+  hall         genod    genod
+  king         lud      lud
+  market       gem      gem
+  scales       gunat    gunat
+  granary      umad     umad
+  loaf         ogut     oyut
+  fold         gadla    gadul
+  goat         nigem    niyem
+  well         igud     iyud
+  bucket       golmu    golum
+  tomb         ebod     ebod
+  grandfather  uled     uled
+  river        emlu     emul
+  bank         talad    talad
+  canal        mened    mened
+  ditch        med      med
+  marsh        bamud    bamud
+  reed         imod     imod
+  barley       mun      mun
+  grain        ulma     ulum
+  sheep        notod    notod
+  road         gamed    gamed
+  fish         dit      dit
+  boat         egin     eyin
+  great        enut     enut
+  strong       ulnu     ulun
+  shut         agod     ayod
+  new          tod      tod
+  old          gonda    gond
+  silver       gat      gat
+  gate         gilud    gilud
+  wall         mindu    mind
+  water        omug     omug
+  wind         ludem    ludem
+  boundary     elam     elam
+  dead         gedlu    gedul
+  white        dilom    dilom
+  black        lon      lon
+  sweet        lamlo    lamul
+  servant      dimdu    dimd
+  son          gomdu    gomd
+  gift         limla    limul
+  heard        lamdu    lamd
+  loves        gilat    gilat
+  guards       gulan    gulan
+  gave         ilna     ilun
+  light        dolut    dolut
+  bull         let      let
+  lion         lemdo    lemd
+  star         lidle    lidul
+  hand         metad    metad
 
 Names coined for a god of wells, then of wells again, unlike the first
   river  Mulun; Muldinal (well); in a cousin Mullezzu (well)
   hills  Wapilshelp; Aneheshelp (well); in a cousin Shelperkat (well)
-  grass  Debolages; Debdebol (well); in a cousin Erzadebol (well)
-  coast  Sukhetef; Sukhulept (well); in a cousin Sikilept (well)
-  sands  Ithriniran; Danezethish (quay); in a cousin Ethrenethes (well)
-  marsh  Milamul; Bupamil (well); in a cousin Bipamil (well)
+  grass  Garagesa; Garudeser (well); in a cousin Garidzer (well)
+  coast  Esiletef; Esilusept (well); in a cousin Esilisept (well)
+  sands  Enzorudar; Enzoroton (well); in a cousin Enzorahok (well)
+  marsh  Iyudamul; Enutiyud (well); in a cousin Igidegin (well)
 
 Names carried: to a later tongue, to a cousin of that, to another stock
   river  Birdunna; Birdun (25); Berdunna (12); Pirtuna (37, b to p, d to t)
   hills  Welkerkat; Weleherehat (36); Welkerkat (0); Welgergad (33, k to g, t to d)
-  grass  Delagza; Delages (28); Delagza (0); Telakhisa (50, d to t, g to kh, z to s)
-  coast  Etletef; Etletef (0); Etletef (0); Ediredef (50, t to d, l to r)
-  sands  Zedethis; Zedethish (14); Zedethes (14); Zedethis (0)
-  marsh  Amnamlu; Amnamul (28); Amnamli (14); Amnamlu (0)
+  grass  Delagza; Delagesa (25); Delagza (0); Telakhisa (50, d to t, g to kh, z to s)
+  coast  Asitusept; Asitusept (0); Asitisept (11); Azituzepat (30, s to z)
+  sands  Kazrudar; Hazrudar (12); Kazrudar (0); Gadludal (50, k to g, z to d, r to l)
+  marsh  Emlamul; Emlamul (0); Emlamil (14); Emlamul (0)
   Uruk in the hills: Uruh
   Karabnum in the hills: Harapenun
   Zarriqat in the hills: Sariqat

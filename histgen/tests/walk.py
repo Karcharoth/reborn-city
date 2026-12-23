@@ -103,14 +103,20 @@ def _asking(content, city, trait):
                   city)
 
 
-def _add(state, content, fact, value, city):
-    """Give a fact a value in a city, or in the one before it."""
+def _record(content, fact, value, city):
+    """What gives a fact a value in a city, or in the one before it."""
     past, kind, trait = fact
     at = city - 1 if past else city
     own = _key(content, at, kind)
-    if value is not None:
-        state.add(Record(own + "/" + trait.name, at, "fact", trait.name,
-                         "roll", own, value))
+    return Record(own + "/" + trait.name, at, "fact", trait.name, "roll", own,
+                  value)
+
+
+def _records(content, facts, city):
+    """For each fact, the record of every value that it may have."""
+    return [{value: _record(content, fact, value, city)
+             for value in _values(fact[2]) if value is not None}
+            for fact in facts]
 
 
 def _conditions(trait, facts):
@@ -145,7 +151,7 @@ def groups(content, trait, facts):
             mark = value
             if value is not None and not whole:
                 state = _state(content, [1, 2])
-                _add(state, content, fact, value, 2)
+                state.add(_record(content, fact, value, 2))
                 mark = tuple(
                     conditions_hold(state, _asking(
                         content, 1 if past else 2, whose), [c]) is not None
@@ -200,10 +206,18 @@ def _numbers(state, asking, trait, values, known, number=1, taken=()):
                 del state.by_key[state.records.pop().key]
 
 
-def _copy(state):
-    """A state to add facts to. Nothing adds things to these."""
-    new = copy.copy(state)
-    new.records, new.by_key = list(state.records), dict(state.by_key)
+def _with(empty, records, values):
+    """A copy of a state that has no facts yet, with these. records is what
+    _records() gave. This is made for every combination, so it has to be
+    quick."""
+    new = State.__new__(State)
+    new.__dict__.update(empty.__dict__)
+    more = [some[value] for some, value in zip(records, values)
+            if value is not None]
+    new.records = empty.records + more
+    new.by_key = dict(empty.by_key)
+    for record in more:
+        new.by_key[record.key] = record
     return new
 
 
@@ -254,10 +268,9 @@ def draws(content, trait, whole=False):
         empty = _state(content, range(1, city + 1))
         asking = _asking(content, city, trait)
         asked = _whens(content, chosen, city)
+        records = _records(content, chosen, city)
         for values in itertools.product(*tried):
-            state = _copy(empty)
-            for fact, value in zip(chosen, values):
-                _add(state, content, fact, value, city)
+            state = _with(empty, records, values)
             if not _possible(state, values, asked):
                 continue
             if conditions_hold(state, asking, trait.when) is None:
@@ -335,11 +348,10 @@ def tally(content, trait, cannot=()):
             chosen = [facts[at] for at in places]
             whens = _whens(content, chosen, city)
             found, holds = {}, {c.id for c in clauses}
+            records = _records(content, chosen, city)
             for values in itertools.product(*[
                     [alike[0] for alike in groups_[at]] for at in places]):
-                state = _copy(empty)
-                for fact, value in zip(chosen, values):
-                    _add(state, content, fact, value, city)
+                state = _with(empty, records, values)
                 here = {fact[2].name: value for fact, value
                         in zip(chosen, values) if not fact[0]}
                 if any(facts_.items() <= here.items() for facts_ in cannot):
@@ -389,11 +401,9 @@ def is_anchor(content, trait):
         path.start != "prev" for path in paths_of(oddity.conditions))]
     facts = facts_read(content, local)
     asking = _asking(content, 1, trait)
-    empty = _state(content, [1])
+    empty, records = _state(content, [1]), _records(content, facts, 1)
     for values in itertools.product(*[_values(f[2]) for f in facts]):
-        state = _copy(empty)
-        for fact, value in zip(facts, values):
-            _add(state, content, fact, value, 1)
+        state = _with(empty, records, values)
         if len({oddity.option for oddity in local.clauses if conditions_hold(
                 state, asking, oddity.conditions) is not None}) < 2:
             return False

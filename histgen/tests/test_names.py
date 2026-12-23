@@ -421,8 +421,30 @@ class CityNames(unittest.TestCase):
                     heard.update(tongue.tail(ending))
             for was, to in found.swaps:
                 self.assertNotIn(was, heard)
-                self.assertIn(to, heard)
+                if to:
+                    self.assertIn(to, heard)
+                    self.assertIn(to, found.name)
         self.assertGreater(swapped, 5)
+
+    def test_a_swap_that_cannot_be_seen(self):
+        """The new vowel gives way to the one beside it, or the new consonant
+        falls together with it. Then the old sound is simply gone, even if
+        the name has the new one elsewhere."""
+        world = World(CONTENT.words, 0)
+        tongue = copy.copy(world.tongue("grass"))
+        tongue.stock = dict(tongue.stock, join=["gd"], link="e")
+        tongue.sounds = list("aeioudglr")
+        for name, new, swaps in (
+                ("loyog", "log", [("y", "")]),
+                ("loyogid", "logid", [("y", "")]),
+                ("gedzeg", "gedeg", [("z", "")]),
+                ("gyd", "gid", [("y", "i")]),
+                # One is lost and one is not.
+                ("loyogyd", "logid", [("y", "i")]),
+                ("logud", "logud", [])):
+            self.assertEqual(tongue.swapped(split(name)),
+                             (split(new), swaps), name)
+            self.assertIs(type(tongue.swapped(split(name))[0][1]), str)
 
     def test_the_meaning_in_english(self):
         state = copy.copy(STATES[0])

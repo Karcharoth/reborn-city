@@ -143,6 +143,16 @@ class Shown(unittest.TestCase):
             ["They said p for the b in it and t for the d, which came easier "
              "to them.", "They added their word for 'new'."])
 
+    def test_a_sound_that_fell_away_is_not_told_as_swapped(self):
+        for swaps, told in (
+                ([("y", "")], "left out the y in it"),
+                ([("w", ""), ("y", "")], "left out the w in it and the y"),
+                ([("y", ""), ("z", "d")],
+                 "said d for the z in it and left out the y")):
+            self.assertEqual(
+                names.of_carrying(names.Carried(split("Logudeg"), swaps)),
+                ["They %s, which came easier to them." % told])
+
     def test_why_shows_the_facts_and_no_word(self):
         history = helpers.history(CONTENT, 1)
         state = state_of(history, CONTENT)

@@ -142,6 +142,15 @@ class World:
         return new
 
 
+class StandIn(str):
+    """A letter put in the place of another, was."""
+
+    def __new__(cls, letter, was):
+        self = super().__new__(cls, letter)
+        self.was = was
+        return self
+
+
 class Tongue:
     """A stock's tongue, with every change since the oldest one known."""
 
@@ -214,17 +223,24 @@ class Tongue:
 
     def swapped(self, name):
         """A name from another stock, with this tongue's nearest letter for
-        each that it lacks. Gives the name and the swaps, as (from, to)."""
+        each that it lacks. Gives the name and the swaps, as (from, to); to
+        is "" if mend() then left none of those letters in the name."""
         out, swaps = [], []
         for x in name:
             if x not in self.sounds:
                 y = ([y for y in self.table.near.get(x, ())
                       if y in self.sounds] + [x])[0]
-                if y != x and (x, y) not in swaps:
-                    swaps.append((x, y))
-                x = y
+                if y != x:
+                    if (x, y) not in swaps:
+                        swaps.append((x, y))
+                    x = StandIn(y, x)
             out.append(x)
-        return (mend(out, self.stock) if swaps else name), swaps
+        if not swaps:
+            return name, []
+        out = mend(out, self.stock)
+        left = [x.was for x in out if isinstance(x, StandIn)]
+        return (tuple(str(x) for x in out),
+                [(x, y if x in left else "") for x, y in swaps])
 
     def join(self, senses, ending=""):
         """One name from the words for these senses, then an ending."""
@@ -432,7 +448,7 @@ def _names_before(state, city):
 class Carried:
     """What became of the old city's name among those who built on it."""
     name: tuple             # None if there is no form of it to be used
-    swaps: list             # (from, to), if its sounds were strange to them
+    swaps: list             # what Tongue.swapped() gave, if anything
     added: str = ""         # the sense of a word that was added, or ""
 
 
@@ -611,10 +627,15 @@ def called(state, city):
 def of_carrying(found):
     """What was done to a kept name beside the changes, in sentences."""
     told = []
-    if found.swaps:
-        first, *others = ["%s for the %s" % (to, was)
-                          for was, to in found.swaps]
-        told.append("They said %s, which came easier to them." % " and ".join(
+    said = ["%s for the %s" % (to, was) for was, to in found.swaps if to]
+    lost = ["the " + was for was, to in found.swaps if not to]
+    if said:
+        said[0] = "said " + said[0]
+    if lost:
+        lost[0] = "left out " + lost[0]
+    if said or lost:
+        first, *others = said + lost
+        told.append("They %s, which came easier to them." % " and ".join(
             [first + " in it"] + others))
     if found.added:
         told.append("They added their word for '%s'." % found.added)

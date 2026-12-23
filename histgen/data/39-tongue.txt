@@ -59,7 +59,7 @@ text:The villages had picked up nothing of the old city's talk but its curses, a
 clause:nobody-to-teach-them:foreign:12
 if:settlers:=:newcomers
 if:prev>fall/kind:!=:famine
-text:They found nobody on the mound who could have taught them another word for bread.
+text:They found nobody there who could have taught them another word for bread.
 clause:months-behind-them:foreign:12
 if:settlers:=:newcomers
 if:prev>fall/kind:=:famine

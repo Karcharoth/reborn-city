@@ -321,7 +321,7 @@ whole:shabbat salep mizen milden bellum pabulum tortor fusel furil burdon
 whole:bordun dungon talak sazen senza rether filum finis forel dabba dagga
 whole:munga linga linget nadda lewd daggum disel ursel
 # at the start: what begins like a slur or a rude word
-start:nig puta dild anal gay dikk tard
+start:nig niker puta dild anal gay dikk tard
 near:banda bennu
 whole:takes shames mikes mellon rosales rezone newel sewered tubba
 # nobody would say these with a straight face, or at all, at the end of a name

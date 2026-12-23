@@ -453,3 +453,11 @@ end:short shirt fort rod fon pufe feshes khors
 # more living peoples, and names and words of today
 near:dusun tolai basoga busoga sulaman vodun voodoo
 whole:rased aksel batul denesha narsha
+# slurs with another vowel or one letter for two, and as other languages have them
+part:nugg negg nagga nogga neger negar negor negur negir niger nigir nigar
+part:nigor nigur nuger nugar nikker feget fegit fegot spik pakki shiksa
+part:kafer kafar kaffer kaffar kufar kuffar khafer khafir khafar mulatt
+part:gips zigan zigen zigeun sigan tigan gitan zingar kanake kanaka sudaka
+part:kurva kurwa zambo lezb
+start:guk mulat kanak
+end:guk

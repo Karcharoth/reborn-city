@@ -471,7 +471,9 @@ class Blocked(unittest.TestCase):
                      "Naddibol", "Limugulz", "Fitoktork", "Tershirt",
                      "Weshort", "Boldirod", "Ofonofon",
                      # A slur anywhere; a word as a whole name.
-                     "Benigger", "Hotel", "Banana"):
+                     "Benigger", "Hotel", "Banana",
+                     # The same with another vowel, or as others say it.
+                     "Lakarranugga", "Uneggerri", "Enegerid", "Ospik"):
             self.assertTrue(refused(text), text)
         # Living peoples, and one letter from them.
         for text in ("Dusun", "Tolai", "Basiga", "Udusun"):

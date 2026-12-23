@@ -16,7 +16,9 @@ worn-well-heads + settlers=conquerors : through the dust, after two winters
 last-reader-there + !older.signs=* : nobody there ever could read
 last-reader-there + age=early : no signs anywhere
 marked-stop + water=marsh : donkey-drivers stopped where only boats can go
-prev.water=wells + prev.fall/kind=famine + empty=some-years + water=marsh : dry
+# The next two: a marsh where there was none, soon after and with no flood.
+water=marsh + !prev.water=marsh + !prev.fall/kind=flood + empty=some-years
+water=marsh + !prev.water=marsh + !prev.fall/kind=flood + empty=a-generation
 turned-out-with-blocks + death=honoured : grandfathers thrown out with the rubble
 iron-was-worse + prev.metal=iron : the first iron
 tin-road-forgotten + prev.metal=copper : they never had the tin that they forgot

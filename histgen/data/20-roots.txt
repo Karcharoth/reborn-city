@@ -14,7 +14,7 @@ option:canal:4
 text:It drew its water from canals.
 option:wells:4
 text:It drew its water from wells.
-option:marsh:3
+option:marsh:4
 text:It stood among marshes.
 clause:salt-canals:wells:8
 if:prev>water:=:canal
@@ -24,7 +24,7 @@ clause:old-lines-showed:canal:5
 if:prev>water:=:canal
 if:settlers:=:newcomers
 text:From the top of the mound anyone could see where the old canals had run, and half of the digging was done.
-clause:first-thing-they-dug:canal:8
+clause:first-thing-they-dug:canal:6
 if:prev>water:=:wells
 if:prev>fall/kind:=:famine
 text:The old wells gave nothing but mud, so the first thing that anybody dug was a ditch from the river.
@@ -32,10 +32,19 @@ clause:steps-to-the-river:river:8
 if:prev>water:=:wells
 if:prev>fall/kind:=:famine
 text:The old wells gave nothing but mud, so steps were cut down to the river, and every jar came up them.
-clause:no-reeds-in-ten-years:marsh:-60
-if:prev>water:=:wells
+clause:no-reeds-so-soon:marsh:-60
+if:prev>water:!=:marsh
+if:prev>fall/kind:!=:flood
+if:empty:!=:ages
+text:Dry ground does not turn into a marsh in one lifetime, unless a river has been over it.
+clause:rid-of-the-reeds:canal:4
+if:prev>water:=:marsh
+if:empty:!=:no-time
+text:They dug ditches to be rid of the reeds, and when the reeds had gone they found that they had canals.
+clause:no-well-in-a-marsh:wells:-60
+if:prev>water:=:marsh
 if:empty:=:some-years
-text:Ground that had wanted wells does not turn into a marsh in the time it takes to lose a roof.
+text:Nobody digs down for water where it still stands in the lanes.
 clause:old-ditches:canal:5
 if:prev>water:=:canal
 if:settlers:!=:newcomers

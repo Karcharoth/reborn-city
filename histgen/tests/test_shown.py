@@ -43,7 +43,7 @@ class Shown(unittest.TestCase):
     # A tongue under a tongue. Layers 10 to 7 are cities 6 to 9.
     UNDER = [(6, "newcomers", "foreign", None, "Ranadur"),
              (7, "returned", "same", ("a-to-o",), "Rikodur"),
-             (8, "newcomers", "foreign", ("s-to-sh", "y-to-z"), "Ribalshud"),
+             (8, "newcomers", "foreign", ("s-to-sh",), "Ribalshud"),
              (9, "neighbours", "country", ("i-to-e", "k-to-kh"), "Revarzud")]
     MORE = {
         2: {"city/1/water": "marsh", "city/1/livelihood": "fishing",

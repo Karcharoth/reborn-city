@@ -732,20 +732,19 @@ class Shown(unittest.TestCase):
         every = [name for line_ in blind for name in line_.split(", ")]
         self.assertEqual(len(set(every)), len(every))
 
-    def test_an_ordinary_name_and_one_set_by_hand_are_told_alike(self):
-        """Whatever a name is, the same is said of the facts behind it, and
-        no word of the tongue is shown by 'why' or the chronicle."""
+    def test_a_name_is_told_by_its_facts(self):
+        """'why' and the chronicle give the facts behind a name, the same for
+        any name, and no word of the tongue: those are for 'names'."""
         for seed in range(6):
-            # A name set by hand means what the first one offered does.
             offered = candidates(state_of(generate(seed, CONTENT, 1),
                                           CONTENT), 1)
             plain = generate(seed, CONTENT, forced={
                 "city/1/name": spell(offered[0][0])})
-            by_hand = generate(seed, CONTENT, forced={"city/1/name": "Omrel"})
-            self.assertEqual(by_hand.set, [])
-            self.assertEqual(check(by_hand, [], CONTENT).open, [])
+            other = generate(seed, CONTENT, forced={"city/1/name": "Omrel"})
+            self.assertEqual(other.set, [])
+            self.assertEqual(check(other, [], CONTENT).open, [])
             texts = []
-            for history in (plain, by_hand):
+            for history in (plain, other):
                 state = state_of(history, CONTENT)
                 name = state.value("city/1/name")
                 folder = helpers.Folder(self)

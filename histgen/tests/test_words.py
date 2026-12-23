@@ -58,6 +58,8 @@ class Letters(unittest.TestCase):
         self.assertFalse(echoes(split("abbal")))
         self.assertTrue(heavy(split("shekhith")))
         self.assertFalse(heavy(split("shekhit")))
+        self.assertTrue(heavy(split("khorunekh")))
+        self.assertFalse(heavy(split("shorunesh")))
 
     def test_unlike(self):
         self.assertEqual(unlike(split("uruk"), split("uruk")), 0)

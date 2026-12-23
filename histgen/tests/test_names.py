@@ -321,6 +321,7 @@ class CityNames(unittest.TestCase):
                 if state.value("city/%d/named-for" % n) != "kept":
                     self.assertGreaterEqual(len(name), 5)
                     self.assertFalse(heavy(name) or echoes(name), text)
+                    self.assertLess(name.count("kh"), 2, text)
 
     def test_a_meaning_follows_from_the_facts(self):
         both = 0

@@ -132,8 +132,8 @@ def echoes(word):
 
 
 def heavy(name):
-    """Hard to say: more than two of sh, kh and th."""
-    return len([x for x in name if x in PAIRS]) > 2
+    """Hard to say: more than two of sh, kh and th, or more than one kh."""
+    return len([x for x in name if x in PAIRS]) > 2 or name.count("kh") > 1
 
 
 def change(word, shift):

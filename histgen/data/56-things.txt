@@ -394,10 +394,6 @@ clause:put-it-back:hidden:20
 if:last>use:=:hidden
 if:death:=:feared
 text:Whoever had hidden it must have had a reason, and they put it back a good deal deeper.
-clause:where-it-always-was:hidden:20
-if:last>use:=:hidden
-if:settlers:=:neighbours
-text:The villages had always said that the old city kept something under that floor, and when it came up they put it back where it belonged.
 clause:until-it-is-quieter:hidden:5
 if:lesson:=:inner-wall
 if:settlers:!=:conquerors

@@ -299,6 +299,9 @@ def _name_seen(facts, record):
             else "In the market people swear by one name, %s.") % record.value
 
 
+UNREAD = "Nobody here can read a word of it."
+
+
 def _seen_find(content, facts, record, line):
     """A thing out of an older city as it is now. What is hidden is not to be
     seen, only the patch in the floor; what is broken is in pieces; and of a
@@ -326,7 +329,7 @@ def _seen_find(content, facts, record, line):
         return found
     # The letters are there whether or not anybody here can read them.
     if facts["city/%d/writing" % record.city].value in ("none", "counters"):
-        return found + [written, "Nobody here can read a word of it."]
+        return found + [written, UNREAD]
     return found + [written]
 
 
@@ -389,7 +392,9 @@ def _seen_in(content, records, facts, city):
         if (record.key == "city/%d/%s" % (city, trait.name) and reason
                 and last and trait.is_loss(record.value, last.value)):
             lines.append(reason.lost)
-    return lines
+    # Told once in a city, however many old slabs it has.
+    return [line for n, line in enumerate(lines)
+            if line != UNREAD or UNREAD not in lines[:n]]
 
 
 def seen(history, content):

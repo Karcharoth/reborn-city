@@ -276,8 +276,8 @@ class Histories(unittest.TestCase):
                 if use not in ("made", "hidden") and facts[
                         "city/%s/writing" % city] in ("none", "counters"):
                     shown["unread"] += 1
-                    self.assertIn("Nobody here can read a word of it.", here,
-                                  (city, work))
+                    self.assertEqual(here.count(
+                        "Nobody here can read a word of it."), 1, (city, work))
         self.assertGreater(min(shown.values()), 5, shown)
 
     def test_the_custom_leads_down_to_the_first_city(self):

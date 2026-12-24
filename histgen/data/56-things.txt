@@ -250,6 +250,8 @@ seen:look:It stands where everyone goes by, and somebody has swept round it.
 text:They set it up where everyone went by.
 of:idol:They set it up where everyone went by, and put bread in front of it.
 of:coffin:They set it up on two blocks, lid and all, where everyone went by.
+of:seen-idol:It stands where everyone goes by, with bread in front of it.
+of:seen-coffin:It stands on two blocks, lid and all, where everyone goes by.
 option:put-to-work:0
 seen:look:It is in use, for something that it was plainly not made for, and is wet, greasy or warm from it.
 text:They put it to work, as whatever was wanted.
@@ -257,6 +259,12 @@ of:slab:They laid it flat, and gutted fish and cut bread on it.
 of:idol:They laid it on its side, and beat their washing on it.
 of:basin:They fed the pigs out of it.
 of:basin:They washed their wool in it, and on feast days their children.
+of:seen-slab:It lies flat, and fish are gutted and bread is cut on it.
+of:seen-idol:It lies on its side, and the washing is beaten on it.
+of:seen-basin:Pigs feed out of it, and the ground round it is trodden to mud.
+of:seen-basin:Wool is washed in it, and on feast days the children.
+of:seen-duck:It sits by a door, and old men sit on it.
+of:seen-coffin:Its lid is gone, and donkeys drink out of it.
 of:duck:They put it by a door, and old men sat on it.
 of:coffin:They took off the lid, and watered their donkeys from it.
 option:walled-in:0
@@ -266,7 +274,7 @@ option:hacked:0
 seen:look:It lies on its side with fresh chisel marks all over it, and people spit as they go by.
 text:They took hammers to it, and left it lying where people could see it.
 option:hidden:0
-seen:look:There is a new patch in one floor, as long as a child, and nobody will stand on it.
+seen:look:There is a new patch in one floor, and nobody will stand on it.
 text:They put it away under a floor, and told each other to forget where.
 of:jar:They put it back under a floor, and said nothing.
 option:broken:0
@@ -404,8 +412,13 @@ text:Half of it lay about in chips already, and somebody finished the work to ha
 clause:cracked-in-use:broken:11
 if:last>use:=:put-to-work
 text:It had cracked at last with all that use, and two halves were more use to people than one whole.
+clause:good-stone-for-knives:broken:5
+if:wealth:=:poor
+if:livelihood:!=:barley
+text:It was good hard stone, and every house wanted a piece to sharpen its knives on.
 clause:good-stone-for-querns:broken:5
 if:wealth:=:poor
+if:livelihood:=:barley
 text:It was good hard stone, and there was not a decent quern in the place.
 
 # A custom of the first city's, which the villages round the mound went on with
@@ -479,21 +492,41 @@ if:death:!=:ignored
 if:settlers:=:returned
 if:prev>meaning:!=:for-the-dead
 text:The grandmothers had gone on doing it out in the villages, and brought it home again with the pots.
+clause:worth-doing-twice:for-the-dead:4
+if:death:=:feared
+if:settlers:!=:returned
+if:wealth:!=:poor
+text:Anything that might keep a dead man where he was put was worth doing twice.
 clause:sounded-right:for-the-dead:4
 if:death:=:feared
 if:settlers:!=:returned
+if:wealth:=:poor
 text:People who are afraid of their dead will find them in anything.
+clause:glad-of-one-more:for-the-dead:4
+if:death:=:honoured
+if:settlers:!=:returned
+if:wealth:!=:poor
+text:Whoever had a grandfather to remember was glad of one more thing to do for him.
 clause:one-more-kindness:for-the-dead:4
 if:death:=:honoured
 if:settlers:!=:returned
+if:wealth:=:poor
 text:It was one more thing that could be done for a grandfather, and cost less than a goat.
+clause:copied-from-the-wall:for-luck:6
+if:settlers:=:newcomers
+if:openness:=:closed
+text:They had watched the villagers do it from the wall, and saw no harm in doing the same.
 clause:harm-in-it:for-luck:6
 if:settlers:=:newcomers
+if:openness:!=:closed
 text:They saw the villagers do it, could see no harm in it, and had not had much luck so far.
+clause:old-people-knew:for-luck:5
+if:prev>meaning:=:for-the-dead
+if:settlers:=:neighbours
+text:The old people in the villages knew what it had been for, and nobody thought to ask them.
 clause:since-the-last-time:for-luck:5
 if:prev>meaning:=:for-the-dead
-if:settlers:!=:newcomers
-if:settlers:!=:conquerors
+if:settlers:=:returned
 text:Their fathers had known what it was for, and they knew only that their fathers would have been angry.
 clause:never-the-same-reason:for-use:7
 if:death:=:ignored

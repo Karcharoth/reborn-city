@@ -24,6 +24,7 @@ SLAB = "slab"               # the thing that has writing on it
 JAR = "jar"                 # the thing that stands hidden from the first
 READABLE = ("set-up", "put-to-work")    # uses in which a slab can be read
 HIDDEN = "hidden"
+SEEN_AS = "seen-"          # 'of:seen-<kind>:' is what shows a use of a kind
 # What seen() says nothing of, since nobody would remark on it.
 UNREMARKABLE = (("openness", "wary"), ("wealth", "middling"),
                 ("arms", "middling"))
@@ -311,6 +312,12 @@ def _seen_find(content, facts, record, line):
         found = ["Three houses share the pieces of %s. One piece is %s."
                  % (what.part, mark.called)]
     else:
+        # A kind may have its own words for what is seen, as for what was
+        # done; several are taken in turn by city, as there.
+        seen_as = content.locate(record.key).trait.option_for(
+            record.value).of.get(SEEN_AS + facts[work + "/" + WHAT].value)
+        if seen_as:
+            line = seen_as[record.city % len(seen_as)]
         found = ["There is %s, from an older city." % _called(
             content, facts, work), line]
     return found + [t for t in [_inscription(

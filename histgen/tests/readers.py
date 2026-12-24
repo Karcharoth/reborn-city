@@ -168,6 +168,8 @@ what the city before did with it, and what this city is like. Which of the
 three did they do with it now, and why?
 """
 CHARGES = "charges"     # a mark that names what a god had charge of
+CHARGED = 2             # things with such a mark asked, over all mounds
+HIDDEN = "hidden"
 
 
 def _things(content, history):
@@ -197,8 +199,11 @@ def follow(content, first):
     while len([k for k in keys if k.startswith("Mound")]) < MOUNDS:
         history = helpers.history(content, seed)
         seed += 1
+        # Only what can be seen above the city that made it: a thing that
+        # is only ever hidden shows nothing but a patch in a floor.
         found = [(o, look, met) for o, look, met in _things(content, history)
-                 if o >= max(FIRST, top) and any(c > o for c in met)]
+                 if o >= max(FIRST, top)
+                 and any(c > o and use != HIDDEN for c, use in met.items())]
         plain = [t for t in found if t[1][1] in hearts + living]
         charged = [t for t in found if t[1][1] not in hearts + living]
         if len(plain) < FOLLOWED:
@@ -208,12 +213,15 @@ def follow(content, first):
         state = state_of(history, content)
         n = len([k for k in keys if k.startswith("Mound")]) + 1
         shown.append("# Mound %d" % n)
-        asked = plain[:FOLLOWED] + charged[:1]
+        # Two more whose mark names a god's charge, over all the mounds.
+        more = CHARGED - sum(CHARGES in key for key in keys)
+        asked = plain[:FOLLOWED] + charged[:min(1, more)]
         for letter, (origin, look, _) in zip("ABC", asked):
             shown.append("Thing %s: %s." % (letter, _named(content, look)))
-        texts = cities_seen(history, content)
+        # Without the old heart's ruin, which names the heart below.
         for layer, city in enumerate(range(MAX_CITIES, top - 1, -1), 1):
-            shown += ["## Layer %d" % layer, texts[city - 1]]
+            shown += ["## Layer %d" % layer, _seen_without(
+                content, history, city, {"city/%d/old-heart" % city})]
         keys.append("Mound %d (seed %d)" % (n, history.seed))
         for letter, (origin, look, met) in zip("ABC", asked):
             maker = helpers.city_facts(state, origin)
@@ -242,6 +250,7 @@ def below(content, first):
         r = stream(seed, "readers/below")
         city = r.between(FIRST + 1, MAX_CITIES)
         own = helpers.history(content, seed)
+        # The candidates are cities below, so they died the same way.
         fall = time_marks.cities_of(content, own)[city - 1].value["fall/kind"]
         candidates, other = [own], seed + 1000
         while len(candidates) < 3:
@@ -256,8 +265,10 @@ def below(content, first):
         for letter, i in zip("ABC", order_):
             shown.append("%s. %s" % (letter, _seen_without(
                 content, candidates[i], city - 1, ())))
-        keys.append("Task %d: %s (seed %d, layer %d)" % (
-            n, "ABC"[order_.index(0)], seed, MAX_CITIES + 1 - city))
+        keys.append("Task %d: %s (seed %d, layer %d; the others seeds %d "
+                    "and %d)" % (n, "ABC"[order_.index(0)], seed,
+                                 MAX_CITIES + 1 - city,
+                                 *[h.seed for h in candidates[1:]]))
     return shown, keys
 
 
@@ -283,11 +294,13 @@ def what_next(content, first):
                                 for _ in range(2)]
         order_ = r.shuffle([0, 1, 2])
         n = len(keys) + 1
+        # In the words of the chronicle, which the city's own lines don't
+        # use, so that a line matched word for word is no answer.
         shown += ["## Task %d" % n, "The thing: %s. In the city before: %s"
                   % (_named(content, look), uses.option_for(
-                      met[city - 1]).seen),
+                      met[city - 1]).text),
                   "The city: " + _seen_without(content, history, city, {key})]
-        shown += ["%s. %s" % (letter, uses.option_for(picked[i]).seen)
+        shown += ["%s. %s" % (letter, uses.option_for(picked[i]).text)
                   for letter, i in zip("ABC", order_)]
         keys.append("Task %d: %s, %s (seed %d, layer %d)" % (
             n, "ABC"[order_.index(0)], met[city], history.seed,

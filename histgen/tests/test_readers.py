@@ -113,6 +113,12 @@ class Tasks(unittest.TestCase):
                 plain += 1
                 self.assertIn(mark, (heart, lives))
         self.assertEqual(plain, 8)
+        self.assertLessEqual(sum("(charges)" in key for key in keys), 2)
+        # No ruin of an old heart, which would name the heart below.
+        ruins = [o.ruin for o in self.content.trait("city", "heart").options]
+        for text in shown:
+            for ruin in ruins:
+                self.assertNotIn(ruin, text)
         for text in shown[1:]:
             self.no_answers(text)
 
@@ -121,10 +127,15 @@ class Tasks(unittest.TestCase):
         self.assertEqual(len(keys), 10)
         self.assertEqual(len(shown), 1 + 10 * 5)
         for n, key in enumerate(keys):
-            letter, seed, layer = re.fullmatch(
-                r"Task \d+: ([ABC]) \(seed (\d+), layer (\d+)\)",
-                key).groups()
+            letter, seed, layer, one, two = re.fullmatch(
+                r"Task \d+: ([ABC]) \(seed (\d+), layer (\d+); the others "
+                r"seeds (\d+) and (\d+)\)", key).groups()
             city = MAX_CITIES + 1 - int(layer)
+            # The three candidates died the same way.
+            self.assertEqual(len({time_marks.cities_of(
+                self.content, helpers.history(self.content, int(s)))[
+                    city - 1].value["fall/kind"] for s in (seed, one, two)}),
+                1)
             self.assertGreaterEqual(city, readers.FIRST + 1)
             right = shown[1 + 5 * n + 2 + "ABC".index(letter)]
             text = readers.cities_seen(helpers.history(
@@ -144,7 +155,10 @@ class Tasks(unittest.TestCase):
                 key).groups()
             options = shown[1 + 6 * n + 3:1 + 6 * n + 6]
             self.assertEqual(options["ABC".index(letter)][3:],
-                             uses.option_for(use).seen)
+                             uses.option_for(use).text)
+            city = shown[1 + 6 * n + 2]
+            for option in options:
+                self.assertNotIn(option[3:], city)
             self.assertEqual(len(set(options)), 3)
             for text in shown[1 + 6 * n:1 + 6 * n + 6]:
                 self.no_answers(text)

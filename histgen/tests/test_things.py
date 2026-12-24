@@ -132,6 +132,16 @@ class Finding(unittest.TestCase):
         self.assertEqual(found["city/4/find/1/origin"], "city/2/work")
         self.assertNotIn("city/4/find/3", found)
 
+    def test_only_the_oldest_whole_find_is_carried_on(self):
+        found = self.make({
+            "city/2/find/1": "yes", "city/2/find/1/use": "hidden",
+            "city/3/find/1": "yes", "city/3/find/1/use": "hidden",
+            "city/3/find/2": "yes", "city/3/find/2/use": "set-up",
+            "city/4/find/1": "yes", "city/4/find/2": "yes"})
+        self.assertEqual(found["city/4/find/1/origin"], "city/1/work")
+        self.assertEqual(found["city/4/find/2/origin"], "city/3/work")
+        self.assertNotIn("city/4/find/3", found)
+
     def test_the_names_bound_for_a_find(self):
         """'last' is what the city before did with it; for its own work there
         is nothing, so 'last:absent' holds."""

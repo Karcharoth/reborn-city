@@ -8,7 +8,7 @@ last one's own work. A find is bound to two names: 'old', the work it is, and
 """
 WORK = "work"
 FIND = "find"
-KEPT = 2                # finds carried on from the last city, at most
+KEPT = 1                # finds carried on from the last city, at most
 # Which of its maker's facts a thing is marked with, the best first.
 SHOWS = {"idol": ("charge", "heart", "livelihood"),
          "duck": ("livelihood", "heart", "charge")}

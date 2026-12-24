@@ -69,6 +69,7 @@ MEMORIES = [
 # more here is a row that can no longer fail: see the head of that file.
 GONE = {
     "shamed-the-losers", "handy-size", "took-it-for-a-trough",
+    "washed-it-again",
     "already-eating-less", "ash-cooled", "ate-from-the-ditches",
     "bandits-only", "boys-on-the-wall", "buying-for-years",
     "came-for-dried-fish", "camped-in-a-ring", "careful-tolls",

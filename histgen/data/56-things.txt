@@ -277,10 +277,10 @@ if:settlers:=:returned
 if:last:absent
 if:old>what:!=:jar
 text:Their own people had made it, and a few of the oldest could say who had stood next to it as a child.
-clause:washed-it-again:set-up:20
+clause:came-through-with-it:set-up:20
 if:settlers:=:returned
 if:last>use:=:set-up
-text:It had been brought through one city already, and it would have been a poor thing to lose it in the second.
+text:It had come through the old city with them, and it would have been a poor thing to lose it now.
 clause:neither-let-the-other:set-up:20
 if:settlers:=:neighbours
 if:last>use:=:set-up
@@ -296,7 +296,13 @@ text:The chisel marks were still on it, and people who had seen them were sorry,
 clause:must-be-worth-it:set-up:15
 if:last>use:=:hidden
 if:death:!=:feared
+if:settlers:!=:returned
 text:Nobody takes such trouble to hide a thing that is worth nothing, and they wanted it where they could all watch it.
+clause:dug-it-up-again:set-up:20
+if:last>use:=:hidden
+if:settlers:=:returned
+if:death:!=:feared
+text:They had put it away themselves, and the first thing that they did on coming back was to dig it up again.
 clause:shame-to-sit-on-it:set-up:17
 if:last>use:=:put-to-work
 if:settlers:=:returned

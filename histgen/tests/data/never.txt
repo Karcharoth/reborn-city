@@ -91,9 +91,10 @@ made=coffin + burial=water + older.burial=* : a stone lid for the dead of the wa
 find:borrowed-before + find:last=hidden : borrowed
 find:borrowed-before + find:last=walled-in : borrowed
 find:borrowed-before + find:last=hacked : borrowed
-find:washed-it-again + find:last=hidden : brought through
-find:washed-it-again + find:last=walled-in : brought through
-find:washed-it-again + find:last=hacked : brought through
+find:came-through-with-it + find:last=hidden : came through the old city with them
+find:came-through-with-it + find:last=walled-in : the same
+find:came-through-with-it + find:last=hacked : the same
+find:must-be-worth-it + settlers=returned : they hid it themselves, and know why
 find:use=walled-in + walls=reed : no foot of a wall
 find:broken-to-look-inside + settlers=returned : their own people hid it
 find:until-it-is-quieter + settlers=conquerors : lost everything once
@@ -211,3 +212,4 @@ find:shamed-the-losers + find:kind=slab : the same
 find:handy-size + prev.openness=closed : always furnished from a city that let nobody in
 find:took-it-for-a-trough + find:kind=coffin : flat on one side, and a lid taken off
 find:took-it-for-a-trough + find:kind=basin : flat on one side
+find:washed-it-again + find:last=hidden : brought through one city, when it may have been several

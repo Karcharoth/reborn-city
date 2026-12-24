@@ -293,7 +293,7 @@ clause:neither-let-the-other:set-up:20
 if:settlers:=:neighbours
 if:last>use:=:set-up
 text:Two villages had each offered to look after it, and neither would let the other, so it stayed in the open.
-clause:face-first-out-of-it:set-up:18
+clause:good-side-first:set-up:18
 if:last>use:=:walled-in
 if:death:!=:ignored
 text:It came out of an old wall good side first, and the men would not go on until it had been put somewhere better.

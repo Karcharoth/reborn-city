@@ -320,8 +320,14 @@ def _seen_find(content, facts, record, line):
             line = seen_as[record.city % len(seen_as)]
         found = ["There is %s, from an older city." % _called(
             content, facts, work), line]
-    return found + [t for t in [_inscription(
-        content, facts, work, record.value in READABLE, True)] if t]
+    written = _inscription(content, facts, work, record.value in READABLE,
+                           True)
+    if not written:
+        return found
+    # The letters are there whether or not anybody here can read them.
+    if facts["city/%d/writing" % record.city].value in ("none", "counters"):
+        return found + [written, "Nobody here can read a word of it."]
+    return found + [written]
 
 
 def _seen_work(content, facts, record, line):

@@ -272,6 +272,12 @@ class Histories(unittest.TestCase):
                 else:
                     self.assertIn(part, here, (city, work))
                     self.assertNotIn(whole, here, (city, work))
+                # Where nobody writes, nobody reads what is on an old slab.
+                if use not in ("made", "hidden") and facts[
+                        "city/%s/writing" % city] in ("none", "counters"):
+                    shown["unread"] += 1
+                    self.assertIn("Nobody here can read a word of it.", here,
+                                  (city, work))
         self.assertGreater(min(shown.values()), 5, shown)
 
     def test_the_custom_leads_down_to_the_first_city(self):

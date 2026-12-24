@@ -29,9 +29,9 @@ part:one great stone basin
 called:a stone basin that four men can lift
 text:It left a stone basin that four men can lift.
 option:duck:2
-seen:look:A stone duck, asleep, as long as a man's arm, sits by the great scales.
+seen:look:A great weight in the shape of a sleeping duck, as long as a man's arm, sits where things are weighed, and other weights are tried against it.
 part:one stone duck
-called:a great weight in the shape of a sleeping duck
+called:a great weight in the shape of a sleeping duck, as long as a man's arm
 text:It left a great weight in the shape of a sleeping duck.
 option:coffin:2
 seen:look:A stone coffin with a row of bulls along the side stands on two blocks, and people walk round it to look.
@@ -394,6 +394,10 @@ clause:put-it-back:hidden:20
 if:last>use:=:hidden
 if:death:=:feared
 text:Whoever had hidden it must have had a reason, and they put it back a good deal deeper.
+clause:where-it-always-was:hidden:20
+if:last>use:=:hidden
+if:settlers:=:neighbours
+text:The villages had always said that the old city kept something under that floor, and when it came up they put it back where it belonged.
 clause:until-it-is-quieter:hidden:5
 if:lesson:=:inner-wall
 if:settlers:!=:conquerors

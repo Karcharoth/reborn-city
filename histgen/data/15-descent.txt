@@ -13,16 +13,16 @@ when:prev:present
 seen:play:Whose things are holy here, whose are rubbish, and so what may be touched.
 seen:look:Where the new walls run: on the old lines, beside them, or straight across.
 option:returned:2
-seen:look:The new walls follow the old lines, and nobody has to ask where the drains run.
+seen:look:The new walls follow the old lines, and whatever the old city stood up or put away, somebody here knew where to look for it.
 text:The old city's own people came back and built on the mound.
 option:neighbours:2
-seen:look:Old things are used for nearly the right purpose: a temple basin for washing up, a seal as a button.
+seen:look:Old things go on being used much as the old city used them, if a little worse: a temple basin still holds water, for washing up.
 text:Neighbours of the old city built on its mound.
 option:newcomers:2
-seen:look:Houses are built straight across the old streets, and old paving shows through the floors.
+seen:look:Houses are built straight across the old streets, but most of what stood in the open has been left standing, since nobody knows whose it is.
 text:Newcomers from far off built on the mound.
 option:conquerors:2
-seen:look:Old door-bosses and broken standards are nailed over the gate, and the porters have the old city's accent.
+seen:look:Old door-bosses and broken standards are nailed over the gate, and most of what the old city bowed to has been knocked about where all can see it.
 text:The people who had sacked the old city built on its mound.
 clause:came-for-bracelets:conquerors:10
 if:prev>fall/kind:=:invasion

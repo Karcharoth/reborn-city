@@ -87,6 +87,68 @@ class Tasks(unittest.TestCase):
         self.assertEqual([key for key in worse if key.endswith("no reason")
                           and "worse writing" not in key], [])
 
+    def test_follow(self):
+        shown, keys = readers.follow(self.content, FIRST)
+        mounds = [key for key in keys if key.startswith("Mound")]
+        self.assertEqual(len(mounds), 4)
+        self.assertEqual(sum(text.startswith("## Layer") for text in shown),
+                         4 * 8)
+        hearts = {o.id for o in self.content.trait("city", "heart").options}
+        living = {o.id for o in self.content.trait("city",
+                                                   "livelihood").options}
+        plain = 0
+        for key in keys:
+            found = re.fullmatch(
+                r"Thing [ABC]( \(charges\))?: made in layer (\d+), whose "
+                r"heart was ([\w-]+) and which lived on ([\w-]+); marked "
+                r"with ([\w-]+); met in layers ([\d, ]+)", key)
+            if key.startswith("Mound"):
+                continue
+            self.assertIsNotNone(found, key)
+            charged, made, heart, lives, mark, met = found.groups()
+            self.assertLessEqual(int(made), 8)
+            self.assertTrue(all(int(m) < int(made) for m in met.split(", ")))
+            self.assertEqual(bool(charged), mark not in hearts | living)
+            if not charged:
+                plain += 1
+                self.assertIn(mark, (heart, lives))
+        self.assertEqual(plain, 8)
+        for text in shown[1:]:
+            self.no_answers(text)
+
+    def test_below(self):
+        shown, keys = readers.below(self.content, FIRST)
+        self.assertEqual(len(keys), 10)
+        self.assertEqual(len(shown), 1 + 10 * 5)
+        for n, key in enumerate(keys):
+            letter, seed, layer = re.fullmatch(
+                r"Task \d+: ([ABC]) \(seed (\d+), layer (\d+)\)",
+                key).groups()
+            city = MAX_CITIES + 1 - int(layer)
+            self.assertGreaterEqual(city, readers.FIRST + 1)
+            right = shown[1 + 5 * n + 2 + "ABC".index(letter)]
+            text = readers.cities_seen(helpers.history(
+                self.content, int(seed)), self.content)[city - 2]
+            self.assertEqual(right[3:], text.strip())
+            for text in shown[1 + 5 * n:1 + 5 * n + 5]:
+                self.no_answers(text)
+
+    def test_what_next(self):
+        shown, keys = readers.what_next(self.content, FIRST)
+        uses = self.content.trait("find", "use")
+        self.assertEqual(len(keys), 10)
+        self.assertEqual(len(shown), 1 + 10 * 6)
+        for n, key in enumerate(keys):
+            letter, use = re.fullmatch(
+                r"Task \d+: ([ABC]), ([\w-]+) \(seed \d+, layer \d+\)",
+                key).groups()
+            options = shown[1 + 6 * n + 3:1 + 6 * n + 6]
+            self.assertEqual(options["ABC".index(letter)][3:],
+                             uses.option_for(use).seen)
+            self.assertEqual(len(set(options)), 3)
+            for text in shown[1 + 6 * n:1 + 6 * n + 6]:
+                self.no_answers(text)
+
     def test_the_files(self):
         folder = helpers.Folder(self)
         readers.main(["order", str(FIRST), "--out", folder.file("out"),

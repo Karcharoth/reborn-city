@@ -296,8 +296,10 @@ OF_DESCENT = ("settlers", "size", "old-heart", "turned-to", "lesson")
 # What is worked out, or stands in for something better, or names other facts.
 # The tongue and the name follow from who settled, so they would make cities
 # seem to grow out of one another without being any better.
-# The custom is carried up by the villages, whoever comes.
-CARRIED = ("custom", "meaning")
+# What is carried up from the city below: the custom, which the villages keep
+# whoever comes, and where the signs were learned. Either would tell the city
+# below by itself.
+CARRIED = ("custom", "meaning", "learned")
 NOT_COUNTED = ("empty", "founded", "age", "stood", "fell", "domain", LOUD,
                "speech", "stock", "country", "kin", "law", "law2",
                "signs-from") + names.OF_THE_NAME + CARRIED

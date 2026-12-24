@@ -15,6 +15,14 @@ the reader, who gets nothing else; --keys has the answers. The tasks are
                 city)
     surprise    3 histories. Where did something go backwards, and why? Which
                 two sentences can't both be true?
+    follow      4 histories, layers 1 to 8 in the order they are dug. Two
+                things are followed in each: at each layer, what lived at the
+                heart of the city that made it, or what did it live on? Two
+                more, marked with what a god had charge of, are asked apart.
+    below       10 cities, and three others with the same fall. Which is the
+                one below it? The ruin of the old heart is left out.
+    next        10 things met in the city before: what is done with them now,
+                out of three?
 
 The tasks begin with the third city. The oldest is always a village, and the
 next a village or a small town: there is least in them to compare.
@@ -22,8 +30,9 @@ next a village or a small town: there is least in them to compare.
 import argparse
 import textwrap
 
-from histgen.chronicle import seen, years
+from histgen.chronicle import _seen_in, seen, years
 from histgen.model import MAX_CITIES, split_reason
+from histgen.names import is_about_names, state_of
 from histgen.rng import stream
 from histgen.tests import helpers, time_marks
 
@@ -134,7 +143,160 @@ def surprise(content, first):
     return shown, keys
 
 
-TASKS = {"order": order, "warning": warning, "surprise": surprise}
+FOLLOWED, MOUNDS, SHOWN = 2, 4, 8
+LINE_UPS, NEXT = 10, 10
+FOLLOW = """\
+On one mound many cities stood, one on top of the other. Below are the top
+eight of four such mounds, in the order in which they are dug, the newest
+first, as somebody walking about in each would see it. Some things were made in
+one city and carried up into the ones above it. Follow the things named for
+each mound. At each layer where you meet one, say what lived at the heart of
+the city that made it (a stepped tower, a palace, a market, a landing, a
+granary, a fold, a well, or tombs), or what that city lived on (barley, herds,
+trade or fish), and why you think so. Change your mind as often as you like.
+"""
+BELOW = """\
+On one mound many cities stood, one on top of the other. Each task below is one
+city, and three others that died the same way. One of the three is the city
+that stood right under the first one; the other two are from other mounds.
+Which is it, and what made you think so?
+"""
+WHAT_NEXT = """\
+On one mound many cities stood, one on top of the other. In each task below,
+somebody in a city found a thing that the city before had had. You are told
+what the city before did with it, and what this city is like. Which of the
+three did they do with it now, and why?
+"""
+CHARGES = "charges"     # a mark that names what a god had charge of
+
+
+def _things(content, history):
+    """(origin city, its kind and mark, {city: use}) of each thing met."""
+    facts = {r.key: r.value for r in history.records if r.what == "fact"}
+    met = {}
+    for key, origin in facts.items():
+        if key.endswith("/origin") and "/find/" in key:
+            city = int(key.split("/")[1])
+            met.setdefault(origin, {})[city] = facts[key[:-len("origin")]
+                                                     + "use"]
+    return [(int(o.split("/")[1]), (facts[o + "/what"], facts[o + "/mark"]),
+             met[o]) for o in sorted(met, key=lambda o: int(o.split("/")[1]))]
+
+
+def _named(content, look):
+    what, mark = look
+    return "%s, %s" % (content.trait("work", "what").option_for(what).called,
+                       content.trait("work", "mark").option_for(mark).called)
+
+
+def follow(content, first):
+    hearts = [o.id for o in content.trait("city", "heart").options]
+    living = [o.id for o in content.trait("city", "livelihood").options]
+    shown, keys, seed = [FOLLOW], [], first
+    top = MAX_CITIES + 1 - SHOWN
+    while len([k for k in keys if k.startswith("Mound")]) < MOUNDS:
+        history = helpers.history(content, seed)
+        seed += 1
+        found = [(o, look, met) for o, look, met in _things(content, history)
+                 if o >= max(FIRST, top) and any(c > o for c in met)]
+        plain = [t for t in found if t[1][1] in hearts + living]
+        charged = [t for t in found if t[1][1] not in hearts + living]
+        if len(plain) < FOLLOWED:
+            continue
+        # The longest ways up first.
+        plain.sort(key=lambda t: (-len(t[2]), t[0]))
+        state = state_of(history, content)
+        n = len([k for k in keys if k.startswith("Mound")]) + 1
+        shown.append("# Mound %d" % n)
+        asked = plain[:FOLLOWED] + charged[:1]
+        for letter, (origin, look, _) in zip("ABC", asked):
+            shown.append("Thing %s: %s." % (letter, _named(content, look)))
+        texts = cities_seen(history, content)
+        for layer, city in enumerate(range(MAX_CITIES, top - 1, -1), 1):
+            shown += ["## Layer %d" % layer, texts[city - 1]]
+        keys.append("Mound %d (seed %d)" % (n, history.seed))
+        for letter, (origin, look, met) in zip("ABC", asked):
+            maker = helpers.city_facts(state, origin)
+            keys.append("Thing %s%s: made in layer %d, whose heart was %s and "
+                        "which lived on %s; marked with %s; met in layers %s"
+                        % (letter, " (%s)" % CHARGES if look[1] not in
+                           hearts + living else "", MAX_CITIES + 1 - origin,
+                           maker["heart"], maker["livelihood"], look[1],
+                           ", ".join(str(MAX_CITIES + 1 - c) for c in sorted(
+                               met, reverse=True))))
+    return shown, keys
+
+
+def _seen_without(content, history, city, left_out):
+    """What can be seen in one city, as one line, without some records."""
+    facts = {r.key: r for r in history.records if r.what == "fact"}
+    records = [r for r in history.records if r.city == city
+               and r.key not in left_out and not is_about_names(r)]
+    return " ".join(" ".join(_seen_in(content, records, facts, city)).split())
+
+
+def below(content, first):
+    shown, keys = [BELOW], []
+    for n in range(1, LINE_UPS + 1):
+        seed = first + n - 1
+        r = stream(seed, "readers/below")
+        city = r.between(FIRST + 1, MAX_CITIES)
+        own = helpers.history(content, seed)
+        fall = time_marks.cities_of(content, own)[city - 1].value["fall/kind"]
+        candidates, other = [own], seed + 1000
+        while len(candidates) < 3:
+            history = helpers.history(content, other)
+            other += 1
+            if time_marks.cities_of(content, history)[city - 1].value[
+                    "fall/kind"] == fall:
+                candidates.append(history)
+        order_ = r.shuffle([0, 1, 2])
+        shown += ["## Task %d" % n, "The city: " + _seen_without(
+            content, own, city, {"city/%d/old-heart" % city})]
+        for letter, i in zip("ABC", order_):
+            shown.append("%s. %s" % (letter, _seen_without(
+                content, candidates[i], city - 1, ())))
+        keys.append("Task %d: %s (seed %d, layer %d)" % (
+            n, "ABC"[order_.index(0)], seed, MAX_CITIES + 1 - city))
+    return shown, keys
+
+
+def what_next(content, first):
+    uses = content.trait("find", "use")
+    shown, keys, seed = [WHAT_NEXT], [], first
+    while len(keys) < NEXT:
+        history = helpers.history(content, seed)
+        seed += 1
+        again = [(o, look, c, met) for o, look, met in _things(
+            content, history) for c in sorted(met)
+            if c - 1 in met and o >= FIRST]
+        if not again:
+            continue
+        r = stream(history.seed, "readers/next")
+        origin, look, city, met = r.pick(again)
+        key = [k for k in (r_.key for r_ in history.records)
+               if k.startswith("city/%d/find/" % city) and k.endswith("/use")
+               and {x.key: x.value for x in history.records}[
+                   k[:-len("use")] + "origin"] == "city/%d/work" % origin][0]
+        wrong = [u.id for u in uses.options if u.id != met[city]]
+        picked = [met[city]] + [wrong.pop(r.below(len(wrong)))
+                                for _ in range(2)]
+        order_ = r.shuffle([0, 1, 2])
+        n = len(keys) + 1
+        shown += ["## Task %d" % n, "The thing: %s. In the city before: %s"
+                  % (_named(content, look), uses.option_for(
+                      met[city - 1]).seen),
+                  "The city: " + _seen_without(content, history, city, {key})]
+        shown += ["%s. %s" % (letter, uses.option_for(picked[i]).seen)
+                  for letter, i in zip("ABC", order_)]
+        keys.append("Task %d: %s, %s (seed %d, layer %d)" % (
+            n, "ABC"[order_.index(0)], met[city], history.seed,
+            MAX_CITIES + 1 - city))
+    return shown, keys
+
+
+TASKS = {"order": order, "warning": warning, "surprise": surprise,
+         "follow": follow, "below": below, "next": what_next}
 
 
 def main(arguments=None):

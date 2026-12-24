@@ -51,7 +51,7 @@ from collections import Counter
 from math import log
 
 from histgen import content as content_module
-from histgen import names, rawfile
+from histgen import chronicle, names, rawfile, things
 from histgen.check import check
 from histgen.generate import SOURCES, Walk, generate
 from histgen.choose import (State, Streams, choose, choose_oddity,
@@ -59,7 +59,7 @@ from histgen.choose import (State, Streams, choose, choose_oddity,
 from histgen.content import LOUD, QUIET
 from histgen.model import CODE, MAX_CITIES, History, split_reason
 from histgen.rulers import KING
-from histgen.tests import helpers, marks, time_marks
+from histgen.tests import helpers, marks, thing_marks, time_marks
 
 
 class Survey:
@@ -296,9 +296,11 @@ OF_DESCENT = ("settlers", "size", "old-heart", "turned-to", "lesson")
 # What is worked out, or stands in for something better, or names other facts.
 # The tongue and the name follow from who settled, so they would make cities
 # seem to grow out of one another without being any better.
+# The custom is carried up by the villages, whoever comes.
+CARRIED = ("custom", "meaning")
 NOT_COUNTED = ("empty", "founded", "age", "stood", "fell", "domain", LOUD,
-               "speech", "stock", "country", "kin", "law", "law2"
-               ) + names.OF_THE_NAME
+               "speech", "stock", "country", "kin", "law", "law2",
+               "signs-from") + names.OF_THE_NAME + CARRIED
 # Roots that all favour one another.
 CHAIN = {"water": "canal", "ruler": "temple", "openness": "closed",
          "death": "feared", "writing": "clay"}
@@ -315,11 +317,15 @@ def by_city(history):
     return cities
 
 
+# Things of a city whose facts are not the city's own: their names would hide
+# its own (a ruler has a name), and what was found goes with the city below.
+OTHERS = (KING, things.WORK, things.FIND)
+
+
 def facts_of(records):
-    """trait -> value for the facts of a city, its god and its fall. Its ruler
-    has a name too, which would hide its own."""
+    """trait -> value for the facts of a city, its god and its fall."""
     return {r.trait: r.value for r in records if r.what == "fact"
-            and not r.of.endswith("/" + KING)}
+            and not set(r.of.split("/")[2::2]) & set(OTHERS)}
 
 
 def _counted(facts):
@@ -336,6 +342,19 @@ class _Nameless(Walk):
 
     def trait(self, trait, own, city, bound):
         if trait.kind != "city" or trait.name not in names.OF_THE_NAME:
+            super().trait(trait, own, city, bound)
+
+
+class _Uncarried(_Nameless):
+    """The same without things and the custom, for the line-up: what was
+    carried up from the city below would tell it by itself."""
+
+    def block(self, thing, parent, city, traits):
+        if thing.name not in OTHERS:
+            super().block(thing, parent, city, traits)
+
+    def trait(self, trait, own, city, bound):
+        if trait.kind != "city" or trait.name not in CARRIED:
             super().trait(trait, own, city, bound)
 
 
@@ -362,7 +381,7 @@ def _odds_over(content, world, below, records):
         record = replay.get(own + "/" + trait.name)
         return record if record and record.how == "anomaly" else None
 
-    walk = _Nameless(content, SOURCES, 0, decide, decide_odd)
+    walk = _Uncarried(content, SOURCES, 0, decide, decide_odd)
     for record in world:
         walk.state.add(record)
         walk.names[record.key] = {}
@@ -538,12 +557,18 @@ class _Histories:
         return self.made[seed]
 
 
-def told(records, state=None):
+def told(records, state=None, content=None):
     """The reasons that the chronicle tells among these records, in order.
     Without a State of the history, those for its tongues and names are left
-    out."""
+    out. Without content, so are those of finds."""
     ids = []
     for r in records:
+        if not chronicle.is_told(r):
+            continue
+        if r.what == "thing" and r.trait == things.FIND:
+            if content is not None and chronicle.tells_how_found(content, r):
+                ids.append(r.why[0])
+            continue
         if names.is_about_names(r) and (
                 state is None or names.goes_untold(state, r)):
             continue
@@ -579,6 +604,10 @@ def descent_counts(content, seeds, some, line_ups=True):
             state.add(record)
         _count_history(count, cities, values, state)
     count.update(plain_line_up(content, whole, some))
+    if content.things.get(things.FIND) is not None:
+        count.update({"things " + name: number for name, number
+                      in thing_marks.counts(content, whole, seeds,
+                                            some).items()})
     return count
 
 
@@ -639,7 +668,8 @@ def _count_history(count, cities, values, state):
     odd = [split_reason(r.why[0])[0] for records in cities.values()
            for r in records if r.how == "anomaly"]
     count["repeats"] += len(odd) - len(set(odd))
-    for id_, times in Counter(told(state.records, state)).items():
+    for id_, times in Counter(told(state.records, state,
+                                   state.content)).items():
         count["told " + id_] += times
         count["often " + id_] += times > OFTEN
         count["times %s %d" % (id_, times)] += 1
@@ -744,6 +774,12 @@ def name_counts(content, seeds, some):
     return count
 
 
+def thing_counts(descent):
+    """What descent_counts() counted of things, under their own names."""
+    return Counter({name[len("things "):]: number for name, number
+                    in descent.items() if name.startswith("things ")})
+
+
 def time_counts(content, seeds):
     """Counter of all that is counted about years; empty without them."""
     if content.trait("city", "age") is None:
@@ -835,6 +871,10 @@ def figures(content, parts):
         yield from _side_by_side(*columns)
     for name, figure in _descent(content, whole["descent"]):
         yield "%-24s %s" % (name, figure)
+    things_ = thing_counts(whole["descent"])
+    if things_:
+        for name, figure in thing_marks.figures(things_)[0]:
+            yield "%-28s %s" % (name, figure)
     if whole["names"]:
         for name, figure in marks.figures(whole["names"]):
             yield "%-28s %s" % (name, figure)

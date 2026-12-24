@@ -22,45 +22,59 @@ seen:play:What people here are proud of, or what the city below died of.
 option:rebuilt:0
 seen:look:The middle of the city is all one piece, larger and squarer than the lanes that run into it.
 text:He had the middle of the city pulled down and built again, larger.
+part:the middle of the city ... larger
 option:water:0
 seen:look:People in one quarter touch a certain stone before they drink, and say thank you to somebody.
 text:He brought water to a quarter that had none.
+part:water to ... that had none
 option:victory:0
 seen:look:Another city's shields hang in a row where everybody has to pass, and boys can tell you who in their street brought in which.
 text:He met an army in the open and sent it home.
+part:an army ... and sent it home
 option:stores:0
 seen:look:One old measure hangs by the door of the stores, larger than the ones in use, and people pat it.
 text:He opened the stores in a hungry year.
+part:opened the stores ... a hungry year
 option:judgment:0
 seen:look:Two families sit on two benches with one judgment between them, and each reads out the half it likes.
 text:He settled the oldest quarrel in the city, and had it put in writing.
+part:the oldest quarrel ... in writing
 option:road:0
 seen:look:A wall is painted with places that nobody here has seen, and the people in them are the wrong size.
 text:He sent men further than anyone there had been, and most of them came back.
+part:further than anyone ... came back
 option:gate:0
 seen:look:The bar of the gate has grown a crust of old offerings, and it takes four men to lift.
 text:He shut the gate to strangers, and it stayed shut.
+part:the gate ... strangers ... shut
 option:banks:0
 seen:look:A line is cut on a stone by the water, higher than a man's head: so high it stood in the old city.
 text:He raised the banks above the mark that the old city's flood had left.
+part:the banks ... the old city's flood
 option:wide-streets:0
 seen:look:Two streets cross the whole city, far too wide, and nobody may so much as set down a basket in them.
 text:He had two streets cut wide enough to stop a fire like the one that had burned the old city.
+part:two streets ... burned the old city
 option:oath:0
 seen:look:At noon everybody stops and says a few words with a hand on the nearest loaf. It is about the old city, and hunger.
 text:He had everyone swear that nobody there would starve as the old city had.
+part:nobody ... starve ... the old city
 option:paid-off:0
 seen:look:Sacks stand packed by the gate, and people say whom they are for: the ones who sacked the old city.
 text:He paid the people who had sacked the old city to stay at home.
+part:paid ... sacked the old city ... at home
 option:boast:0
 seen:look:A long wall is carved with the taking of the old city, every ladder of it.
 text:He had the taking of the old city carved all the way round one wall.
+part:the taking of the old city ... one wall
 option:pits:0
 seen:look:There is a walled square with no gate in it, and people pass on the other side. The old city's sick lie there.
 text:He had a wall put round the pits where the old city had thrown its dead.
+part:round the pits ... the old city ... its dead
 option:gathered:0
 seen:look:There is one very long low grave outside the walls, with nobody's name on it. The old city is in it.
 text:He had the bones of the old city gathered up and buried again.
+part:the bones of the old city ... again
 clause:taller-than-his-father:rebuilt:7
 if:heart:=:palace
 if:old-heart:!=:kept

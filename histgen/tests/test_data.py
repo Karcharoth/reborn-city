@@ -15,10 +15,10 @@ from histgen.tests import helpers, walk
 ROOTS = ["water", "livelihood", "ruler", "openness", "death", "writing",
          "wealth", "arms"]
 DERIVED = ["settlers", "empty", "size", "loud", "heart", "old-heart",
-           "turned-to", "lesson", "metal", "signs", "chase", "burial",
-           "walls", "guards", "archive", "craft", "streets", "insider",
-           "shades", "steps", "court", "wares", "boats", "dole", "flock",
-           "turns", "tomb-rule", "prize", "money"]
+           "turned-to", "lesson", "metal", "signs", "learned", "chase",
+           "burial", "walls", "guards", "archive", "craft", "streets",
+           "insider", "shades", "steps", "court", "wares", "boats", "dole",
+           "flock", "turns", "tomb-rule", "prize", "money"]
 # The same of a city's name and of its tongue, which test_names.py looks into.
 NAMING = ["named-for", "epithet", "speech", "stock"]
 ODD = ["heart", "old-heart", "burial", "guards", "streets", "insider",
@@ -30,12 +30,17 @@ PRIVATE = {"tower": "steps", "palace": "court", "market": "wares",
 # What one other fact often decides alone, as it is meant to: newcomers always
 # bring a tongue of their own, and only they come after ages. In most ages
 # there is one best metal, one way to write on clay, and nothing or one thing
-# that a man can drive.
-SETTLED_BY_ONE = ("speech", "empty", "metal", "signs", "chase")
+# that a man can drive. Signs are mostly learned as they were in the city
+# before, the villages always carry the custom on, and what the custom means
+# often follows from who came.
+SETTLED_BY_ONE = ("speech", "empty", "metal", "signs", "chase", "learned",
+                  "custom", "meaning")
 # What the roots never come to, so that nothing need follow from it. (That they
 # never do is a test in test_histories.py: nothing comes before its age.)
+# A thing that was broken is not met again.
 CANNOT_BE = [{"age": "early", "writing": writing}
-             for writing in ("clay", "stone", "ink")]
+             for writing in ("clay", "stone", "ink")] + [
+                 {"find>use": "broken"}]
 FALLS = ["flood", "fire", "famine", "invasion", "plague"]
 
 
@@ -57,7 +62,8 @@ class RealContent(unittest.TestCase):
     def test_derived_facts(self):
         names = [t.name for t in self.derived if not t.stub]
         self.assertEqual(names, DERIVED + NAMING[:2] + ["stood"]
-                         + NAMING[2:] + ["deed"])
+                         + ["custom", "meaning"] + NAMING[2:]
+                         + ["deed", "use"])
         for trait in self.derived:
             for option in trait.options:
                 self.assertTrue(any(c.option == option.id and c.weight > 0
@@ -118,7 +124,9 @@ class RealContent(unittest.TestCase):
                 continue    # when bronze came is no city's business
             for option in trait.options:
                 if trait is not self.content.loud:
-                    self.assertTrue(option.text,
+                    # What is cut into a thing is told as part of the thing.
+                    self.assertTrue(option.text
+                                    or trait.fixed and option.called,
                                     "%s %s" % (trait.name, option.id))
                 if trait.may_be_odd:
                     self.assertTrue(trait.usual_for(option.id),
@@ -215,7 +223,7 @@ class RealContent(unittest.TestCase):
             self.assertEqual(found.none, 0, (trait.name, found.example))
         self.assertEqual(walked, [
             "lesson", "burial", "walls", "guards", "craft", "streets",
-            "boats", "prize", "money", "speech", "deed", "kind"])
+            "boats", "prize", "money", "speech", "deed", "kind", "use"])
 
     def test_every_root_has_something_left(self):
         for trait in self.traits:
@@ -227,7 +235,7 @@ class RealContent(unittest.TestCase):
         """The rest are main facts, and need three ways to be noticed."""
         self.assertEqual([t.name for t in self.traits if t.minor],
                          ["first-year"] + list(years.AGES)
-                         + ["loud", "turned-to", "archive"]
+                         + ["loud", "turned-to", "learned", "archive"]
                          + list(PRIVATE.values())
                          + ["epithet", "law", "law2", "name"])
 

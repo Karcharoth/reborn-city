@@ -3,11 +3,12 @@ import unittest
 from collections import Counter
 
 from histgen import content as content_module
-from histgen.choose import Draw, Row, Streams, choose
+from histgen.choose import Draw, Row, State, Streams, choose
 from histgen.generate import SOURCES, Sources, generate
 from histgen.model import HistoryError
 from histgen.names import is_about_names
 from histgen.rawfile import write_record
+from histgen.things import FIND
 from histgen.tests import helpers
 from histgen.tests.test_content import BASE
 
@@ -379,6 +380,16 @@ class StreamsAndForcing(unittest.TestCase):
         with self.assertRaisesRegex(HistoryError, "opened twice"):
             streams.open("city/1/water")
 
+    def not_found(self, history):
+        """The keys of things that might have been found and were not."""
+        state = State(self.content, 0)
+        for record in history.records:
+            state.add(record)
+        return [key for city in range(2, history.cities + 1)
+                for key in ["city/%d/%s/%d" % (city, FIND, n) for n, _
+                            in SOURCES.slots[FIND](state, "city/%d" % city)]
+                if key not in state.by_key]
+
     def test_forcing_replaces_only_the_draw(self):
         """Apart from tongues and names: the words are another seed's."""
         def others(history):
@@ -387,13 +398,15 @@ class StreamsAndForcing(unittest.TestCase):
 
         for seed in range(20):
             free = generate(seed, self.content)
-            chosen = {r.key: r.value for r in free.records
+            chosen = {r.key: r.value if r.what == "fact" else "yes"
+                      for r in free.records
                       if r.how != "fixed" and not is_about_names(r)}
             odd = [r for r in free.records if r.how == "anomaly"]
             self.assertEqual(len(odd), 15)
             for r in odd:
                 del chosen[r.key]
                 chosen[r.of + "#anomaly"] = r.why[0].split(" ")[0]
+            chosen.update({key: "no" for key in self.not_found(free)})
             again = generate(seed + 1000, self.content, forced=chosen)
             self.assertEqual(others(again), others(free))
             self.assertGreater(len(others(free)), 15 * 20)

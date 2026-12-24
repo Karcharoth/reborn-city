@@ -24,7 +24,9 @@ def outcome(draw):
         for row in draw.rows]
 
 
-class ShortCut(unittest.TestCase):
+class Comparing:
+    """For a TestCase: the walk with its short cut, against the full walk."""
+
     def compare(self, content, trait):
         """Each combination of the full walk must come out as the one that
         stands for it. Gives how many each walk tried, and the empty ones."""
@@ -51,20 +53,13 @@ class ShortCut(unittest.TestCase):
         self.assertEqual(used, set(short))
         return full, len(short), empty
 
+
+class ShortCut(Comparing, unittest.TestCase):
     def small(self, text):
         folder = helpers.Folder(self)
         folder.write("a.txt", text)
         content = folder.load()
         return content, content.things["city"].traits[-1]
-
-    def test_real_traits(self):
-        content = content_module.load(helpers.REAL)
-        for kind, name in (("city", "walls"), ("city", "guards"),
-                           ("city", "archive"), ("god", "domain")):
-            full, short, empty = self.compare(content,
-                                              content.trait(kind, name))
-            self.assertLessEqual(short, full)
-            self.assertEqual(empty, [])
 
     def test_an_empty_draw_is_found(self):
         """Canals with a weak army leave nothing: 3 + 4 - 9."""

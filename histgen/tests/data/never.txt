@@ -3,6 +3,9 @@
 # oddity that is a reason of some fact of the city, or trait=option, where a
 # number goes by its band and * is any option. 'prev.' asks the same of the city
 # before, 'older.' of any city before, and '!' says that it is not so.
+# 'made=kind' is what the city left. Things that start 'find:' ask of one and
+# the same find: the id of a reason of its use, 'found:' and the id of a reason
+# that it was found, or use=, last= (its use in the city before) or kind=.
 #
 # Whoever renames a sentence moves its rows with it, or puts them under the last
 # heading, if the new words deny nothing. test_histories.py holds the list of
@@ -70,6 +73,32 @@ lesson=sealed-store + prev.lesson=sealed-store + prev.fall/kind=famine : the las
 lesson=counted-mouths + prev.lesson=counted-mouths + prev.fall/kind=famine : counted
 lesson=washing-gate + prev.lesson=washing-gate + prev.fall/kind=plague : washed
 lesson=daubed-doors + prev.lesson=daubed-doors + prev.fall/kind=plague : it was said
+
+# What a custom meant, and the things that cities left and found.
+as-it-began + prev.meaning=for-luck : never stopped
+as-it-began + prev.meaning=for-use : never stopped
+as-it-began + prev.meaning=manners : never stopped
+as-it-began + prev.meaning=gone : never stopped
+since-the-last-time + settlers=newcomers : their fathers
+since-the-last-time + settlers=conquerors : their fathers
+watched-the-guest + settlers=newcomers : slapped for forgetting
+watched-the-guest + settlers=conquerors : slapped for forgetting
+laughed-out-of-it + settlers=returned : all dead, and they came back
+villagers-kept-out + settlers=neighbours : the villagers are the settlers
+nothing-to-go-by + openness=closed : people passing through, into a closed city
+for-the-hungry-year + settlers=newcomers : they found nobody to ask
+made=coffin + burial=water + older.burial=* : a stone lid for the dead of the water
+find:borrowed-before + find:last=hidden : borrowed
+find:borrowed-before + find:last=walled-in : borrowed
+find:borrowed-before + find:last=hacked : borrowed
+find:washed-it-again + find:last=hidden : brought through
+find:washed-it-again + find:last=walled-in : brought through
+find:washed-it-again + find:last=hacked : brought through
+find:use=walled-in + walls=reed : no foot of a wall
+find:broken-to-look-inside + settlers=returned : their own people hid it
+find:until-it-is-quieter + settlers=conquerors : lost everything once
+find:found:somebody-had-told + find:kind=jar : told nobody but his wife
+find:whose-it-had-been + find:kind=jar : a jar that never stood
 
 # These name sentences that are gone, reworded under another id, and why they
 # went. They catch one that comes back.
@@ -175,3 +204,10 @@ nobody-knew-the-way + asked-for-by-name : its work was known in other valleys
 dearer-than-the-loot + flock=onagers : a team too dear, and wild asses for nothing
 counted-by-feel + money=silver : coin by feel, and pay by the scales
 still-on-stone + archive=standing-stones : nobody could read the public records
+find:shamed-the-losers + find:kind=duck : a carving of ladders on a weight
+find:shamed-the-losers + find:kind=basin : the same
+find:shamed-the-losers + find:kind=coffin : the same
+find:shamed-the-losers + find:kind=slab : the same
+find:handy-size + prev.openness=closed : always furnished from a city that let nobody in
+find:took-it-for-a-trough + find:kind=coffin : flat on one side, and a lid taken off
+find:took-it-for-a-trough + find:kind=basin : flat on one side

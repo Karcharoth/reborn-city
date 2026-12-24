@@ -6,15 +6,24 @@ years() gives a line for each city, to look at them side by side.
 """
 import textwrap
 
-from histgen import names
+from histgen import names, things
 from histgen.content import HEART
 from histgen.model import HistoryError, split_reason
+from histgen.rulers import KING
 
 WIDTH = 78
 IN_HEADING = ("name", "founded", "fell")
 OLD_HEART = "old-heart"     # what became of the heart of the city before
 DEED = "deed"               # what the ruler is remembered for
 PRIZE = "prize"             # what is worth stealing; it lies in the heart
+CUSTOM, MEANING = "custom", "meaning"     # the custom, and what it meant
+GONE = "gone"               # the meaning of a custom that nobody keeps
+DONE = "did it"             # what a meaning says, until the custom is named
+WHAT, MARK, USE = "what", "mark", "use"
+SLAB = "slab"               # the thing that has writing on it
+JAR = "jar"                 # the thing that stands hidden from the first
+READABLE = ("set-up", "put-to-work")    # uses in which a slab can be read
+HIDDEN = "hidden"
 # What seen() says nothing of, since nobody would remark on it.
 UNREMARKABLE = (("openness", "wary"), ("wealth", "middling"),
                 ("arms", "middling"))
@@ -117,7 +126,78 @@ def _quoted(facts, city):
         "man" if several else "ruler", facts[own + names.RULER].value)
 
 
-def _city(content, records, facts, city):
+def _option(content, facts, key):
+    return content.locate(key).trait.option_for(facts[key].value)
+
+
+def _called(content, facts, work):
+    """What a thing is and what is cut into it."""
+    return "%s, %s" % (_option(content, facts, work + "/" + WHAT).called,
+                       _option(content, facts, work + "/" + MARK).called)
+
+
+def _maker(work):
+    return int(work.split("/")[1])
+
+
+def _inscription(content, facts, work, whole=True, now=False):
+    """What stands on a slab: the name of the ruler of the city that made it
+    and his deed, all of it or what can still be read. "" if there is none."""
+    king = "city/%d/%s/" % (_maker(work), KING)
+    if facts[work + "/" + WHAT].value != SLAB or king + "deed" not in facts:
+        return ""
+    name, deed = facts[king + "name"].value, facts[king + "deed"]
+    if not whole:
+        return 'What can still be read is "%s ... %s".' % (
+            name, _option(content, facts, deed.key).part)
+    return ('On it %s "%s", and under that, "%s"' % (
+        "stands" if now else "stood", name, _sentence(content, deed)))
+
+
+def _used(content, facts, record, work):
+    """What was done with a thing, in the words for its kind if it has
+    them. A kind with several takes them in turn by city."""
+    option = content.locate(record.key).trait.option_for(record.value)
+    texts = option.of.get(facts[work + "/" + WHAT].value, [option.text])
+    return texts[record.city % len(texts)]
+
+
+def tells_how_found(content, record):
+    """Whether the reason that a find was met is told: only for a thing that
+    had been hidden, since how it came to light again is worth a sentence."""
+    if not record.why:
+        return False
+    clause = content.clauses[split_reason(record.why[0])[0]][1]
+    return any(c.path.text == "last>" + USE and c.op == "="
+               and c.literal == HIDDEN for c in clause.conditions)
+
+
+def _find(content, records, facts, record, layers):
+    """The line of a thing out of an older city: where it was from, what it
+    was, how it came to light if that is worth telling, and what was done."""
+    work = facts[record.of + "/origin"].value
+    maker = _maker(work)
+    line = ["Something was there from %s (layer %d): %s." % (
+        facts["city/%d/name" % maker].value, layers + 1 - maker,
+        _called(content, facts, work))]
+    line += [t for t in [_inscription(content, facts, work)] if t]
+    found = [r for r in records if r.key == record.of][0]
+    if tells_how_found(content, found):
+        line.append(_reason(content, found.why[0]))
+    line.append(_used(content, facts, record, work))
+    if record.why:
+        line.append(_reason(content, record.why[0]))
+    return line
+
+
+def is_told(record):
+    """Whether the chronicle tells a record's reason, as far as the record
+    alone can say. A custom is told only where it began: above, the
+    villages carry it on, and the city's meaning says what was done."""
+    return not (record.trait == CUSTOM and record.city > 1)
+
+
+def _city(content, records, facts, city, layers):
     """The sentences about one city, as a list of lines."""
     own = "city/%d" % city
     loud = content.loud_keys(facts, city)
@@ -126,6 +206,13 @@ def _city(content, records, facts, city):
     def tell(record, between=()):
         """A fact with a reason has a line of its own; others share lines."""
         sentences = [_sentence(content, record)] + list(between)
+        if record.trait == MEANING:
+            sentences[0] = sentences[0].replace(DONE, _option(
+                content, facts, own + "/" + CUSTOM).called)
+        if record.trait == WHAT:
+            sentences[0] = "It left %s." % _called(content, facts, record.of)
+            sentences += [t for t in [_inscription(
+                content, facts, record.of)] if t]
         if record.how == "derived":
             sentences.append(_reason(content, record.why[0]))
         if len(sentences) > 1:
@@ -153,7 +240,11 @@ def _city(content, records, facts, city):
             lines += [[_quoted(facts, city)] + _with_reason(content, record),
                       []]
             continue
-        tell(record)
+        if record.trait == USE:
+            lines += [_find(content, records, facts, record, layers), []]
+            continue
+        if is_told(record):
+            tell(record)
     return lines + [_anomaly(content, r) for r in odd]
 
 
@@ -169,7 +260,8 @@ def chronicle(history, content):
     cities = []
     for city in range(1, history.cities + 1):
         lines = _city(content, [r for r in history.records if r.city == city
-                                and not names.is_about_names(r)], facts, city)
+                                and not names.is_about_names(r)], facts, city,
+                      history.cities)
         if names.has_tongue(state, city):
             lines.insert(0, _tongue(state, city))
         heading = _heading(state, city, facts, history.cities + 1 - city)
@@ -206,14 +298,46 @@ def _name_seen(facts, record):
             else "In the market people swear by one name, %s.") % record.value
 
 
+def _seen_find(content, facts, record, line):
+    """A thing out of an older city as it is now. What is hidden is not to be
+    seen, only the patch in the floor; what is broken is in pieces; and of a
+    slab only what is turned outwards and whole can be read."""
+    work = facts[record.of + "/origin"].value
+    if record.value == HIDDEN:
+        return [line]
+    what = _option(content, facts, work + "/" + WHAT)
+    mark = _option(content, facts, work + "/" + MARK)
+    if record.value == things.BROKEN:
+        found = ["Three houses share the pieces of %s. One piece is %s."
+                 % (what.part, mark.called)]
+    else:
+        found = ["There is %s, from an older city." % _called(
+            content, facts, work), line]
+    return found + [t for t in [_inscription(
+        content, facts, work, record.value in READABLE, True)] if t]
+
+
+def _seen_work(content, facts, record, line):
+    """What a city made, with its mark and anything written on it. A jar is
+    under the floor from the first, so nothing on it shows."""
+    if record.value == JAR:
+        return [line]
+    found = [line, "It is %s." % _option(
+        content, facts, record.of + "/" + MARK).called]
+    return found + [t for t in [_inscription(
+        content, facts, record.of, True, True)] if t]
+
+
 def _seen_in(content, records, facts, city):
     """What shows each fact of a city that is no placeholder, and its fall."""
     lines = []
+    gone = facts.get("city/%d/%s" % (city, MEANING))
     for record in _heart_first(content, records, city):
         trait = content.locate(record.key).trait
         falls = record.key == "city/%d/fall/kind" % city
         if (trait is None or trait.fixed or trait is content.loud
                 or trait.stub and not falls
+                or record.trait == CUSTOM and gone and gone.value == GONE
                 or (record.key == "city/%d/%s" % (city, trait.name)
                     and (trait.name, record.value) in UNREMARKABLE)):
             continue
@@ -223,6 +347,16 @@ def _seen_in(content, records, facts, city):
         reason = _clause(content, record)
         line = (reason and reason.seen or trait.option_for(record.value).seen
                 or _sentence(content, record))
+        if record.trait == USE:
+            lines += _seen_find(content, facts, record, line)
+            continue
+        if record.trait == WHAT:
+            lines += _seen_work(content, facts, record, line)
+            continue
+        if record.trait == MEANING:
+            # Where nobody keeps it, somebody from the villages is seen to.
+            line = trait.option_for(record.value).of.get(
+                facts["city/%d/%s" % (city, CUSTOM)].value, [line])[0]
         if record.key == "city/%d/%s" % (city, PRIZE):
             # Its options end the sentence that the heart's 'inside' opens.
             heart = facts["city/%d/%s" % (city, HEART)]

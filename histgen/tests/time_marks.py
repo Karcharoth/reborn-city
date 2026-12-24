@@ -21,6 +21,7 @@ from collections import Counter
 from histgen import years
 from histgen.model import MAX_CITIES, split_reason
 from histgen.rulers import KING
+from histgen.things import FIND, WORK
 from histgen.tests import helpers
 
 NEVER = os.path.join(helpers.DATA, "never.txt")
@@ -53,6 +54,7 @@ class City:
 
     def __init__(self, content, city, records):
         self.value, self.ids, self.why, self.how = {}, set(), {}, {}
+        self.found = {}         # a find's key, less the city -> its reasons
         own = "city/%d/" % city
         for r in records:
             self.ids.update(split_reason(reason)[0]
@@ -60,6 +62,7 @@ class City:
             name = r.key[len(own):]
             trait = content.locate(r.key).trait
             if trait is None:
+                self.found[name] = r.why
                 continue
             option = trait.option_for(r.value) if trait.options else None
             self.value[name] = option.id if option else r.value
@@ -94,11 +97,19 @@ def can_fail(content, row):
     there = True
     for item in row:
         item = item.lstrip("!").replace("prev.", "").replace("older.", "")
+        kind = ""
+        if item.startswith("find:"):
+            item = item[len("find:"):].replace("found:", "")
+            kind = FIND
         name, equals, option = item.partition("=")
         if not equals:
             there &= name in content.clauses or name in content.oddities
             continue
-        kind, _, trait = name.rpartition("/")
+        if name == "made" or kind and name == "kind":
+            kind, name = WORK, "what"
+        elif kind and name == "last":
+            name = "use"
+        kind, _, trait = (kind + "/" + name if kind else name).rpartition("/")
         found = content.trait(kind or "city", trait)
         if found is None or option not in ["*"] + [
                 o.id for o in found.options]:
@@ -106,9 +117,45 @@ def can_fail(content, row):
     return there
 
 
-def holds(cities, n, item):
+def _ids(reasons):
+    return {split_reason(reason)[0] for reason in reasons}
+
+
+def finds(cities, n):
+    """For each find of a city, what never.txt may ask of it as 'find:'."""
+    found = []
+    value = cities[n].value
+    for name in sorted(cities[n].found):
+        if not name.startswith(FIND + "/"):
+            continue
+        origin = value[name + "/origin"]
+        maker = int(origin.split("/")[1])
+        old = cities[n - 1].value if n > 1 else {}
+        last_use = [old[k[:-len("origin")] + "use"] for k, v in old.items()
+                    if k.startswith(FIND + "/") and k.endswith("/origin")
+                    and v == origin]
+        found.append({"use": value[name + "/use"],
+                      "ids": _ids(cities[n].why[name + "/use"]),
+                      "found": _ids(cities[n].found[name]),
+                      "kind": cities[maker].value["work/what"],
+                      "last": (last_use or [None])[0]})
+    return found
+
+
+def _holds_of_find(find, item):
+    name, equals, option = item.partition("=")
+    if name.startswith("found:"):
+        return name[len("found:"):] in find["found"]
+    if not equals:
+        return name in find["ids"]
+    return find.get(name) == option
+
+
+def holds(cities, n, item, find=None):
     if item.startswith("!"):
-        return not holds(cities, n, item[1:])
+        return not holds(cities, n, item[1:], find)
+    if item.startswith("find:"):
+        return find is not None and _holds_of_find(find, item[len("find:"):])
     if item.startswith("prev."):
         return n > 1 and holds(cities, n - 1, item[len("prev."):])
     if item.startswith("older."):
@@ -117,15 +164,24 @@ def holds(cities, n, item):
     name, equals, option = item.partition("=")
     if not equals:
         return name in cities[n].ids
+    if name == "made":
+        name = WORK + "/what"
     value = cities[n].value.get(name)
     return value is not None and option in ("*", value)
+
+
+def _row_holds(cities, n, row):
+    if not any(item.startswith("find:") for item in row):
+        return all(holds(cities, n, item) for item in row)
+    # Each 'find:' asks of the same find.
+    return any(all(holds(cities, n, item, find) for item in row)
+               for find in finds(cities, n))
 
 
 def denials(cities, rows):
     """The rows that hold in some city, each once."""
     return [row for row in rows if any(
-        all(holds(cities, n, item) for item in row)
-        for n in range(1, len(cities)))]
+        _row_holds(cities, n, row) for n in range(1, len(cities)))]
 
 
 # Counting

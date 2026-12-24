@@ -38,6 +38,7 @@ import binascii
 import os
 from dataclasses import dataclass, field
 
+from histgen import things
 from histgen.model import (MAX_REASON_KEYS, HIDDEN, has_control, is_count,
                            is_number, is_part, size)
 from histgen.rng import _fnv1a
@@ -59,6 +60,9 @@ WAYS = 3                # how many ways there must be to notice a main fact
 HEART = "heart"         # the trait of a city with 'ruin' and 'inside' lines
 LOUD = "loud"           # the trait of a city that names its loud roots
 QUIET = "none"          # its option that names no root
+# Lines that end in free text, which may hold a colon: 'text' first.
+TEXT_LINES = ("text", "seen", "ruin", "inside", "same", "lost", "called",
+              "of", "part")
 
 
 @dataclass
@@ -69,7 +73,7 @@ class Outside:
             the kind of thing each stands for
     listed  (kind, trait) pairs whose options are worked out by code
     """
-    names: dict = field(default_factory=dict)
+    names: dict = field(default_factory=lambda: dict(things.NAMES))
     listed: tuple = (("city", "name"), ("king", "name"), ("tongue", "law"),
                      ("tongue", "law2"))
 
@@ -91,6 +95,9 @@ class Option:
     ruin: str = ""          # what the next city has of it
     inside: str = ""        # where in it things are kept; opens a sentence
     same: str = ""          # what shows that the city before had it too
+    called: str = ""        # how it is spoken of; ends a sentence
+    of: dict = field(default_factory=dict)  # kind of thing -> its texts
+    part: str = ""          # what is left of it, or can be made out of it
     rank: int = None        # its place among options that can be lost
 
 
@@ -412,6 +419,8 @@ class _Loader:
             "seen": (self.line_seen, 2, 2), "ruin": (self.line_ruin, 1, 1),
             "inside": (self.line_inside, 1, 1),
             "same": (self.line_same, 2, 2),
+            "called": (self.line_called, 1, 1), "of": (self.line_of, 2, 2),
+            "part": (self.line_part, 1, 1),
             "lost": (self.line_lost, 2, 2), "rank": (self.line_rank, 1, 1),
             "when": (self.line_when, 2, 3),
             "option": (self.line_option, 2, 2),
@@ -422,7 +431,7 @@ class _Loader:
         if handler is None:
             self.fail("unknown line '%s'" % name)
         function, low, high = handler
-        if name in ("text", "seen", "ruin", "inside", "same", "lost"):
+        if name in TEXT_LINES:
             fields = rest.split(":", high - 1)
         else:
             fields = rest.split(":")
@@ -574,6 +583,30 @@ class _Loader:
         if self.last.rank is not None:
             self.fail("'rank' is given twice for '%s'" % self.last.id)
         self.last.rank = self.number(rank, 0)
+
+    def of_option(self, what):
+        """The option that a line of its own belongs under."""
+        self.need_trait()
+        if not isinstance(self.last, Option):
+            self.fail("'%s' belongs under an option" % what)
+        return self.last
+
+    def line_called(self, text):
+        option = self.of_option("called")
+        if option.called:
+            self.fail("'called' is given twice for '%s'" % option.id)
+        option.called = text
+
+    def line_of(self, kind, text):
+        option = self.of_option("of")
+        self.name(kind, MAX_ID)
+        option.of.setdefault(kind, []).append(text)
+
+    def line_part(self, text):
+        option = self.of_option("part")
+        if option.part:
+            self.fail("'part' is given twice for '%s'" % option.id)
+        option.part = text
 
     def line_ruin(self, text):
         self.of_heart("ruin", text)
@@ -1173,7 +1206,7 @@ def _split_lines(text):
         name, _, rest = line.partition(":")
         if name == "text":
             texts.append("%s:%s\n" % (last, line))
-        elif name in ("seen", "ruin", "inside", "same", "lost"):
+        elif name in TEXT_LINES[1:]:
             texts.append("%s%s:%s\n" % (trait, option, line))
         else:
             rules.append(line + "\n")

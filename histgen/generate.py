@@ -6,7 +6,7 @@ up in a file. Neither knows the order for itself.
 """
 from dataclasses import dataclass, field, replace
 
-from histgen import names, rulers, years
+from histgen import names, rulers, things, years
 from histgen.choose import (Asking, NothingLeft, State, Streams, anomaly_key,
                             choose, choose_oddity, chosen_record,
                             conditions_hold, existence, odd_record, weigh,
@@ -35,8 +35,10 @@ class Sources:
             in the band of an option that is
     tired   (kind, trait) -> f(state, asking): the ids of clauses that were
             told too lately to be in the draw
-    What 'ranges' or 'tired' keeps out is let in after all if there would be
-    nothing left.
+    apart   (kind, trait) pairs of which no two things of the kind in one
+            city get the same value
+    What 'ranges', 'tired' or 'apart' keeps out is let in after all if
+    there would be nothing left.
     """
     slots: dict = field(default_factory=dict)
     options: dict = field(default_factory=dict)
@@ -44,13 +46,15 @@ class Sources:
     fixed: dict = field(default_factory=dict)
     ranges: dict = field(default_factory=dict)
     tired: dict = field(default_factory=dict)
+    apart: tuple = ()
 
 
 SOURCES = Sources(
-    slots=dict(rulers.SLOTS), options={**names.OPTIONS, **rulers.OPTIONS},
+    slots={**rulers.SLOTS, **things.SLOTS},
+    options={**names.OPTIONS, **rulers.OPTIONS},
     others={**names.OTHERS, **rulers.OTHERS},
-    fixed={**years.FIXED, **names.FIXED}, ranges=dict(years.RANGES),
-    tired=dict(rulers.TIRED))
+    fixed={**years.FIXED, **names.FIXED, **things.FIXED},
+    ranges=dict(years.RANGES), tired=dict(rulers.TIRED), apart=things.APART)
 
 
 class Walk:
@@ -221,10 +225,13 @@ class Walk:
             self.ask(one, trait, draw, None)
 
     def weighed(self, trait, asking):
-        """The Draw for a fact, within the limits of 'ranges' and 'tired'
-        unless they leave nothing."""
+        """The Draw for a fact, within the limits of 'ranges', 'tired' and
+        'apart' unless they leave nothing."""
         of, options = (trait.kind, trait.name), self.options(trait, asking)
         limited, open_ = trait, options
+        if of in self.sources.apart:
+            taken = self.taken_apart(trait, asking)
+            open_ = [o for o in options if o.id not in taken]
         if of in self.sources.tired:
             told = self.sources.tired[of](self.state, asking)
             limited = replace(trait, clauses=[c for c in trait.clauses
@@ -235,13 +242,22 @@ class Walk:
             options = [replace(o, low=low, high=high)
                        for o, (low, high, _) in found]
             open_ = [o for o, (_, (_, _, there)) in zip(options, found)
-                     if there]
+                     if there and any(o.id == p.id for p in open_)]
         try:
             return weigh(self.state, asking, limited, open_)
         except NothingLeft:
             if limited is trait and len(open_) == len(options):
                 raise
             return weigh(self.state, asking, trait, options)
+
+    def taken_apart(self, trait, asking):
+        """The values that other things of the kind in this city have."""
+        found = []
+        for key in self.state.things(asking.parent, trait.kind):
+            record = self.state.by_key.get(key + "/" + trait.name)
+            if record is not None and key != asking.own:
+                found.append(record.value)
+        return found
 
     def others(self, trait, asking):
         """What tells whether another value may be set by hand, or None."""

@@ -177,12 +177,13 @@ class Sealed(unittest.TestCase):
 
     def test_open_records_come_first(self):
         history = generate(6, self.content, 3)
+        last = history.records[-1].key     # the record after the sealed one
         history.records.insert(-1, self.dummy())
         path = self.folder.file("bad.json")
         with open(path, "wb") as f:
             f.write(rawfile.write(history))
         code, out, _ = self.run_main("check", path)
-        self.assertEqual((code, out), (1, "city/3/fell: it is out of order\n"))
+        self.assertEqual((code, out), (1, "%s: it is out of order\n" % last))
 
     def test_gen_prints_only_the_path(self):
         out = self.folder.file("new.json")

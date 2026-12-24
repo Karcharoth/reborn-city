@@ -8,6 +8,10 @@ Values that nothing here tells apart are tried once: if a trait's clauses ask
 of the ruler only whether it is the temple, then the king, the elders and the
 merchants all give the same odds, and one of them stands for the three.
 
+A thing whose clauses start from a bound name, such as a find's 'old', is
+walked in city 2, with each name bound to a thing of city 1. A name that a
+clause asks about bare ('last:absent') is tried unbound too.
+
 The fall reads so many facts that even so there are millions of combinations.
 tally() counts them without listing them: reasons that share no fact cannot
 affect each other, so each such part is walked alone and the results are added.
@@ -28,6 +32,11 @@ def paths_of(conditions):
             yield condition.other
 
 
+def _far(past, path):
+    """Whether a path read with past reads a fact of the city before."""
+    return past or path.start not in ("own", "city")
+
+
 def facts_read(content, trait):
     """(is it of the city before, kind, Trait) for each fact read.
 
@@ -39,10 +48,12 @@ def facts_read(content, trait):
         todo += list(paths_of(clause.conditions))
         if clause.path:
             todo.append(clause.path)
-    todo = [(path.start == "prev", path) for path in todo]
+    bound = content.outside.names.get(trait.kind, {})
+    todo = [(_far(False, path), path) for path in todo]
     while todo:
         before, path = todo.pop(0)
-        if path.start not in ("own", "city", "prev") or path.group >= 0:
+        if (path.start not in ("own", "city", "prev")
+                and path.start not in bound) or path.group >= 0:
             raise ValueError("this walk cannot follow %s" % path.text)
         if any(step.move == "fact" for step in path.steps[:-1]):
             raise ValueError("this walk cannot follow %s" % path.text)
@@ -54,7 +65,7 @@ def facts_read(content, trait):
         if any(item[:2] == f[:2] and item[2] is f[2] for f in found):
             continue
         found.append(item)
-        todo += [(before or p.start == "prev", p)
+        todo += [(_far(before, p), p)
                  for p in paths_of(path.trait.when)]
     return found
 
@@ -97,10 +108,20 @@ def _state(content, cities):
     return state
 
 
-def _asking(content, city, trait):
+def _asking(content, city, trait, names=None):
     own = _key(content, city, trait.kind)
     return Asking(own + "/" + trait.name, own, "", trait.kind, trait.name,
-                  city)
+                  city, names=names or {})
+
+
+def _bindings(content, trait):
+    """Each way the names bound for the trait's kind may stand."""
+    bound = content.outside.names.get(trait.kind, {})
+    bare = {c.path.start for _, c, _ in _conditions(trait, [])
+            if not c.path.steps and c.path.start in bound}
+    ways = [[(name, _key(content, 1, kind))] + [(name, "")] * (name in bare)
+            for name, kind in bound.items()]
+    return [dict(way) for way in itertools.product(*ways)]
 
 
 def _record(content, fact, value, city):
@@ -135,11 +156,12 @@ def _conditions(trait, facts):
 def groups(content, trait, facts):
     """For each fact read, lists of values that nothing here tells apart."""
     asked = list(_conditions(trait, facts))
+    names = _bindings(content, trait)[0]
     result = []
     for fact in facts:
         def about(past, path):
             return path is not None and path.trait is fact[2] and (
-                past or path.start == "prev") == fact[0]
+                _far(past, path)) == fact[0]
 
         # A value that is compared with another fact, or taken over as it is,
         # is only like itself.
@@ -154,7 +176,8 @@ def groups(content, trait, facts):
                 state.add(_record(content, fact, value, 2))
                 mark = tuple(
                     conditions_hold(state, _asking(
-                        content, 1 if past else 2, whose), [c]) is not None
+                        content, 1 if past else 2, whose,
+                        names if whose is trait else None), [c]) is not None
                     for past, c, whose in asked if about(past, c.path))
             alike.setdefault(mark, []).append(value)
         result.append(list(alike.values()))
@@ -222,16 +245,21 @@ def _with(empty, records, values):
 
 
 def _cases(content, trait):
-    """(facts read, number of the city): a first city, and a later one.
+    """(facts read, number of the city, bound names): a first city, and a
+    later one.
 
     A later city is another case even if only 'prev:absent' asks about it.
     """
     facts = facts_read(content, trait)
-    yield [f for f in facts if not f[0]], 1
+    if content.outside.names.get(trait.kind):
+        for names in _bindings(content, trait):
+            yield facts, 2, names
+        return
+    yield [f for f in facts if not f[0]], 1, {}
     if any(path.start == "prev" for _, condition, _ in _conditions(
             trait, facts) for path in paths_of([condition])) or any(
                 c.path and c.path.start == "prev" for c in trait.clauses):
-        yield facts, 2
+        yield facts, 2, {}
 
 
 def _whens(content, facts, city):
@@ -244,7 +272,7 @@ def _whens(content, facts, city):
 def _reads(facts, past, paths):
     """The places in facts of what these paths read."""
     return {at for at, fact in enumerate(facts) for p in paths
-            if p.trait is fact[2] and (past or p.start == "prev") == fact[0]}
+            if p.trait is fact[2] and _far(past, p) == fact[0]}
 
 
 def _states(content, facts, tried, empty, whens):
@@ -282,14 +310,14 @@ def draws(content, trait, whole=False):
     asked_of_itself = [[condition] for clause in trait.clauses
                        for condition in clause.conditions if any(
                            p.trait is trait for p in paths_of([condition]))]
-    for chosen, city in _cases(content, trait):
+    for chosen, city, names in _cases(content, trait):
         if whole:
             tried = [_values(f[2]) for f in chosen]
         else:
             tried = [[alike[0] for alike in group]
                      for group in groups(content, trait, chosen)]
         empty = _state(content, range(1, city + 1))
-        asking = _asking(content, city, trait)
+        asking = _asking(content, city, trait, names)
         for values, state in _states(content, chosen, tried, empty,
                                      _whens(content, chosen, city)):
             if conditions_hold(state, asking, trait.when) is None:
@@ -336,11 +364,11 @@ def _parts(facts, trait):
     return [(sorted(some), clauses, when) for some, clauses, when in parts]
 
 
-def _situations(content, city, trait):
+def _situations(content, city, trait, names):
     """[(options taken, Asking, record of what was taken)]: how a draw may
     stand. A fact that comes once has one; of two numbers, the second comes
     after any option."""
-    asking = _asking(content, city, trait)
+    asking = _asking(content, city, trait, names)
     if not trait.repeats:
         return [((), asking, None)]
     both = [copy.copy(asking), copy.copy(asking)]
@@ -359,13 +387,21 @@ def _live(options, mark, taken):
             and (reason or option.free)]
 
 
+def _named(fact):
+    """How 'cannot' names a fact: by its trait, or, for one of an older
+    thing, as kind>trait."""
+    past, kind, trait = fact
+    return "%s>%s" % (kind, trait.name) if past else trait.name
+
+
 def tally(content, trait, cannot=()):
     """Count what draws() would give, for a trait that has no clause that is
     'sure' and comes at most twice.
 
-    cannot lists facts of a city that never meet, as dicts. They are left out
-    where one clause or 'when' ties them together; elsewhere they are counted,
-    since there it makes no difference that they can't meet.
+    cannot lists facts of a city that never meet, as dicts; a fact of an
+    older thing that a bound name stands for is called kind>trait. They are
+    left out where one clause or 'when' ties them together; elsewhere they
+    are counted, since there it makes no difference that they can't meet.
     """
     if trait.high > 2 or any(c.sure for c in trait.clauses):
         raise ValueError("%s has to be walked with draws()" % trait.name)
@@ -374,10 +410,10 @@ def tally(content, trait, cannot=()):
     options = [copy.copy(o) for o in trait.options]
     for option in options:
         option.weight, option.free = 1 << 20, True
-    for facts, city in _cases(content, trait):
+    for facts, city, names in _cases(content, trait):
         groups_ = groups(content, trait, facts)
         empty = _state(content, range(1, city + 1))
-        stands = _situations(content, city, trait)
+        stands = _situations(content, city, trait, names)
         # For each situation (weight, whether anything speaks for it) of each
         # option -> how many combinations come to that, and one of them.
         sums = {(((0, False),) * len(options),) * len(stands): (1, ())}
@@ -391,8 +427,9 @@ def tally(content, trait, cannot=()):
             for values, state in _states(content, chosen, [
                     [alike[0] for alike in groups_[at]] for at in places],
                                          empty, whens):
-                here = {fact[2].name: value for fact, value
-                        in zip(chosen, values) if not fact[0]}
+                here = {_named(fact): value for fact, value
+                        in zip(chosen, values)
+                        if not fact[0] or fact[1] != "city"}
                 if any(facts_.items() <= here.items() for facts_ in cannot):
                     continue
                 if when and conditions_hold(state, stands[0][1],

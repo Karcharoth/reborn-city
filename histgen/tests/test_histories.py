@@ -9,17 +9,19 @@ run by hand
 
 which take some minutes each.
 """
+import re
 import unittest
 from collections import Counter
 
 from histgen.check import check
-from histgen.chronicle import chronicle, seen
+from histgen.chronicle import chronicle, is_told, seen
 from histgen.generate import generate
+from histgen.model import split_reason
 from histgen.names import RULER, goes_untold, is_about_names, state_of
-from histgen.tests import helpers, time_marks
+from histgen.tests import helpers, thing_marks, time_marks
 from histgen.tests.survey import (
     CHAIN, Survey, by_city, descent_counts, facts_of, line_up, one_heart,
-    side_by_side, told)
+    side_by_side, thing_counts, told)
 from histgen.tests.test_data import NAMING, PRIVATE, ROOTS
 
 SEEDS = 200
@@ -66,6 +68,7 @@ MEMORIES = [
 # The sentences of data/never.txt that are gone or have other words now. One
 # more here is a row that can no longer fail: see the head of that file.
 GONE = {
+    "shamed-the-losers", "handy-size", "took-it-for-a-trough",
     "already-eating-less", "ash-cooled", "ate-from-the-ditches",
     "bandits-only", "boys-on-the-wall", "buying-for-years",
     "came-for-dried-fish", "camped-in-a-ring", "careful-tolls",
@@ -167,6 +170,11 @@ class Histories(unittest.TestCase):
                     low, high = 5, 30
                     if option.id == "coin":     # Time counts it in its age
                         low = 1
+                if (trait.name, option.id) == ("learned", "from-abroad"):
+                    # Wherever the city below had no signs, or other ones,
+                    # they came from abroad: 60% of 1,000 seeds. Its own mark
+                    # is how many cities with signs have a parent, below.
+                    high = 65
                 if trait.root:
                     low = 3
                 elif trait.name == "kind":
@@ -203,10 +211,79 @@ class Histories(unittest.TestCase):
         """The survey counts those that the chronicle tells."""
         for history, text in zip(self.histories[:20], self.chronicles):
             count = Counter(told(history.records, state_of(
-                history, self.content)))
+                history, self.content), self.content))
             for id_ in list(self.content.clauses) + list(
                     self.content.oddities):
                 self.assertEqual(text.count(self.text(id_)), count[id_], id_)
+
+    def test_things_come_from_older_cities(self):
+        """Every find's origin lies in an older city, and the city before had
+        it or made it, whole. A slab has writing on it."""
+        for history in self.histories:
+            facts = {r.key: r.value for r in history.records
+                     if r.what == "fact"}
+            for key, origin in facts.items():
+                if key.endswith("/what") and origin == "slab":
+                    writing = facts[key.replace("work/what", "writing")]
+                    self.assertNotIn(writing, ("none", "counters"), key)
+                if not key.endswith("/origin"):
+                    continue
+                city = int(key.split("/")[1])
+                maker = int(origin.split("/")[1])
+                self.assertLess(maker, city, key)
+                before = [k for k, v in facts.items() if v == origin
+                          and k.startswith("city/%d/find/" % (city - 1))]
+                self.assertTrue(origin == "city/%d/work" % (city - 1)
+                                or before, key)
+                for other in before:
+                    self.assertNotEqual(facts[other[:-len("origin")] + "use"],
+                                        "broken", key)
+
+    def test_a_slab_shows_the_same_words_wherever_it_can_be_read(self):
+        """Whole in the city that made it and wherever it is set up or put to
+        work; a part where it is walled in, hacked or broken; nothing where it
+        is hidden."""
+        deeds, shown = self.content.trait("king", "deed"), Counter()
+        for history, text in zip(self.histories, self.seen):
+            cities = dict(re.findall(r"City (\d+) (.*?)(?= City \d+ |$)",
+                                     text))
+            facts = {r.key: r.value for r in history.records
+                     if r.what == "fact"}
+            met = [(k.split("/")[1], k[:-len("/what")], "made")
+                   for k in facts if k.endswith("work/what")]
+            met += [(k.split("/")[1], facts[k[:-len("use")] + "origin"], v)
+                    for k, v in facts.items() if k.endswith("/use")]
+            for city, work, use in met:
+                king = "city/%s/king/" % work.split("/")[1]
+                if (facts[work + "/what"] != "slab"
+                        or king + "name" not in facts):
+                    continue
+                name, deed = facts[king + "name"], deeds.option_for(
+                    facts[king + "deed"])
+                whole = '"%s", and under that, "%s"' % (name, deed.text)
+                part = '"%s ... %s"' % (name, deed.part)
+                here = cities[city]
+                shown[use] += 1
+                if use in ("made", "set-up", "put-to-work"):
+                    self.assertIn(whole, here, (city, work))
+                elif use == "hidden":
+                    self.assertNotIn('"%s' % name, here, (city, work))
+                else:
+                    self.assertIn(part, here, (city, work))
+                    self.assertNotIn(whole, here, (city, work))
+        self.assertGreater(min(shown.values()), 5, shown)
+
+    def test_the_custom_leads_down_to_the_first_city(self):
+        """The first reason of each city's custom names the city before, and
+        in the first city its dead."""
+        for history in self.histories:
+            why = {r.key: r.why[0] for r in history.records
+                   if r.trait == "custom"}
+            for city in range(2, history.cities + 1):
+                self.assertIn("city/%d/custom" % (city - 1), split_reason(
+                    why["city/%d/custom" % city])[1])
+            self.assertIn("city/1/death",
+                          split_reason(why["city/1/custom"])[1])
 
     def test_one_heart(self):
         cities = [[{"heart": h} for h in hearts] for hearts in (
@@ -467,7 +544,8 @@ class Histories(unittest.TestCase):
                     self.assertEqual(record.how, "derived", record.key)
                     if (record.trait != "loud" or record.value != "none") and (
                             not is_about_names(record)
-                            or not goes_untold(state, record)):
+                            or not goes_untold(state, record)) and (
+                                is_told(record)):
                         self.assertIn(self.text(record.why[0]), told)
             self.assertEqual(stood, 15)
 
@@ -701,6 +779,54 @@ class Shares(unittest.TestCase):
         self.assertLessEqual(self.count["repeats"], MANY)
 
 
+class Things(unittest.TestCase):
+    """What cities left and found, and the custom, over 1,000 histories."""
+
+    @classmethod
+    def setUpClass(cls):
+        count = Counter()
+        for _, _, counts, _ in FOUND:
+            count.update(counts)
+        cls.count = thing_counts(count)
+        cls.marks = thing_marks.figures(cls.count)[1]
+
+    def share(self, some, of):
+        self.assertGreater(self.count[of], MANY)
+        return 100 * self.count[some] / self.count[of]
+
+    def test_the_marks(self):
+        marks = self.marks
+        self.assertGreaterEqual(marks["following"], 80)
+        self.assertGreaterEqual(marks["use"], 70)
+        self.assertGreaterEqual(marks["the city's share"], 10)
+        self.assertGreaterEqual(marks["last use"], 50)
+        self.assertGreaterEqual(marks["below"], 80)
+        self.assertLessEqual(marks["no reason"], 5)
+
+    def test_shares(self):
+        for kind in thing_marks.KINDS:
+            self.assertTrue(7 <= self.share("made " + kind, "made") <= 25,
+                            kind)
+        self.assertEqual(self.count["slab without writing"], 0)
+        for use in thing_marks.USES:
+            self.assertTrue(2 <= self.share("use " + use, "finds") <= 32, use)
+        self.assertTrue(10 * MANY <= self.count["with a find"] <= 12 * MANY)
+        self.assertTrue(100 <= self.share("finds", "later cities") <= 140)
+
+    def test_the_custom(self):
+        self.assertEqual(self.count["histories"], MANY)
+        self.assertGreaterEqual(100 * self.count[
+            "custom kept in enough cities"], 99 * MANY)
+        for option in ("for-the-dead", "for-luck", "for-use", "manners",
+                       "gone"):
+            self.assertTrue(6 <= self.share(
+                "meaning " + option, "later cities") <= 45, option)
+
+    def test_signs_and_their_parents(self):
+        self.assertTrue(60 <= self.share("signs with a parent", "signs") <= 80)
+        self.assertEqual(self.count["parent with later signs"], 0)
+
+
 class Time(unittest.TestCase):
     """The years of 1,000 histories, and what goes with them."""
 
@@ -717,12 +843,15 @@ class Time(unittest.TestCase):
 
     def test_no_pair_that_denies_itself(self):
         rows, content = time_marks.never(), self.content
-        ids = {item for row in rows for item in row if "=" not in item}
-        self.assertEqual({id_ for id_ in ids if id_ not in content.clauses
+        # The ids alone, without what says that they are of a find.
+        ids = [{item.split(":")[-1].lstrip("!") for item in row
+                if "=" not in item} for row in rows]
+        self.assertEqual({id_ for some in ids for id_ in some
+                          if id_ not in content.clauses
                           and id_ not in content.oddities}, GONE)
         self.assertEqual(sum(time_marks.can_fail(content, row)
                              for row in rows),
-                         sum(not GONE & set(row) for row in rows))
+                         sum(not GONE & some for some in ids))
         self.assertEqual([name for name in self.count
                           if name.startswith("never ")], [])
 

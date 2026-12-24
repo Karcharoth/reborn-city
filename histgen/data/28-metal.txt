@@ -187,6 +187,72 @@ if:writing:=:clay
 text:The oldest records were in strokes, and somebody was still paid to go on as if nothing had happened.
 lost:look:Two dozen plain signs are scratched all over an old pot, and in one room an old man is paid to write as his teacher's teacher did.
 
+# How it came by them. 'signs-from' is the city it had them from, if any.
+trait:learned:city:sym
+minor:yes
+when:prev:present
+when:signs:present
+seen:look:Which signs stand on both sides of a floor, and which only look alike.
+seen:play:Whether signs learned here can be read in the layer below, and how many of them.
+option:handed-down:0
+seen:look:The signs are those of the old city's walls, one for one, and boys copy them from an old list.
+text:They had their signs from the old city.
+option:dug-up:0
+seen:look:The signs are those of the old city's walls, one for one, down to a crack that somebody took for a stroke.
+text:They had their signs from what they dug up.
+option:worn-down:0
+seen:look:The signs are those of the old city's walls, but the heads have lost their ears and the oxen their legs.
+text:Their signs were the old city's, written faster.
+option:from-abroad:0
+seen:look:None of the signs here is on any of the old city's stones.
+text:They had their signs from another country.
+clause:uncles-at-school:handed-down:9
+if:signs:=:@prev>signs
+if:settlers:=:returned
+text:The clerks had gone on teaching their nephews in every village where they were let sleep.
+clause:one-clerk-for-hire:handed-down:7
+if:signs:=:@prev>signs
+if:settlers:=:neighbours
+text:One of the old city's clerks was working in the villages for his keep, and was asked to take ten boys.
+clause:spared-the-clerks:handed-down:7
+if:signs:=:@prev>signs
+if:settlers:=:conquerors
+text:The clerks were spared, since nobody else could say what was in the jars.
+clause:copied-for-fun:dug-up:8
+if:signs:=:@prev>signs
+if:settlers:=:newcomers
+text:Their boys copied signs for fun off whatever the spade turned up, until the clerks of the next valley were shown some and laughed.
+clause:in-a-hurry:worn-down:12
+if:signs:=:strokes
+if:prev>signs:=:pictures
+if:settlers:!=:newcomers
+text:Somebody always wanted the list by noon, and the ox lost its legs, then its ears, and then its head.
+clause:nobody-left-a-word:from-abroad:6
+if:prev>signs:absent
+if:settlers:=:newcomers
+text:They had a few signs before they came, picked up at other people's gates, and made do with those.
+clause:sent-a-boy-away:from-abroad:6
+if:prev>signs:absent
+if:settlers:=:returned
+text:They sent a boy to a city that had clerks, and he came back in six years and corrected everybody.
+clause:sent-ten-boys:from-abroad:6
+if:prev>signs:absent
+if:settlers:!=:newcomers
+if:settlers:!=:returned
+if:openness:=:closed
+text:They would let nobody in to teach it, so they sent ten boys over the hill, and searched them when they came home.
+clause:nothing-to-go-by:from-abroad:6
+if:prev>signs:absent
+if:settlers:!=:newcomers
+if:settlers:!=:returned
+if:openness:!=:closed
+text:The old city had left nothing that could be read, so they learned from people who were passing through.
+clause:better-than-the-old:from-abroad:5
+if:signs:!=:@prev>signs
+text:They had seen how others did it, and thought no more of what had been good enough for the old city.
+trait:signs-from:city:ref:city
+fixed:yes
+
 # How its men go after somebody who runs. There is no driving in a marsh.
 trait:chase:city:sym
 when:size:!=:village

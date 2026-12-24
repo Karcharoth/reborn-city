@@ -1,0 +1,521 @@
+# What each city left that would last, and what became of it in the cities
+# above. Whoever digs meets it first in its last use, and later where it stood
+# when it was new.
+#
+# 'called' is how it is spoken of in a later city; it ends a sentence.
+
+thing:work:city
+fixed:yes
+single:yes
+
+trait:what:work:sym
+chance:yes
+seen:look:What stands in the city that is too heavy, too holy or too well hidden to be carried off.
+seen:look:What the people of a later city found, before they had done anything to it.
+seen:play:Where something lies now that was met in a layer above, and what it was for.
+option:slab:1
+seen:look:A slab of dark stone stands by the road, higher than a man, with writing down one side.
+part:one dark stone, with writing on some of them
+called:a slab of dark stone with writing on one side
+text:It left a slab of dark stone with writing on one side.
+option:idol:2
+seen:look:A god of black stone, as high as a child, is washed, dressed and spoken to.
+part:one black stone god
+called:a god of black stone, as high as a child
+text:It left a god of black stone, as high as a child.
+option:basin:2
+seen:look:A stone basin that four men can lift stands full, and people wet two fingers as they pass.
+part:one great stone basin
+called:a stone basin that four men can lift
+text:It left a stone basin that four men can lift.
+option:duck:2
+seen:look:A stone duck, asleep, as long as a man's arm, sits by the great scales.
+part:one stone duck
+called:a great weight in the shape of a sleeping duck
+text:It left a great weight in the shape of a sleeping duck.
+option:coffin:2
+seen:look:A stone coffin with a row of bulls along the side stands on two blocks, and people walk round it to look.
+part:one stone coffin, with bulls on some of them
+called:a stone coffin with a row of bulls along the side
+text:It left a stone coffin with a row of bulls along the side.
+option:jar:2
+seen:look:In one house there is a patch of floor that is always covered with a mat.
+part:one great jar
+called:a sealed jar, much too heavy for its size
+text:It left a sealed jar, much too heavy for its size.
+clause:where-carts-had-to-stop:slab:14
+if:writing:=:stone
+if:size:!=:village
+text:What had been decided was cut on it, and it stood where every cart had to stop.
+clause:one-the-priests-washed:idol:8
+if:ruler:=:temple
+text:The priests washed it every morning, and dressed it better than themselves.
+clause:to-swear-by:idol:4
+if:ruler:=:elders
+text:The old men made people lay a hand on it before they spoke, and it was dark where the hands had been.
+clause:hauled-up-by-hand:basin:7
+if:water:=:wells
+text:Water that has been hauled up by hand should not be let run away, so they had it cut from one block.
+clause:washed-in-it:basin:9
+if:lesson:=:washing-gate
+text:It stood in the gate, and everyone who came in had to put his hands in it.
+clause:first-of-the-catch:basin:5
+if:livelihood:=:fishing
+text:The first fish of every catch was put in it alive, and belonged to the god or to the cat.
+clause:thirty-to-the-duck:duck:9
+if:livelihood:=:trade
+text:Every other weight in the city was tried against it once a year, and some were taken away afterwards.
+clause:cheated-once:duck:6
+if:heart:=:market
+text:Somebody had been cheated there once, and it was made so heavy that nobody could change it for another.
+clause:weighed-his-wool:duck:4
+if:livelihood:=:herds
+text:Wool was weighed against it at shearing, and children were set on the other pan for a joke.
+clause:who-may-draw-first:basin:5
+if:water:!=:wells
+if:livelihood:!=:fishing
+text:People quarrelled over who might fill a jar first, and it was wide enough for six to be first.
+clause:wants-watching:idol:5
+if:death:=:feared
+text:Somebody ought to look back at whatever looks in at night, they said, and it never slept.
+clause:somebody-to-thank:idol:4
+if:wealth:=:rich
+text:They had done well for three years running, and thought that they had better thank somebody.
+clause:counted-against-it:duck:5
+if:livelihood:=:barley
+text:Seed was lent out by weight in autumn, and weighed against the same duck when it came back.
+clause:one-fish-too-few:duck:4
+if:livelihood:=:fishing
+text:No two boats could ever agree on how much a basket held, and nobody argues with a duck.
+clause:largest-of-its-kind:coffin:5
+if:death:=:honoured
+if:wealth:!=:poor
+text:It was made for a man who had outlived all his sons, and his daughters paid for it.
+clause:for-the-hungry-year:jar:5
+if:settlers:!=:newcomers
+if:prev>fall/kind:=:famine
+text:They had heard how the old city ended, and somebody put by a jar and told nobody but his wife.
+clause:cut-for-everyone:slab:9
+if:writing:!=:none
+if:writing:!=:counters
+if:size:!=:village
+text:So many people had asked what the law was that it was cheaper to cut it once than to go on answering.
+clause:let-them-think-so:jar:4
+if:wealth:=:poor
+text:Whoever owned it was thought to have nothing, and let people go on thinking so.
+clause:nothing-to-write-on-it:slab:-60
+if:writing:=:none
+text:Nobody there could have written on it, or read it afterwards.
+clause:shapes-will-not-stick:slab:-60
+if:writing:=:counters
+text:Little clay sheep can't be cut into a stone in any order that means something.
+clause:gone-downstream:coffin:-60
+if:burial:=:water
+if:prev:present
+text:What was let go on the water had no use for a stone lid.
+clause:three-days-to-carry:coffin:9
+if:heart:=:tombs
+text:It was cut for somebody's father, and took three days to get through the streets.
+clause:lid-like-a-hill:coffin:9
+if:burial:=:coffin
+if:death:=:feared
+text:Clay had cracked once, so they wanted one of stone, with a lid that took nine men.
+clause:better-than-clay:coffin:9
+if:burial:=:coffin
+if:death:!=:feared
+text:Every family had a clay one, and one family wanted it known that theirs was not.
+clause:meant-to-come-back:jar:10
+if:fall/kind:=:invasion
+if:wealth:!=:poor
+text:Somebody buried it under a floor on the last night, and meant to come back.
+clause:saved-for-a-daughter:jar:5
+if:wealth:=:rich
+text:It was put under the floor for a daughter's wedding, and then the floor was mended.
+
+# What is cut into it: a sign of the place that made it. It tells two things of
+# a kind apart, and says something of the city below to whoever looks. Code
+# takes the maker's god, heart or livelihood, whichever no older thing of the
+# kind has.
+trait:mark:work:sym
+fixed:yes
+option:tower:0
+called:marked with a stepped tower
+option:palace:0
+called:marked with a lion at a gate
+option:market:0
+called:marked with a pair of scales
+option:landing:0
+called:marked with a boat's prow
+option:granary:0
+called:marked with a round store
+option:fold:0
+called:marked with a sheep in a ring
+option:well:0
+called:marked with a jar on a rope
+option:tombs:0
+called:marked with a row of cups
+option:barley:0
+called:marked with a sickle
+option:herds:0
+called:marked with a crook
+option:trade:0
+called:marked with a loaded donkey
+option:fishing:0
+called:marked with a net
+option:ditches:0
+called:marked with a line that forks
+option:grain:0
+called:marked with an ear of barley
+option:the-dead:0
+called:marked with a lamp
+option:wind:0
+called:marked with a bird on the wind
+option:boundaries:0
+called:marked with a knotted rope
+option:roads:0
+called:marked with a wheel
+option:deep-water:0
+called:marked with an eel
+
+# One for each of the last city's things: what it left itself, and what it had
+# from those before. 'old' is the thing, and 'last' what the city before did.
+thing:find:city
+no:10
+clause:still-standing-there:yes:20
+if:last:absent
+if:settlers:=:conquerors
+if:old>what:!=:jar
+text:It was still there when the smoke had cleared, and nobody had thought to take it with him.
+clause:never-found:yes:-60
+if:old>what:=:jar
+if:wealth:=:poor
+text:Nobody there ever found what the last people had hidden, though everyone had a cousin who nearly had.
+clause:hit-it-with-a-spade:yes:16
+if:last:absent
+if:settlers:!=:newcomers
+if:settlers:!=:conquerors
+if:old>what:!=:jar
+text:People knew roughly where it had stood, and the first man to dig there broke his spade on it.
+clause:floor-sank:yes:16
+if:last:absent
+if:old>what:=:jar
+text:A new floor sank in one place, and they dug to see what was under it.
+clause:dogs-found-it:yes:10
+if:last:absent
+if:settlers:=:newcomers
+if:old>what:!=:jar
+text:A corner of it stuck up through the grass, and a dog lay on it because it was warm.
+clause:out-with-the-blocks:yes:10
+if:last:absent
+if:old-heart:=:quarried
+text:It came up with the building stone, and the ox stopped, so they looked.
+clause:patch-gave-way:yes:26
+if:last>use:=:hidden
+if:settlers:=:newcomers
+text:A floor gave way under a loaded donkey, and it was lying there underneath the donkey.
+clause:told-only-one:yes:26
+if:last>use:=:hidden
+if:settlers:=:returned
+if:old>what:=:jar
+text:Whoever had hidden it had told one person, and by the time they came back everybody had been told by somebody.
+clause:somebody-had-told:yes:26
+if:last>use:=:hidden
+if:settlers:=:returned
+if:old>what:!=:jar
+text:They had all been told to forget where it was, and every one of them could have walked there in the dark.
+clause:lifted-that-floor-first:yes:26
+if:last>use:=:hidden
+if:settlers:!=:newcomers
+if:settlers:!=:returned
+text:One floor had a newer patch in it than the rest, and it was the first one that anybody lifted.
+clause:nobody-could-shift-it:yes:22
+if:last:present
+if:last>use:!=:hidden
+if:settlers:!=:newcomers
+text:It had been too heavy for the last people to take with them, and it was too heavy still.
+clause:still-lying-there:yes:16
+if:last:present
+if:last>use:!=:hidden
+if:settlers:=:newcomers
+text:Whatever else had gone from the mound, that had not, and it was no use asking whose it had been.
+
+trait:origin:find:ref:work
+fixed:yes
+
+trait:use:find:sym
+seen:look:What is done with it, sat on it or poured over it, and which way up it lies.
+seen:play:Whether it can be got at, read or carried off, and who would mind.
+option:set-up:0
+seen:look:It stands where everyone goes by, and somebody has swept round it.
+text:They set it up where everyone went by.
+of:idol:They set it up where everyone went by, and put bread in front of it.
+of:coffin:They set it up on two blocks, lid and all, where everyone went by.
+option:put-to-work:0
+seen:look:It is in use, for something that it was plainly not made for, and is wet, greasy or warm from it.
+text:They put it to work, as whatever was wanted.
+of:slab:They laid it flat, and gutted fish and cut bread on it.
+of:idol:They laid it on its side, and beat their washing on it.
+of:basin:They fed the pigs out of it.
+of:basin:They washed their wool in it, and on feast days their children.
+of:duck:They put it by a door, and old men sat on it.
+of:coffin:They took off the lid, and watered their donkeys from it.
+option:walled-in:0
+seen:look:It is built into the foot of a wall, with its good side turned inwards.
+text:They built it into the foot of a wall.
+option:hacked:0
+seen:look:It lies on its side with fresh chisel marks all over it, and people spit as they go by.
+text:They took hammers to it, and left it lying where people could see it.
+option:hidden:0
+seen:look:There is a new patch in one floor, as long as a child, and nobody will stand on it.
+text:They put it away under a floor, and told each other to forget where.
+of:jar:They put it back under a floor, and said nothing.
+option:broken:0
+seen:look:Pieces of it turn up in three houses, and no two of them fit.
+text:They broke it up and shared out the pieces.
+clause:whose-it-had-been:set-up:9
+if:settlers:=:returned
+if:last:absent
+if:old>what:!=:jar
+text:Their own people had made it, and a few of the oldest could say who had stood next to it as a child.
+clause:washed-it-again:set-up:20
+if:settlers:=:returned
+if:last>use:=:set-up
+text:It had been brought through one city already, and it would have been a poor thing to lose it in the second.
+clause:neither-let-the-other:set-up:20
+if:settlers:=:neighbours
+if:last>use:=:set-up
+text:Two villages had each offered to look after it, and neither would let the other, so it stayed in the open.
+clause:face-first-out-of-it:set-up:18
+if:last>use:=:walled-in
+if:death:!=:ignored
+text:It came out of an old wall good side first, and the men would not go on until it had been put somewhere better.
+clause:sorry-for-it:set-up:18
+if:last>use:=:hacked
+if:settlers:!=:conquerors
+text:The chisel marks were still on it, and people who had seen them were sorry, and went out of their way to be civil to it.
+clause:must-be-worth-it:set-up:15
+if:last>use:=:hidden
+if:death:!=:feared
+text:Nobody takes such trouble to hide a thing that is worth nothing, and they wanted it where they could all watch it.
+clause:shame-to-sit-on-it:set-up:17
+if:last>use:=:put-to-work
+if:settlers:=:returned
+text:They had been away long enough to see that it was a shame to treat it so, and made up for it.
+clause:something-to-show:set-up:5
+if:settlers:=:conquerors
+text:They wanted everyone to see what they had taken, and it was too heavy for anybody to say that they had bought it.
+clause:always-been-there:set-up:20
+if:last>use:=:set-up
+if:settlers:=:newcomers
+text:It had been standing in the open when they came, and no one likes to be the person who moves such a thing.
+clause:handy-height:put-to-work:9
+if:settlers:=:newcomers
+if:old>what:!=:jar
+if:last:absent
+text:Nobody could tell them what it had been, and it was a handy height.
+clause:not-with-that-inside:hidden:9
+if:old>what:=:jar
+text:Whoever found it told nobody but his wife, and it took the two of them half the night.
+clause:borrowed-before:put-to-work:20
+if:settlers:=:neighbours
+if:last>use:=:put-to-work
+text:The old city had borrowed it from somebody, and saw no harm in its being borrowed again.
+clause:just-that-size:put-to-work:7
+if:settlers:=:neighbours
+if:last:absent
+if:old>what:!=:jar
+text:There was a place in the yard that had always wanted something of just that size.
+clause:clean-side-out:put-to-work:15
+if:last>use:=:walled-in
+text:One side of it came out of the old wall as clean as on the day it went in, and nobody wastes a clean side.
+clause:already-worn-to-it:put-to-work:20
+if:last>use:=:put-to-work
+if:settlers:!=:neighbours
+text:The last people had worn a hollow in it, and it would have been a pity not to use the hollow.
+clause:nothing-stands-on-reeds:walled-in:-60
+if:walls:=:reed
+text:Their walls were bundles of reeds, and a stone at the foot of one would only have been in the way.
+clause:left-in-the-wall:walled-in:20
+if:last>use:=:walled-in
+if:settlers:!=:newcomers
+if:walls:!=:reed
+text:The old wall was sound, so theirs went up on top of it, and what was in the foot of it stayed there.
+clause:spoiled-to-look-at:walled-in:18
+if:last>use:=:hacked
+if:walls:!=:reed
+text:With all those chisel marks on it nobody cared to look at it, and inside a wall nobody has to.
+clause:hollow-right-through:walled-in:13
+if:last>use:=:put-to-work
+if:walls:!=:reed
+text:It had been used until it was worn right through, and after that it was only good for filling.
+clause:one-flat-side:walled-in:8
+if:old-heart:=:quarried
+if:old>what:!=:jar
+text:It had one flat side, and the mason was not a man to look at the others.
+clause:holds-up-the-bank:walled-in:5
+if:settlers:!=:returned
+if:old>what:!=:jar
+if:last:absent
+text:A wall wants something heavy at the foot, and that was the heaviest thing for miles.
+clause:made-them-watch:hacked:9
+if:settlers:=:conquerors
+if:last:absent
+if:old>what:!=:jar
+text:It took them two days, and they made the old city's people stand round and watch.
+clause:the-one-they-bowed-to:hacked:20
+if:settlers:=:conquerors
+if:last>use:=:set-up
+if:old>what:!=:jar
+text:It had stood in the best place in the old city, and they wanted it to be seen that the place was theirs now.
+clause:brought-the-sickness:hacked:7
+if:prev>fall/kind:=:plague
+if:settlers:!=:newcomers
+if:old>what:!=:jar
+text:Somebody had to be blamed for the sickness, and it could not answer back.
+clause:neither-keep-nor-break:hidden:6
+if:death:=:feared
+if:settlers:!=:conquerors
+text:Nobody dared to keep it, and nobody dared to break it.
+clause:put-it-back:hidden:20
+if:last>use:=:hidden
+if:death:=:feared
+text:Whoever had hidden it must have had a reason, and they put it back a good deal deeper.
+clause:until-it-is-quieter:hidden:5
+if:lesson:=:inner-wall
+if:settlers:!=:conquerors
+text:They had lost everything once already, and what could not be carried was put where it could not be seen.
+clause:what-was-in-the-jar:broken:18
+if:old>what:=:jar
+text:It took them a whole morning to get the stopper out, and rather less to share what was in it.
+clause:broken-to-look-inside:broken:15
+if:settlers:!=:returned
+if:last>use:=:hidden
+if:old>what:!=:jar
+text:They thought that anything so well hidden must have something in it, and it had not.
+clause:half-broken-already:broken:15
+if:last>use:=:hacked
+text:Half of it lay about in chips already, and somebody finished the work to have the ground clear.
+clause:cracked-in-use:broken:11
+if:last>use:=:put-to-work
+text:It had cracked at last with all that use, and two halves were more use to people than one whole.
+clause:good-stone-for-querns:broken:5
+if:wealth:=:poor
+text:It was good hard stone, and there was not a decent quern in the place.
+
+# A custom of the first city's, which the villages round the mound went on with
+# whoever held it, and what each city made of it.
+trait:custom:city:sym
+seen:look:A small thing that everybody here does with the hands, at the door, the table or a grave.
+seen:look:The same thing done in the layer above, and in the one above that.
+seen:play:Doing it unasked makes a stranger seem to have been brought up near here.
+option:knot:0
+seen:look:Whoever shuts a door for the night ties a knot in the cord, and does not look at it.
+called:tied a knot in the door-cord at night
+text:In the villages round about people tied a knot in a cord at the door every evening.
+option:crumb:0
+seen:look:Whoever cuts a loaf lets the first crumb fall to the floor, and does not look at it.
+called:let the first crumb of a loaf fall
+text:In the villages round about people let the first crumb of a loaf fall to the floor.
+option:cup:0
+seen:look:There are broken cups by some of the doors, one cup to a door, and nobody sweeps them up.
+called:broke a dead man's cup
+text:In the villages round about a dead man's cup was broken the day he died.
+clause:tied-them-out:knot:sure
+if:prev:absent
+if:death:=:feared
+text:They were afraid of their dead, and it was known that the dead can't undo a knot.
+clause:fed-them-first:crumb:sure
+if:prev:absent
+if:death:=:honoured
+text:Whoever had died lay under that floor or not far off, and ought to be served before the children.
+clause:nobody-else-wanted-it:cup:sure
+if:prev:absent
+if:death:=:ignored
+text:Nobody wanted to drink from it afterwards, and that was all the funeral there was.
+clause:shown-by-their-mothers:@prev>custom:sure
+text:The villages had been shown it by their mothers, and no city had ever lasted long enough to stop them.
+
+trait:meaning:city:sym
+when:prev:present
+seen:look:What people say when they are asked why they do it.
+seen:look:Who does it without thinking, who makes a show of it, and who looks away.
+seen:play:Whether doing it opens a door here, or gets a stranger laughed at or thrown out.
+option:for-the-dead:0
+seen:look:Ask why, and people say a dead man's name, and then look behind them.
+text:In the city they did it for their dead.
+option:for-luck:0
+seen:look:Ask why, and people laugh, say that it is for luck, and are careful to do it.
+text:In the city they did it for luck.
+option:for-use:0
+seen:look:Ask why, and three people give three good reasons, all different.
+text:In the city they did it, and each had a sensible reason for it.
+option:manners:0
+seen:look:Ask why, and people look as if they had been asked why they wash.
+text:In the city everyone with any manners did it.
+option:gone:0
+seen:look:Women from the villages have a small habit here that nobody else has.
+of:knot:A nurse from the villages reaches for the door-cord at night to tie a knot in it, and is told to leave it alone.
+of:crumb:A nurse from the villages lets the first crumb of a loaf fall, and the mother picks it up again.
+of:cup:An old woman from the villages asks for a dead man's cup to break, and nobody can think why.
+text:In the city nobody who counted for anything did it.
+clause:as-it-began:for-the-dead:8
+if:death:!=:ignored
+if:settlers:=:returned
+if:prev>meaning:=:for-the-dead
+text:They had never stopped, and still knew whom they did it for.
+clause:all-their-lives:for-the-dead:8
+if:death:!=:ignored
+if:settlers:=:returned
+if:prev>meaning:absent
+text:They had done it all their lives, and still knew whom they did it for.
+clause:home-with-the-pots:for-the-dead:8
+if:death:!=:ignored
+if:settlers:=:returned
+if:prev>meaning:!=:for-the-dead
+text:The grandmothers had gone on doing it out in the villages, and brought it home again with the pots.
+clause:sounded-right:for-the-dead:4
+if:death:=:feared
+if:settlers:!=:returned
+text:People who are afraid of their dead will find them in anything.
+clause:one-more-kindness:for-the-dead:4
+if:death:=:honoured
+if:settlers:!=:returned
+text:It was one more thing that could be done for a grandfather, and cost less than a goat.
+clause:harm-in-it:for-luck:6
+if:settlers:=:newcomers
+text:They saw the villagers do it, could see no harm in it, and had not had much luck so far.
+clause:since-the-last-time:for-luck:5
+if:prev>meaning:=:for-the-dead
+if:settlers:!=:newcomers
+if:settlers:!=:conquerors
+text:Their fathers had known what it was for, and they knew only that their fathers would have been angry.
+clause:never-the-same-reason:for-use:7
+if:death:=:ignored
+text:They did not hold with doing things for the dead, so there had to be another reason for it.
+clause:asked-by-a-child:for-use:4
+if:prev>meaning:=:for-luck
+text:Luck will do for an answer until a clever child asks, and then somebody has to think of something.
+clause:how-one-was-brought-up:manners:6
+if:wealth:=:rich
+text:It cost nothing, and it was the quickest way to see who had not always had money.
+clause:watched-the-guest:manners:4
+if:prev>meaning:=:for-use
+if:settlers:!=:newcomers
+if:settlers:!=:conquerors
+text:Nobody could remember the reason, but everybody could remember being slapped for forgetting.
+clause:beneath-them:gone:7
+if:settlers:=:conquerors
+text:It was a thing that their servants did, and they had it done in the yard.
+clause:villagers-kept-out:gone:7
+if:openness:=:closed
+if:settlers:!=:returned
+if:settlers:!=:neighbours
+text:No villager was let in far enough to be seen doing it.
+clause:laughed-out-of-it:gone:6
+if:prev>meaning:=:manners
+if:settlers:!=:returned
+text:The sort of people who had been so particular about it were all dead, and nobody was sorry.
+clause:back-with-the-nurses:for-luck:5
+if:prev>meaning:=:gone
+if:openness:!=:closed
+text:The nurses came from the villages, and what a nurse does over a cradle is done for life.

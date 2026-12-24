@@ -22,6 +22,7 @@ judged over seeds 0 to 199:
 Everything is counted in whole numbers, so that parts can be added up. Only the
 reader itself uses logarithms: this measures, and generates nothing.
 """
+import functools
 from collections import Counter
 from dataclasses import dataclass
 from math import log
@@ -97,7 +98,11 @@ def sorted_right(one, other):
 def far(one, other):
     """How unlike two lists are: the sum, over the names of one, of the least
     unlikeness to a name of the other."""
-    return sum(min(names.unlike(a, b) for b in other) for a in one)
+    return sum(min(_unlike(a, b) for b in other) for a in one)
+
+
+# The same pairs of names are compared again and again: work each out once.
+_unlike = functools.lru_cache(maxsize=1 << 20)(names.unlike)
 
 
 def few(city):

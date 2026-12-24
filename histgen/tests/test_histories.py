@@ -812,8 +812,8 @@ class Things(unittest.TestCase):
         for use in thing_marks.USES:
             self.assertTrue(2 <= self.share("use " + use, "finds") <= 32, use)
         self.assertTrue(10 * MANY <= self.count["with a find"] <= 12 * MANY)
-        # "1.0 to 1.4 each": in each city that has a find.
-        self.assertTrue(100 <= self.share("finds", "with a find") <= 140)
+        # "1.0 to 1.4 each": finds for each city after the first.
+        self.assertTrue(100 <= self.share("finds", "later cities") <= 140)
 
     def test_the_custom(self):
         self.assertEqual(self.count["histories"], MANY)

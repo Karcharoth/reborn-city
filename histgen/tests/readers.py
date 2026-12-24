@@ -157,8 +157,9 @@ trade or fish), and why you think so. Change your mind as often as you like.
 """
 BELOW = """\
 On one mound many cities stood, one on top of the other. Each task below is one
-city, and three others that died the same way. One of the three is the city
-that stood right under the first one; the other two are from other mounds.
+city, and three others, which all died the same way: one of them is the city
+that stood right under the first one, and the other two are from other mounds.
+The first city may have died some other way.
 Which is it, and what made you think so?
 """
 WHAT_NEXT = """\

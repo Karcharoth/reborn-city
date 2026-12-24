@@ -512,10 +512,10 @@ if:death:=:honoured
 if:settlers:!=:returned
 if:wealth:=:poor
 text:It was one more thing that could be done for a grandfather, and cost less than a goat.
-clause:copied-from-the-wall:for-luck:6
+clause:copied-unasked:for-luck:6
 if:settlers:=:newcomers
 if:openness:=:closed
-text:They had watched the villagers do it from the wall, and saw no harm in doing the same.
+text:Nobody let a villager in to explain it, but they had seen it done, and saw no harm in doing the same.
 clause:harm-in-it:for-luck:6
 if:settlers:=:newcomers
 if:openness:!=:closed
